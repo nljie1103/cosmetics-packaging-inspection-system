@@ -23,8 +23,8 @@
                       MouseMove="DocumentHost_OnMouseMove"
                       MouseLeftButtonDown="DocumentHost_OnMouseLeftButtonDown"
                       MouseLeftButtonUp="DocumentHost_OnMouseLeftButtonUp"
-                      MouseMiddleButtonDown="DocumentHost_OnMouseMiddleButtonDown"
-                      MouseMiddleButtonUp="DocumentHost_OnMouseMiddleButtonUp"
+                      MouseDown="DocumentHost_OnMouseDown"
+                      MouseUp="DocumentHost_OnMouseUp"
                       LostMouseCapture="DocumentHost_OnLostMouseCapture">
                     <Grid.LayoutTransform>
                         <ScaleTransform x:Name="ZoomTransform" ScaleX="1" ScaleY="1"/>

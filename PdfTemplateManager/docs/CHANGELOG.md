@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.2
+
+- Fixed WPF XAML build error `MC3072`: `MouseMiddleButtonDown` / `MouseMiddleButtonUp` are not valid WPF XAML events.
+- Middle-button panning now uses the supported `MouseDown` / `MouseUp` routed events and filters `MouseButton.Middle` in code-behind.
+- Left-button ROI selection and Space+left-button panning behavior are unchanged.
+- Updated assembly/package version and release-builder banner to 0.1.2.
+
 ## 0.1.1
 
 - Fixed `prepare-models.ps1` parsing failure on Windows PowerShell 5.1 caused by UTF-8-without-BOM Chinese text being decoded with the legacy ANSI code page.

@@ -237,16 +237,23 @@ public partial class PdfViewerControl : UserControl
         e.Handled = true;
     }
 
-    private void DocumentHost_OnMouseMiddleButtonDown(object sender, MouseButtonEventArgs e)
+    private void DocumentHost_OnMouseDown(object sender, MouseButtonEventArgs e)
     {
+        // WPF exposes MouseDown/MouseUp for the middle button; there are no
+        // MouseMiddleButtonDown/MouseMiddleButtonUp XAML routed events.
+        // Keep the dedicated left-button handlers for ROI selection and react
+        // only to the middle button here for canvas panning.
+        if (e.ChangedButton != MouseButton.Middle || PdfImage.Source is null) return;
+
+        Focus();
         BeginPan(e.GetPosition(Scroller));
         DocumentHost.CaptureMouse();
         e.Handled = true;
     }
 
-    private void DocumentHost_OnMouseMiddleButtonUp(object sender, MouseButtonEventArgs e)
+    private void DocumentHost_OnMouseUp(object sender, MouseButtonEventArgs e)
     {
-        if (!_panning) return;
+        if (e.ChangedButton != MouseButton.Middle || !_panning) return;
         EndPan();
         e.Handled = true;
     }
