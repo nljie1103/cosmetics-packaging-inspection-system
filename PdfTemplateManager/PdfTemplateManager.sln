@@ -1,0 +1,18 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 18
+VisualStudioVersion = 18.0.0.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PdfTemplateManager", "src\PdfTemplateManager\PdfTemplateManager.csproj", "{9F2D6D72-7E11-4CA7-A06E-69BFF0E9F7FA}"
+EndProject
+Global
+    GlobalSection(SolutionConfigurationPlatforms) = preSolution
+        Debug|x64 = Debug|x64
+        Release|x64 = Release|x64
+    EndGlobalSection
+    GlobalSection(ProjectConfigurationPlatforms) = postSolution
+        {9F2D6D72-7E11-4CA7-A06E-69BFF0E9F7FA}.Debug|x64.ActiveCfg = Debug|x64
+        {9F2D6D72-7E11-4CA7-A06E-69BFF0E9F7FA}.Debug|x64.Build.0 = Debug|x64
+        {9F2D6D72-7E11-4CA7-A06E-69BFF0E9F7FA}.Release|x64.ActiveCfg = Release|x64
+        {9F2D6D72-7E11-4CA7-A06E-69BFF0E9F7FA}.Release|x64.Build.0 = Release|x64
+    EndGlobalSection
+EndGlobal

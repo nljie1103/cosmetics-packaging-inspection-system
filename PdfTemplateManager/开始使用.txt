@@ -1,0 +1,25 @@
+PDF Template Manager - 开始使用
+
+1. 建议把整个 PdfTemplateManager 文件夹放到：
+   C:\Users\jack\Desktop\jiqixuexi\pdf\PdfTemplateManager
+
+2. 确认老师提供的 .NET SDK 10.0.401 已安装。
+
+3. 老师的 PP-OCRv6 模型无需手工塞进源码目录。
+   build-release.bat 会优先从：
+   C:\Users\jack\Desktop\jiqixuexi\pdf
+   自动寻找并复制 Det + Rec ONNX 到项目 Models。
+
+4. 双击：
+   build-release.bat
+
+5. 构建成功后，直接运行：
+   publish\PdfTemplateManager.exe
+
+6. 如果电脑已安装 Inno Setup 6，脚本还会生成：
+   installer\Output\PdfTemplateManager-Setup-x64.exe
+
+7. 如遇错误，先运行：
+   powershell -ExecutionPolicy Bypass -File .\scripts\verify-environment.ps1 -StrictModels
+
+注意：当前源码包没有包含老师的大模型文件；不会修改老师的原始模型和样本。

@@ -1,0 +1,15 @@
+**/bin/
+**/obj/
+.vs/
+.idea/
+*.user
+*.suo
+logs/*.log
+output/*
+!output/.gitkeep
+publish/*
+!publish/.gitkeep
+installer/Output/
+Models/**/*.onnx
+Models/**/*.pdiparams
+Models/**/*.pdmodel

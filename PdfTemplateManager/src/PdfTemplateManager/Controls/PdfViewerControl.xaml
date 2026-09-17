@@ -1,0 +1,81 @@
+<UserControl x:Class="PdfTemplateManager.Controls.PdfViewerControl"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Focusable="True"
+             Background="{DynamicResource ViewerBackgroundBrush}">
+    <Grid Background="{DynamicResource ViewerBackgroundBrush}" ClipToBounds="True">
+        <ScrollViewer x:Name="Scroller"
+                      HorizontalScrollBarVisibility="Auto"
+                      VerticalScrollBarVisibility="Auto"
+                      CanContentScroll="False"
+                      PreviewMouseWheel="Scroller_OnPreviewMouseWheel">
+            <Border x:Name="PaperBorder"
+                    Background="White"
+                    Margin="28"
+                    SnapsToDevicePixels="True">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="18" ShadowDepth="2" Opacity="0.18"/>
+                </Border.Effect>
+                <Grid x:Name="DocumentHost"
+                      Background="White"
+                      MouseEnter="DocumentHost_OnMouseEnter"
+                      MouseLeave="DocumentHost_OnMouseLeave"
+                      MouseMove="DocumentHost_OnMouseMove"
+                      MouseLeftButtonDown="DocumentHost_OnMouseLeftButtonDown"
+                      MouseLeftButtonUp="DocumentHost_OnMouseLeftButtonUp"
+                      MouseMiddleButtonDown="DocumentHost_OnMouseMiddleButtonDown"
+                      MouseMiddleButtonUp="DocumentHost_OnMouseMiddleButtonUp"
+                      LostMouseCapture="DocumentHost_OnLostMouseCapture">
+                    <Grid.LayoutTransform>
+                        <ScaleTransform x:Name="ZoomTransform" ScaleX="1" ScaleY="1"/>
+                    </Grid.LayoutTransform>
+
+                    <Image x:Name="PdfImage"
+                           Stretch="Fill"
+                           SnapsToDevicePixels="True"
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
+
+                    <Canvas x:Name="Overlay" Background="Transparent">
+                        <Line x:Name="CrosshairHorizontal"
+                              Stroke="{DynamicResource CrosshairBrush}"
+                              StrokeThickness="1"
+                              StrokeDashArray="4,4"
+                              IsHitTestVisible="False"
+                              Visibility="Collapsed"/>
+                        <Line x:Name="CrosshairVertical"
+                              Stroke="{DynamicResource CrosshairBrush}"
+                              StrokeThickness="1"
+                              StrokeDashArray="4,4"
+                              IsHitTestVisible="False"
+                              Visibility="Collapsed"/>
+                        <Rectangle x:Name="RoiRectangle"
+                                   Stroke="{DynamicResource RoiBrush}"
+                                   StrokeThickness="2"
+                                   Fill="{DynamicResource RoiFillBrush}"
+                                   IsHitTestVisible="False"
+                                   Visibility="Collapsed"/>
+                        <Polygon x:Name="HighlightPolygon"
+                                 Stroke="#DC2626"
+                                 StrokeThickness="3"
+                                 Fill="#18DC2626"
+                                 IsHitTestVisible="False"
+                                 Visibility="Collapsed"/>
+                    </Canvas>
+                </Grid>
+            </Border>
+        </ScrollViewer>
+
+        <Border HorizontalAlignment="Left"
+                VerticalAlignment="Bottom"
+                Margin="14"
+                Padding="10,6"
+                CornerRadius="8"
+                Background="#DFFFFFFF"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="1"
+                IsHitTestVisible="False">
+            <TextBlock Text="左键框选 · 空格+左键 / 中键拖动画面 · 滚轮缩放"
+                       Style="{StaticResource MutedTextStyle}"/>
+        </Border>
+    </Grid>
+</UserControl>
