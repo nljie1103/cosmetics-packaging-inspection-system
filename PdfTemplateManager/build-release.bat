@@ -2,8 +2,9 @@
 setlocal EnableExtensions EnableDelayedExpansion
 cd /d "%~dp0"
 
+rem Keep this batch file ASCII-only for reliable Windows cmd/PowerShell 5.1 behavior.
 echo ============================================================
-echo  PdfTemplateManager - .NET 10 Release Builder
+echo  PdfTemplateManager - .NET 10 Release Builder v0.1.1
 echo ============================================================
 echo.
 
@@ -26,15 +27,19 @@ echo [0/5] Preparing local PP-OCRv6 models...
 set /a MODEL_COUNT=0
 for /r "Models" %%F in (*.onnx) do set /a MODEL_COUNT+=1
 if !MODEL_COUNT! LSS 2 (
-  powershell -NoProfile -ExecutionPolicy Bypass -File "scripts\prepare-models.ps1"
+  powershell.exe -NoLogo -NoProfile -ExecutionPolicy Bypass -File "scripts\prepare-models.ps1"
   if errorlevel 2 (
     echo.
     echo [ERROR] PP-OCRv6 Det + Rec ONNX models are missing.
-    echo         Expected teacher resources under:
-    echo         C:\Users\jack\Desktop\jiqixuexi\pdf
     echo.
-    echo         Or run this once to download the official public models:
-    echo         powershell -ExecutionPolicy Bypass -File .\scripts\prepare-models.ps1 -DownloadOfficial
+    echo         Default teacher resource folder:
+    echo         %USERPROFILE%\Desktop\jiqixuexi\pdf
+    echo.
+    echo         If your resources are elsewhere, run:
+    echo         powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\prepare-models.ps1 -TeacherRoot "D:\your\resource\folder"
+    echo.
+    echo         Or download the official public models:
+    echo         powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\prepare-models.ps1 -DownloadOfficial
     pause
     exit /b 2
   )
@@ -69,7 +74,9 @@ if not exist "publish\PdfTemplateManager.exe" (
 )
 
 set /a PUBLISHED_MODEL_COUNT=0
-for /r "publish\Models" %%F in (*.onnx) do set /a PUBLISHED_MODEL_COUNT+=1
+if exist "publish\Models" (
+  for /r "publish\Models" %%F in (*.onnx) do set /a PUBLISHED_MODEL_COUNT+=1
+)
 if !PUBLISHED_MODEL_COUNT! LSS 2 (
   echo [ERROR] Published EXE exists, but Det + Rec model files were not copied into publish\Models.
   goto :fail
