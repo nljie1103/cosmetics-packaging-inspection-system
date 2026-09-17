@@ -4,7 +4,7 @@ cd /d "%~dp0"
 
 rem Keep this batch file ASCII-only for reliable Windows cmd/PowerShell 5.1 behavior.
 echo ============================================================
-echo  PdfTemplateManager - .NET 10 Release Builder v0.1.3
+echo  PdfTemplateManager - .NET 10 Release Builder v0.1.4
 echo ============================================================
 echo.
 
@@ -54,8 +54,8 @@ if !MODEL_COUNT! LSS 2 (
 )
 echo       Found !MODEL_COUNT! ONNX model file(s).
 
-echo [1/5] Restore...
-dotnet restore "src\PdfTemplateManager\PdfTemplateManager.csproj"
+echo [1/5] Restore for win-x64 self-contained publish...
+dotnet restore "src\PdfTemplateManager\PdfTemplateManager.csproj" -r win-x64 /p:SelfContained=true
 if errorlevel 1 goto :fail
 
 echo [2/5] Release build...

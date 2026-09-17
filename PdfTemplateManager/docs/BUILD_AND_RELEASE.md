@@ -41,7 +41,9 @@ powershell -ExecutionPolicy Bypass -File .\scripts\verify-environment.ps1 -Stric
 ## Restore
 
 ```powershell
-dotnet restore .\src\PdfTemplateManager\PdfTemplateManager.csproj
+dotnet restore .\src\PdfTemplateManager\PdfTemplateManager.csproj `
+  -r win-x64 `
+  /p:SelfContained=true
 ```
 
 ## Release Build
@@ -120,3 +122,16 @@ build-release.bat
 - [ ] 点击结果可高亮 PDF 对应区域
 - [ ] publish 中的 EXE（不是 dotnet run）可直接启动
 - [ ] 安装包安装/卸载正常
+
+
+## v0.1.4: NETSDK1112 修复
+
+Self-contained 发布需要在 NuGet restore 阶段就指定目标 RID，否则 SDK 可能不会把 `Microsoft.NETCore.App.Runtime.win-x64` 与 `Microsoft.WindowsDesktop.App.Runtime.win-x64` 运行时包写入 assets。
+
+因此构建脚本现在先执行：
+
+```powershell
+dotnet restore .\src\PdfTemplateManager\PdfTemplateManager.csproj -r win-x64 /p:SelfContained=true
+```
+
+之后的 `dotnet publish ... --no-restore` 才能安全复用该 restore 结果。

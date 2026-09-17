@@ -1,3 +1,9 @@
+# v0.1.4
+
+- Fixed self-contained publish failure `NETSDK1112`.
+- Restore now explicitly targets `win-x64` and `SelfContained=true` before Release build/publish.
+- Build script remains ASCII-only for Windows PowerShell/cmd compatibility.
+
 # Changelog
 
 ## v0.1.2
