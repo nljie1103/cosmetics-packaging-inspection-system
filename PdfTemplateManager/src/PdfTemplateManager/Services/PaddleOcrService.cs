@@ -132,7 +132,7 @@ public sealed class PaddleOcrService : IDisposable
 
         // Respect fixed model dimensions when an exported ONNX uses them.
         var inputDims = _detSession.InputMetadata[_detInputName].Dimensions;
-        if (inputDims.Count >= 4)
+        if (inputDims.Length >= 4)
         {
             if (inputDims[2] > 0) resizeH = inputDims[2];
             if (inputDims[3] > 0) resizeW = inputDims[3];
@@ -159,7 +159,7 @@ public sealed class PaddleOcrService : IDisposable
         using var results = _detSession.Run([NamedOnnxValue.CreateFromTensor(_detInputName, inputTensor)]);
         var candidate = results
             .Select(r => (result: r, tensor: TryAsFloatTensor(r)))
-            .Where(x => x.tensor is not null && x.tensor.Dimensions.Count is 3 or 4)
+            .Where(x => x.tensor is not null && x.tensor.Dimensions.Length is 3 or 4)
             .OrderByDescending(x => x.tensor!.Dimensions[^1] * x.tensor.Dimensions[^2])
             .FirstOrDefault();
 
@@ -173,11 +173,11 @@ public sealed class PaddleOcrService : IDisposable
     private (string Text, double Confidence) RecognizeCrop(Mat crop)
     {
         var recDims = _recSession.InputMetadata[_recInputName].Dimensions;
-        var imgH = recDims.Count >= 3 && recDims[2] > 0 ? recDims[2] : _runtimeConfig.RecNominalHeight;
+        var imgH = recDims.Length >= 3 && recDims[2] > 0 ? recDims[2] : _runtimeConfig.RecNominalHeight;
         var ratio = crop.Width / (double)Math.Max(crop.Height, 1);
 
         int inputWidth;
-        if (recDims.Count >= 4 && recDims[3] > 0)
+        if (recDims.Length >= 4 && recDims[3] > 0)
         {
             inputWidth = recDims[3];
         }
@@ -216,7 +216,7 @@ public sealed class PaddleOcrService : IDisposable
 
         var floatOutputs = results
             .Select(r => TryAsFloatTensor(r))
-            .Where(t => t is not null && t.Dimensions.Count == 3 && t.Dimensions[0] >= 1)
+            .Where(t => t is not null && t.Dimensions.Length == 3 && t.Dimensions[0] >= 1)
             .Cast<Tensor<float>>()
             .ToList();
 

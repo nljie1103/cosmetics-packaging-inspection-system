@@ -199,11 +199,11 @@ public sealed class OcrModelResolver
                         }
                         else if (value.Length >= 2 && value.StartsWith('"') && value.EndsWith('"'))
                         {
-                            value = value[1..^1]
-                                .Replace("\\\\", "\\")
-                                .Replace("\\\"", "\"")
-                                .Replace("\\n", "\n")
-                                .Replace("\\t", "\t");
+                            value = value[1..^1];
+                            value = value.Replace("\\\\", "\\", StringComparison.Ordinal);
+                            value = value.Replace("\\\"", "\"", StringComparison.Ordinal);
+                            value = value.Replace("\\n", "\n", StringComparison.Ordinal);
+                            value = value.Replace("\\t", "\t", StringComparison.Ordinal);
                         }
                         chars.Add(value);
                     }
