@@ -4,6 +4,7 @@
         xmlns:controls="clr-namespace:PdfTemplateManager.Controls"
         xmlns:utils="clr-namespace:PdfTemplateManager.Utils"
         Title="PDF Template Manager"
+        Icon="Assets/AppIcon.ico"
         Width="1500"
         Height="940"
         MinWidth="1160"
@@ -13,6 +14,17 @@
         Closing="Window_OnClosing">
     <Window.Resources>
         <utils:ByteArrayToBitmapConverter x:Key="ByteArrayToBitmapConverter"/>
+        <Style x:Key="ToolbarIconStyle" TargetType="Path">
+            <Setter Property="Width" Value="17"/>
+            <Setter Property="Height" Value="17"/>
+            <Setter Property="Stretch" Value="Uniform"/>
+            <Setter Property="StrokeThickness" Value="1.8"/>
+            <Setter Property="StrokeStartLineCap" Value="Round"/>
+            <Setter Property="StrokeEndLineCap" Value="Round"/>
+            <Setter Property="StrokeLineJoin" Value="Round"/>
+            <Setter Property="Margin" Value="0,0,7,0"/>
+            <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+        </Style>
     </Window.Resources>
 
     <Grid Margin="22">
@@ -41,7 +53,12 @@
                         <TextBlock x:Name="ModelBadgeText" Text="模型未加载" FontSize="14" FontWeight="SemiBold"/>
                     </StackPanel>
                 </Border>
-                <Button Content="模型目录" Style="{StaticResource SecondaryButtonStyle}" Click="ChooseModelFolder_Click"/>
+                <Button Style="{StaticResource SecondaryButtonStyle}" Click="ChooseModelFolder_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource ToolbarIconStyle}" Data="M2,5 L8,5 L10,7 L22,7 L20,18 L3,18 Z M3,7 L3,4 L9,4 L11,6"/>
+                        <TextBlock Text="模型目录" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                    </StackPanel>
+                </Button>
             </StackPanel>
         </Grid>
 
@@ -59,7 +76,12 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <Button Grid.Column="0" x:Name="OpenPdfButton" Content="打开 PDF" Style="{StaticResource PrimaryButtonStyle}" Click="OpenPdf_Click"/>
+                <Button Grid.Column="0" x:Name="OpenPdfButton" Style="{StaticResource PrimaryButtonStyle}" Click="OpenPdf_Click">
+                    <StackPanel Orientation="Horizontal">
+                        <Path Style="{StaticResource ToolbarIconStyle}" Data="M3,4 L9,4 L11,6 L21,6 L21,18 L3,18 Z M3,8 L21,8"/>
+                        <TextBlock Text="打开 PDF" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                    </StackPanel>
+                </Button>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="10,0,0,0">
                     <Button x:Name="PreviousPageButton" Content="‹" Width="44" Padding="0" Style="{StaticResource SecondaryButtonStyle}" Click="PreviousPage_Click" IsEnabled="False" ToolTip="上一页"/>
@@ -73,19 +95,47 @@
                     <Button Content="−" Width="44" Padding="0" Style="{StaticResource SecondaryButtonStyle}" Click="ZoomOut_Click" ToolTip="缩小"/>
                     <Button x:Name="Zoom100Button" Content="100%" MinWidth="72" Margin="6,0" Style="{StaticResource SecondaryButtonStyle}" Click="Zoom100_Click"/>
                     <Button Content="＋" Width="44" Padding="0" Style="{StaticResource SecondaryButtonStyle}" Click="ZoomIn_Click" ToolTip="放大"/>
-                    <Button Content="适应窗口" Margin="6,0,0,0" Style="{StaticResource SecondaryButtonStyle}" Click="Fit_Click"/>
+                    <Button Margin="6,0,0,0" Style="{StaticResource SecondaryButtonStyle}" Click="Fit_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource ToolbarIconStyle}" Data="M4,9 L4,4 L9,4 M15,4 L20,4 L20,9 M20,15 L20,20 L15,20 M9,20 L4,20 L4,15"/>
+                            <TextBlock Text="适应窗口" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
 
                 <StackPanel Grid.Column="5" Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="DPI" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,8,0"/>
                     <TextBox x:Name="DpiTextBox" Text="600" Width="82" Style="{StaticResource ModernTextBoxStyle}" HorizontalContentAlignment="Center" TextChanged="DpiTextBox_OnTextChanged"/>
-                    <Button Content="清除选区" Margin="8,0,0,0" Style="{StaticResource GhostButtonStyle}" Click="ClearSelection_Click"/>
+                    <Button Margin="8,0,0,0" Style="{StaticResource GhostButtonStyle}" Click="ClearSelection_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource ToolbarIconStyle}" Data="M5,5 L19,19 M19,5 L5,19"/>
+                            <TextBlock Text="清除选区" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
 
                 <StackPanel Grid.Column="7" Orientation="Horizontal">
-                    <Button x:Name="ExportButton" Content="导出高清区域" Style="{StaticResource SecondaryButtonStyle}" Click="Export_Click" IsEnabled="False"/>
-                    <Button x:Name="OcrButton" Content="OCR 识别" Margin="8,0" Style="{StaticResource PrimaryButtonStyle}" Click="Ocr_Click" IsEnabled="False"/>
-                    <Button x:Name="SaveTemplateButton" Content="保存模板" Style="{StaticResource SecondaryButtonStyle}" Click="SaveTemplate_Click" IsEnabled="False"/>
+                    <Button x:Name="ExportButton" Style="{StaticResource SecondaryButtonStyle}" Click="Export_Click" IsEnabled="False"
+                            ToolTip="先在左侧 PDF 上拖动框选标签区域" ToolTipService.ShowOnDisabled="True">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource ToolbarIconStyle}" Data="M12,3 L12,15 M8,11 L12,15 L16,11 M5,18 L5,21 L19,21 L19,18"/>
+                            <TextBlock Text="导出高清区域" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="OcrButton" Margin="8,0" Style="{StaticResource PrimaryButtonStyle}" Click="Ocr_Click" IsEnabled="False"
+                            ToolTip="先框选 ROI；框选完成后即可运行本地 PP-OCRv6" ToolTipService.ShowOnDisabled="True">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource ToolbarIconStyle}" Data="M4,9 L4,4 L9,4 M15,4 L20,4 L20,9 M20,15 L20,20 L15,20 M9,20 L4,20 L4,15 M8,12 L16,12 M8,15 L14,15"/>
+                            <TextBlock Text="OCR 识别" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                        </StackPanel>
+                    </Button>
+                    <Button x:Name="SaveTemplateButton" Style="{StaticResource SecondaryButtonStyle}" Click="SaveTemplate_Click" IsEnabled="False"
+                            ToolTip="OCR 识别出文字后即可保存模板" ToolTipService.ShowOnDisabled="True">
+                        <StackPanel Orientation="Horizontal">
+                            <Path Style="{StaticResource ToolbarIconStyle}" Data="M4,3 L17,3 L21,7 L21,21 L4,21 Z M8,3 L8,9 L17,9 L17,3 M8,21 L8,14 L17,14 L17,21"/>
+                            <TextBlock Text="保存模板" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                        </StackPanel>
+                    </Button>
                 </StackPanel>
             </Grid>
         </Border>
@@ -132,7 +182,7 @@
                         </Grid.ColumnDefinitions>
                         <StackPanel>
                             <TextBlock Text="OCR 识别结果" Style="{StaticResource SectionTitleStyle}"/>
-                            <TextBlock x:Name="OcrSummaryText" Text="框选标签区域后运行 PP-OCRv6" Style="{StaticResource MutedTextStyle}" Margin="0,4,0,0"/>
+                            <TextBlock x:Name="OcrSummaryText" Text="先在左侧 PDF 上按住左键拖动框选标签区域，再运行 PP-OCRv6" Style="{StaticResource MutedTextStyle}" Margin="0,4,0,0"/>
                         </StackPanel>
                         <Border Grid.Column="1" Style="{StaticResource BadgeBorderStyle}" VerticalAlignment="Top">
                             <TextBlock x:Name="OcrCountText" Text="0 行" FontSize="14" FontWeight="SemiBold"/>
@@ -189,7 +239,12 @@
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <TextBlock Text="点击某一行可在 PDF 中高亮对应位置" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center"/>
-                        <Button Grid.Column="1" Content="打开输出目录" Style="{StaticResource GhostButtonStyle}" Click="OpenOutputFolder_Click"/>
+                        <Button Grid.Column="1" Style="{StaticResource GhostButtonStyle}" Click="OpenOutputFolder_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Style="{StaticResource ToolbarIconStyle}" Data="M2,5 L8,5 L10,7 L22,7 L20,18 L3,18 Z M3,7 L3,4 L9,4 L11,6"/>
+                                <TextBlock Text="打开输出目录" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                            </StackPanel>
+                        </Button>
                     </Grid>
 
                     <Border x:Name="BusyOverlay" Grid.RowSpan="4" Background="#BFFFFFFF" Visibility="Collapsed" CornerRadius="10">

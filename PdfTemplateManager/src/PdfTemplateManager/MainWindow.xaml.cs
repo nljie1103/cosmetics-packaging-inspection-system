@@ -81,7 +81,7 @@ public partial class MainWindow : Window
                 FileStatusText.ToolTip = path;
             });
             AppLogger.Info($"PDF opened: {path}, pages={info.PageCount}");
-        });
+        }, "PDF 已打开，可以在左侧拖动框选标签区域");
     }
 
     private async Task RenderCurrentPageAsync(CancellationToken token)
@@ -102,7 +102,7 @@ public partial class MainWindow : Window
         if (_busy || _document is null || _pageIndex <= 0) return;
         _pageIndex--;
         ResetPageState();
-        await RunBusyAsync("正在渲染上一页…", RenderCurrentPageAsync);
+        await RunBusyAsync("正在渲染上一页…", RenderCurrentPageAsync, "页面已就绪");
     }
 
     private async void NextPage_Click(object sender, RoutedEventArgs e)
@@ -110,7 +110,7 @@ public partial class MainWindow : Window
         if (_busy || _document is null || _pageIndex >= _document.PageCount - 1) return;
         _pageIndex++;
         ResetPageState();
-        await RunBusyAsync("正在渲染下一页…", RenderCurrentPageAsync);
+        await RunBusyAsync("正在渲染下一页…", RenderCurrentPageAsync, "页面已就绪");
     }
 
     private void ZoomIn_Click(object sender, RoutedEventArgs e) => PdfViewer.ZoomIn();
@@ -434,7 +434,7 @@ public partial class MainWindow : Window
         _cachedPageIndex = -1;
     }
 
-    private async Task RunBusyAsync(string message, Func<CancellationToken, Task> action)
+    private async Task RunBusyAsync(string message, Func<CancellationToken, Task> action, string? successStatus = null)
     {
         if (_busy) return;
         _busy = true;
@@ -446,6 +446,12 @@ public partial class MainWindow : Window
         try
         {
             await action(_operationCts.Token);
+            // Many operations update the status themselves (OCR/export/save).
+            // For operations that do not, never leave a stale "正在..." status behind.
+            if (!string.IsNullOrWhiteSpace(successStatus))
+                SetStatus(successStatus);
+            else if (string.Equals(StatusText.Text, message, StringComparison.Ordinal))
+                SetStatus("Ready");
         }
         catch (OperationCanceledException)
         {

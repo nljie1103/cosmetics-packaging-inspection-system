@@ -1,3 +1,14 @@
+# v0.1.5
+
+- Fixed invisible text on primary/custom WPF buttons by propagating Button.Foreground through the custom ContentPresenter template.
+- Improved disabled button colors so labels remain readable.
+- Fixed stale status text that remained at “正在打开 PDF…” after a successful open/page render.
+- Added clear post-open guidance: drag on the PDF to select an ROI; Export/OCR then become enabled.
+- Added tooltips for disabled Export/OCR/Save buttons explaining the prerequisite state.
+- Added a proper application icon (ICO + PNG) and embedded it into the EXE/window.
+- Added simple vector toolbar icons for Open, Model Folder, Fit, Clear, Export, OCR, Save, and Output Folder.
+- Updated installer metadata/icon and version to 0.1.5.
+
 # v0.1.4
 
 - Fixed self-contained publish failure `NETSDK1112`.
