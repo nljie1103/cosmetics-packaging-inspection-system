@@ -1,3 +1,8 @@
+## v0.3.2
+
+- Long PDF tab names continue to use ellipsis, but hovering the tab now shows the complete PDF file name for 30 seconds.
+- Tooltip is attached to both the tab container and file-name text for reliable discovery.
+
 ## v0.3.1
 
 - Fixed intermittent first-render/small-text blur by enabling PerMonitorV2 DPI awareness, layout rounding, device-pixel snapping, Display text formatting, ClearType rendering, and fixed text hinting.
