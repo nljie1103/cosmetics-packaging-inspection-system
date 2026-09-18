@@ -1,3 +1,9 @@
+## v0.2.1
+
+- Fixed intermittent first-render/small-text blur by enabling PerMonitorV2 DPI awareness, layout rounding, device-pixel snapping, Display text formatting, ClearType rendering, and fixed text hinting.
+- Standardized UI font to Microsoft YaHei UI for deterministic Chinese glyph rendering.
+- Replaced the inspection-view toolbar DockPanel with a two-column Grid and fixed the Fit button width to avoid fractional/overlapping layout.
+
 # Packaging Print Inspector Changelog
 
 ## v0.2.0

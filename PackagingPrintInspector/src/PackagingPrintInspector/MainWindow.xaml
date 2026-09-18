@@ -7,11 +7,16 @@
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource BackgroundBrush}"
         Foreground="{DynamicResource ForegroundBrush}"
-        FontFamily="Segoe UI, Microsoft YaHei UI"
+        FontFamily="Microsoft YaHei UI"
         Icon="Assets/AppIcon.ico"
         AllowDrop="True"
         PreviewDragOver="Window_PreviewDragOver"
-        Drop="Window_Drop">
+        Drop="Window_Drop"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        TextOptions.TextHintingMode="Fixed">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="86"/>
@@ -126,18 +131,26 @@
             <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="0" ClipToBounds="True">
                 <Grid>
                     <Grid.RowDefinitions><RowDefinition Height="54"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                    <Border Background="#FAFCFC" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="12,0">
-                        <DockPanel VerticalAlignment="Center">
-                            <StackPanel Orientation="Horizontal">
-                                <TextBlock Text="实拍图检测视图" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                                <TextBlock Text=" · 自动定位区域与异常文字会叠加显示" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="12" VerticalAlignment="Center"/>
+                    <Border Background="#FAFCFC" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="12,0"
+                            UseLayoutRounding="True" SnapsToDevicePixels="True">
+                        <Grid VerticalAlignment="Center" UseLayoutRounding="True" SnapsToDevicePixels="True">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="实拍图检测视图" FontWeight="SemiBold" VerticalAlignment="Center"
+                                           TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType"/>
+                                <TextBlock Text=" · 自动定位区域与异常文字会叠加显示" Foreground="{DynamicResource MutedForegroundBrush}"
+                                           FontSize="13" VerticalAlignment="Center"
+                                           TextOptions.TextFormattingMode="Display" TextOptions.TextRenderingMode="ClearType"/>
                             </StackPanel>
-                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                                 <Button Style="{StaticResource SecondaryButtonStyle}" Width="42" Height="34" Content="−" Click="ZoomOut_Click" ToolTip="缩小"/>
-                                <Button Style="{StaticResource SecondaryButtonStyle}" Height="34" Margin="7,0,0,0" Content="适应" Click="Fit_Click"/>
-                                <Button Style="{StaticResource SecondaryButtonStyle}" Width="42" Height="34" Margin="7,0,0,0" Content="+" Click="ZoomIn_Click" ToolTip="放大"/>
+                                <Button Style="{StaticResource SecondaryButtonStyle}" Width="64" Height="34" Margin="8,0,0,0" Content="适应" Click="Fit_Click" ToolTip="适应窗口"/>
+                                <Button Style="{StaticResource SecondaryButtonStyle}" Width="42" Height="34" Margin="8,0,0,0" Content="+" Click="ZoomIn_Click" ToolTip="放大"/>
                             </StackPanel>
-                        </DockPanel>
+                        </Grid>
                     </Border>
                     <Grid Grid.Row="1">
                         <controls:ImageViewerControl x:Name="ImageViewer"/>
