@@ -239,11 +239,7 @@ public partial class MainWindow : Window
             AppLogger.Error("Inspection failed.", ex);
             ShowNg("检测失败", ex.Message);
             MessageBox.Show(this,
-                $"检测没有完成。
-
-{ex.Message}
-
-已记录日志：{AppPaths.LogsDirectory}",
+                $"检测没有完成。\n\n{ex.Message}\n\n已记录日志：{AppPaths.LogsDirectory}",
                 "检测失败", MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally

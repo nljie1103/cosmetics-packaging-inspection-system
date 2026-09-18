@@ -9,7 +9,7 @@ set "PUBLISH_DIR=%CD%\publish"
 
 cls
 echo ============================================================
-echo  PackagingPrintInspector - .NET 10 Release Builder v0.1.4
+echo  PackagingPrintInspector - .NET 10 Release Builder v0.1.5
 echo ============================================================
 echo.
 
