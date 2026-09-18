@@ -2,15 +2,22 @@ namespace PdfTemplateManager.Models;
 
 public sealed class TemplateData
 {
-    public string Version { get; set; } = "1.0";
+    public string Version { get; set; } = "2.0";
     public string SourcePdf { get; set; } = string.Empty;
     public string SourcePdfPath { get; set; } = string.Empty;
     public int Page { get; set; }
     public int Dpi { get; set; }
     public PdfPageInfo PdfPage { get; set; } = new();
+
+    // Backward-compatible primary visual-template payload used by v1.x consumers.
     public TemplateRegion Region { get; set; } = new();
     public string Image { get; set; } = "roi.png";
     public List<OcrLine> Lines { get; set; } = [];
+
+    // v2.0 multi-region payload. Region 1 is always the localization/visual template.
+    public List<TemplateRegionData> Regions { get; set; } = [];
+    public List<OcrLine> AllLines { get; set; } = [];
+    public List<LogicalField> LogicalFields { get; set; } = [];
 }
 
 public sealed class PdfPageInfo

@@ -9,6 +9,11 @@ public sealed class OcrLine
     public double Confidence { get; set; }
     public List<double[]> Polygon { get; set; } = [];
     public string Image { get; set; } = string.Empty;
+    public int RegionIndex { get; set; } = 1;
+    public string RegionName { get; set; } = "标签主体";
+    public string RegionRole { get; set; } = TemplateRegionRoles.VisualTemplate;
+    public string LogicalFieldId { get; set; } = string.Empty;
+    public string LogicalFieldText { get; set; } = string.Empty;
 
     [JsonIgnore]
     public byte[]? ImagePngBytes { get; set; }
@@ -38,6 +43,12 @@ public sealed class OcrLine
     }
 
     public List<NormalizedPoint> PageNormalizedPolygon { get; set; } = [];
+
+    [JsonIgnore]
+    public string RegionBadgeText => $"区域 {RegionIndex} · {(RegionRole == TemplateRegionRoles.VisualTemplate ? "定位模板" : "参考文字")}";
+
+    [JsonIgnore]
+    public string LogicalFieldBadgeText => string.IsNullOrWhiteSpace(LogicalFieldText) ? string.Empty : $"字段：{LogicalFieldText}";
 
     [JsonIgnore]
     public string BoundingBoxText

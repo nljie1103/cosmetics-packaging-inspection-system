@@ -8,6 +8,7 @@ using Microsoft.Win32;
 using PdfTemplateManager.Models;
 using PdfTemplateManager.Services;
 using PdfTemplateManager.Utils;
+using PdfTemplateManager.Views;
 
 namespace PdfTemplateManager;
 
@@ -21,14 +22,12 @@ public partial class MainWindow : Window
     private PdfWorkspaceTab? _activeTab;
     private PdfDocumentInfo? _document;
     private int _pageIndex;
-    private SelectionRegion? _selection;
+    private List<SelectionRegion> _selections = [];
+    private SelectionRegion? _selection; // region 1, retained as the backward-compatible primary visual template
+    private List<LogicalField> _logicalFields = [];
     private ModelBundle? _modelBundle;
     private PaddleOcrService? _ocrService;
     private OcrResult? _ocrResult;
-    private RenderedImage? _cachedRoiImage;
-    private SelectionRegion? _cachedSelection;
-    private int _cachedDpi;
-    private int _cachedPageIndex = -1;
     private bool _busy;
     private bool _restoringWorkspace;
     private bool _suppressTabSelectionEvent;
@@ -38,7 +37,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         PdfTabs.ItemsSource = _tabs;
-        PdfViewer.SelectionChanged += PdfViewer_OnSelectionChanged;
+        PdfViewer.SelectionsChanged += PdfViewer_OnSelectionsChanged;
         PdfViewer.ZoomChanged += zoom =>
         {
             ZoomStatusText.Text = $"Zoom {zoom:P0}";
@@ -169,12 +168,14 @@ public partial class MainWindow : Window
         _activeTab = tab;
         _document = tab.Document;
         _pageIndex = Math.Clamp(tab.PageIndex, 0, Math.Max(0, tab.Document.PageCount - 1));
-        _selection = tab.Selection;
+        _selections = tab.Selections.ToList();
+        _selection = _selections.FirstOrDefault();
+        _logicalFields = tab.LogicalFields.Select(CloneLogicalField).ToList();
         _ocrResult = tab.OcrResult;
-        _cachedRoiImage = tab.CachedRoiImage;
-        _cachedSelection = tab.CachedSelection;
-        _cachedDpi = tab.CachedDpi;
-        _cachedPageIndex = tab.CachedPageIndex;
+        if (_ocrResult is not null)
+            _ocrResult.LogicalFields.Clear();
+        if (_ocrResult is not null)
+            _ocrResult.LogicalFields.AddRange(_logicalFields.Select(CloneLogicalField));
 
         _restoringWorkspace = true;
         try
@@ -238,14 +239,11 @@ public partial class MainWindow : Window
     {
         if (_activeTab is null) return;
         _activeTab.PageIndex = _pageIndex;
-        _activeTab.Selection = _selection;
+        _activeTab.Selections = _selections.ToList();
+        _activeTab.LogicalFields = _logicalFields.Select(CloneLogicalField).ToList();
         _activeTab.OcrResult = _ocrResult;
         _activeTab.Zoom = PdfViewer.Zoom;
         if (int.TryParse(DpiTextBox.Text.Trim(), out var dpi)) _activeTab.Dpi = dpi;
-        _activeTab.CachedRoiImage = _cachedRoiImage;
-        _activeTab.CachedSelection = _cachedSelection;
-        _activeTab.CachedDpi = _cachedDpi;
-        _activeTab.CachedPageIndex = _cachedPageIndex;
     }
 
     private async Task RenderCurrentPageAsync(CancellationToken token, bool restoreWorkspace = false)
@@ -262,7 +260,7 @@ public partial class MainWindow : Window
             {
                 var restoreView = restoreWorkspace && _activeTab is { HasViewState: true };
                 PdfViewer.SetImage(source, autoFit: !restoreView);
-                PdfViewer.RestoreSelection(_selection, notify: false);
+                PdfViewer.RestoreSelections(_selections, notify: false);
                 if (restoreView && _activeTab is not null)
                     PdfViewer.RestoreZoom(_activeTab.Zoom);
                 PdfViewer.ClearHighlight();
@@ -302,84 +300,128 @@ public partial class MainWindow : Window
     private void ClearSelection_Click(object sender, RoutedEventArgs e)
     {
         if (_busy) return;
-        PdfViewer.ClearSelection();
+        PdfViewer.ClearSelections();
         PdfViewer.ClearHighlight();
     }
 
-    private void PdfViewer_OnSelectionChanged(SelectionRegion? selection)
+    private void PdfViewer_OnSelectionsChanged(IReadOnlyList<SelectionRegion> selections)
     {
-        _selection = selection;
+        _selections = selections.Where(x => x.IsValid).ToList();
+        _selection = _selections.FirstOrDefault();
         if (_restoringWorkspace) return;
 
         if (_activeTab is not null)
         {
-            _activeTab.Selection = selection;
+            _activeTab.Selections = _selections.ToList();
+            _activeTab.LogicalFields = [];
             _activeTab.OcrResult = null;
             _activeTab.TemplateSaved = false;
         }
 
-        InvalidateRoiCache();
+        _logicalFields.Clear();
         _ocrResult = null;
         OcrList.ItemsSource = null;
         CopyAllButton.IsEnabled = false;
+        MergeFieldButton.IsEnabled = false;
+        UnmergeFieldButton.IsEnabled = false;
         OcrCountText.Text = "0 行";
-        OcrSummaryText.Text = selection is null ? "框选标签区域后运行 PP-OCRv6" : "ROI 已选择，可导出或运行 OCR";
+        OcrSummaryText.Text = _selections.Count switch
+        {
+            0 => "左键框选主标签区域后运行 PP-OCRv6",
+            1 => "已选择 1 个定位模板区域；可 Ctrl+左键继续追加参考文字区域",
+            _ => $"已选择 {_selections.Count} 个区域：区域 1 用于定位，其余区域作为参考文字"
+        };
         OcrTimeText.Text = string.Empty;
         SaveTemplateButton.IsEnabled = false;
-        ExportButton.IsEnabled = !_busy && _document is not null && selection is { IsValid: true };
-        OcrButton.IsEnabled = !_busy && _document is not null && selection is { IsValid: true };
+        ExportButton.IsEnabled = !_busy && _document is not null && _selections.Count > 0;
+        OcrButton.IsEnabled = !_busy && _document is not null && _selections.Count > 0;
 
-        UpdateRoiInfo(selection);
+        UpdateRoiInfo();
     }
 
-    private void UpdateRoiInfo(SelectionRegion? selection)
+    private void UpdateRoiInfo()
     {
-        if (selection is null)
+        if (_selections.Count == 0)
         {
             RoiInfoText.Text = "ROI：未选择";
             RoiInfoText.ToolTip = null;
             return;
         }
 
+        RoiInfoText.Text = _selections.Count == 1
+            ? "1 个区域 · 区域 1 = 定位模板"
+            : $"{_selections.Count} 个区域 · 区域 1 = 定位模板 · 其余 {_selections.Count - 1} 个 = 参考文字";
+
         if (_document is not null && _pageIndex >= 0 && _pageIndex < _document.PageSizes.Count)
         {
-            var bounds = CoordinateTransform.ToPdfBounds(selection, _document.PageSizes[_pageIndex]);
-            RoiInfoText.Text = $"ROI：X {bounds.X:F1} pt · Y {bounds.Y:F1} pt · W {bounds.Width:F1} pt · H {bounds.Height:F1} pt";
-            RoiInfoText.ToolTip = $"归一化：X {selection.NormalizedX:F6}, Y {selection.NormalizedY:F6}, W {selection.NormalizedWidth:F6}, H {selection.NormalizedHeight:F6}";
-        }
-        else
-        {
-            RoiInfoText.Text = $"ROI：X {selection.NormalizedX:P1} · Y {selection.NormalizedY:P1} · W {selection.NormalizedWidth:P1} · H {selection.NormalizedHeight:P1}";
-            RoiInfoText.ToolTip = null;
+            var pageSize = _document.PageSizes[_pageIndex];
+            var details = _selections.Select((selection, index) =>
+            {
+                var bounds = CoordinateTransform.ToPdfBounds(selection, pageSize);
+                var role = index == 0 ? "定位模板" : "参考文字";
+                return $"区域 {index + 1}（{role}）：X {bounds.X:F1} pt, Y {bounds.Y:F1} pt, W {bounds.Width:F1} pt, H {bounds.Height:F1} pt";
+            });
+            RoiInfoText.ToolTip = string.Join(Environment.NewLine, details);
         }
     }
 
     private async void Export_Click(object sender, RoutedEventArgs e)
     {
         if (!TryValidateRegion(out var dpi)) return;
-
-        var dialog = new SaveFileDialog
+        var selections = _selections.ToList();
+        if (selections.Count == 1)
         {
-            Title = "导出高清 ROI",
-            Filter = "PNG 图像 (*.png)|*.png",
-            DefaultExt = ".png",
-            AddExtension = true,
-            FileName = $"{Path.GetFileNameWithoutExtension(_document!.Path)}_p{_pageIndex + 1}_{dpi}dpi.png"
+            var dialog = new SaveFileDialog
+            {
+                Title = "导出高清 ROI",
+                Filter = "PNG 图像 (*.png)|*.png",
+                DefaultExt = ".png",
+                AddExtension = true,
+                FileName = $"{Path.GetFileNameWithoutExtension(_document!.Path)}_p{_pageIndex + 1}_{dpi}dpi.png"
+            };
+            if (dialog.ShowDialog(this) != true) return;
+
+            await RunBusyAsync($"正在按 {dpi} DPI 从原 PDF 渲染 ROI…", async token =>
+            {
+                var image = await RenderSelectionAsync(selections[0], dpi, token);
+                await File.WriteAllBytesAsync(dialog.FileName, image.PngBytes, token);
+                AppLogger.Info($"ROI exported: {dialog.FileName}, {image.PixelWidth}x{image.PixelHeight}, {dpi} DPI");
+                Dispatcher.Invoke(() =>
+                {
+                    SetStatus($"高清 PNG 已导出：{image.PixelWidth} × {image.PixelHeight} px");
+                    var result = MessageBox.Show(this,
+                        $"高清区域已导出为单独 PNG。\n\n文件：\n{dialog.FileName}\n\n尺寸：{image.PixelWidth} × {image.PixelHeight} px\nDPI：{dpi}\n\n注意：此操作只导出 PNG，不会生成 JSON 或逐行截图。\n\n是否打开文件位置？",
+                        "高清 PNG 导出完成", MessageBoxButton.YesNo, MessageBoxImage.Information);
+                    if (result == MessageBoxResult.Yes) OpenFileLocation(dialog.FileName);
+                });
+            });
+            return;
+        }
+
+        var folderDialog = new OpenFolderDialog
+        {
+            Title = $"选择文件夹，导出 {selections.Count} 个高清区域",
+            Multiselect = false
         };
-        if (dialog.ShowDialog(this) != true) return;
+        if (folderDialog.ShowDialog(this) != true) return;
+        var folder = folderDialog.FolderName;
 
-        await RunBusyAsync($"正在按 {dpi} DPI 从原 PDF 渲染 ROI…", async token =>
+        await RunBusyAsync($"正在按 {dpi} DPI 导出 {selections.Count} 个区域…", async token =>
         {
-            var image = await GetOrRenderRoiAsync(dpi, token);
-            await File.WriteAllBytesAsync(dialog.FileName, image.PngBytes, token);
-            AppLogger.Info($"ROI exported: {dialog.FileName}, {image.PixelWidth}x{image.PixelHeight}, {dpi} DPI");
+            for (var i = 0; i < selections.Count; i++)
+            {
+                var image = await RenderSelectionAsync(selections[i], dpi, token);
+                var role = i == 0 ? "visual_template" : "reference_text";
+                var file = Path.Combine(folder, $"region_{i + 1:000}_{role}_{dpi}dpi.png");
+                await File.WriteAllBytesAsync(file, image.PngBytes, token);
+            }
             Dispatcher.Invoke(() =>
             {
-                SetStatus($"高清 PNG 已导出：{image.PixelWidth} × {image.PixelHeight} px");
-                var result = MessageBox.Show(this,
-                    $"高清区域已导出为单独 PNG。\n\n文件：\n{dialog.FileName}\n\n尺寸：{image.PixelWidth} × {image.PixelHeight} px\nDPI：{dpi}\n\n注意：此操作只导出 PNG，不会生成 JSON 或逐行截图。\n\n是否打开文件位置？",
-                    "高清 PNG 导出完成", MessageBoxButton.YesNo, MessageBoxImage.Information);
-                if (result == MessageBoxResult.Yes) OpenFileLocation(dialog.FileName);
+                SetStatus($"已导出 {selections.Count} 个高清区域");
+                var answer = MessageBox.Show(this,
+                    $"已导出 {selections.Count} 个高清 PNG。\n\n区域 1：定位模板\n区域 2+：参考文字\n\n目录：\n{folder}\n\n是否打开目录？",
+                    "多区域导出完成", MessageBoxButton.YesNo, MessageBoxImage.Information);
+                if (answer == MessageBoxResult.Yes) OpenFolder(folder);
             });
         });
     }
@@ -394,7 +436,7 @@ public partial class MainWindow : Window
             if (!resolved) return;
         }
 
-        await RunBusyAsync("正在加载 PP-OCRv6 并识别…", async token =>
+        await RunBusyAsync($"正在识别 {_selections.Count} 个区域…", async token =>
         {
             if (_ocrService is null)
             {
@@ -403,49 +445,134 @@ public partial class MainWindow : Window
                 AppLogger.Info(_ocrService.GetMetadataSummary());
             }
 
-            var roiImage = await GetOrRenderRoiAsync(dpi, token);
-            var result = await _ocrService.RecognizeAsync(roiImage, token);
-            var selection = _selection ?? throw new InvalidOperationException("ROI 已失效。");
+            var combinedLines = new List<OcrLine>();
+            var regionResults = new List<OcrRegionResult>();
+            var totalElapsed = TimeSpan.Zero;
+            var globalIndex = 1;
+            var primaryWidth = 0;
+            var primaryHeight = 0;
 
-            foreach (var line in result.Lines)
+            for (var regionIndex = 0; regionIndex < _selections.Count; regionIndex++)
             {
-                line.PageNormalizedPolygon = CoordinateTransform.RoiPolygonToPageNormalized(
-                    line.Polygon, result.ImageWidth, result.ImageHeight, selection);
+                token.ThrowIfCancellationRequested();
+                var selection = _selections[regionIndex];
+                var role = regionIndex == 0 ? TemplateRegionRoles.VisualTemplate : TemplateRegionRoles.ReferenceText;
+                var name = regionIndex == 0 ? "标签主体" : $"参考文字 {regionIndex}";
+                var image = await RenderSelectionAsync(selection, dpi, token);
+                var result = await _ocrService.RecognizeAsync(image, token);
+                totalElapsed += result.Elapsed;
+                if (regionIndex == 0)
+                {
+                    primaryWidth = result.ImageWidth;
+                    primaryHeight = result.ImageHeight;
+                }
+
+                foreach (var line in result.Lines)
+                {
+                    line.Index = globalIndex++;
+                    line.RegionIndex = regionIndex + 1;
+                    line.RegionRole = role;
+                    line.RegionName = name;
+                    line.LogicalFieldId = string.Empty;
+                    line.LogicalFieldText = string.Empty;
+                    line.PageNormalizedPolygon = CoordinateTransform.RoiPolygonToPageNormalized(
+                        line.Polygon, result.ImageWidth, result.ImageHeight, selection);
+                    combinedLines.Add(line);
+                }
+
+                regionResults.Add(new OcrRegionResult
+                {
+                    Index = regionIndex + 1,
+                    Name = name,
+                    Role = role,
+                    Selection = selection,
+                    Lines = result.Lines,
+                    RenderedImage = image
+                });
             }
 
-            _ocrResult = result;
+            _logicalFields.Clear();
+            var combined = new OcrResult
+            {
+                ImageWidth = primaryWidth,
+                ImageHeight = primaryHeight,
+                Elapsed = totalElapsed,
+                Lines = combinedLines,
+                Regions = regionResults,
+                LogicalFields = []
+            };
+
+            _ocrResult = combined;
             if (_activeTab is not null)
             {
-                _activeTab.OcrResult = result;
+                _activeTab.OcrResult = combined;
+                _activeTab.LogicalFields = [];
                 _activeTab.TemplateSaved = false;
             }
 
             await Dispatcher.InvokeAsync(() =>
             {
-                OcrList.ItemsSource = result.Lines;
-                OcrCountText.Text = $"{result.Lines.Count} 行";
-                OcrSummaryText.Text = result.Lines.Count == 0 ? "未检测到文字，请检查 ROI 或模型" : "PP-OCRv6 识别完成";
-                OcrTimeText.Text = $"{result.Elapsed.TotalSeconds:F2} s";
-                CopyAllButton.IsEnabled = result.Lines.Count > 0;
-                SaveTemplateButton.IsEnabled = result.Lines.Count > 0;
-                SetStatus(result.Lines.Count == 0 ? "OCR 完成：0 行" : $"OCR 完成：{result.Lines.Count} 行");
+                OcrList.ItemsSource = combined.Lines;
+                OcrCountText.Text = $"{combined.Lines.Count} 行";
+                OcrSummaryText.Text = combined.Lines.Count == 0
+                    ? "未检测到文字，请检查 ROI 或模型"
+                    : $"PP-OCRv6 完成：{regionResults.Count} 个区域 · {combined.Lines.Count} 行；可 Ctrl 多选行合并为逻辑字段";
+                OcrTimeText.Text = $"{combined.Elapsed.TotalSeconds:F2} s";
+                CopyAllButton.IsEnabled = combined.Lines.Count > 0;
+                SaveTemplateButton.IsEnabled = combined.Lines.Count > 0;
+                MergeFieldButton.IsEnabled = false;
+                UnmergeFieldButton.IsEnabled = false;
+                SetStatus(combined.Lines.Count == 0 ? "OCR 完成：0 行" : $"OCR 完成：{combined.Lines.Count} 行 / {regionResults.Count} 区域");
             });
         });
     }
 
     private async void SaveTemplate_Click(object sender, RoutedEventArgs e)
     {
-        if (_document is null || _selection is null || _ocrResult is null || _ocrResult.Lines.Count == 0) return;
+        if (_document is null || _selections.Count == 0 || _ocrResult is null || _ocrResult.Lines.Count == 0) return;
         if (!TryGetDpi(out var dpi)) return;
 
-        await RunBusyAsync("正在保存模板 JSON 和逐行截图…", async token =>
+        await RunBusyAsync("正在保存多区域模板、JSON 和逐行截图…", async token =>
         {
-            var roiImage = await GetOrRenderRoiAsync(dpi, token);
             var pageSize = _document.PageSizes[_pageIndex];
-            var pdfBounds = CoordinateTransform.ToPdfBounds(_selection, pageSize);
+            var regionData = new List<TemplateRegionData>();
 
+            foreach (var regionResult in _ocrResult.Regions.OrderBy(x => x.Index))
+            {
+                var selection = regionResult.Selection;
+                var pdfBounds = CoordinateTransform.ToPdfBounds(selection, pageSize);
+                var imageBytes = regionResult.RenderedImage?.PngBytes;
+                if (imageBytes is null || imageBytes.Length == 0)
+                {
+                    var rendered = await RenderSelectionAsync(selection, dpi, token);
+                    imageBytes = rendered.PngBytes;
+                }
+
+                regionData.Add(new TemplateRegionData
+                {
+                    Index = regionResult.Index,
+                    Name = regionResult.Name,
+                    Role = regionResult.Role,
+                    Region = new TemplateRegion
+                    {
+                        XPoints = pdfBounds.X,
+                        YPoints = pdfBounds.Y,
+                        WidthPoints = pdfBounds.Width,
+                        HeightPoints = pdfBounds.Height,
+                        NormalizedX = selection.NormalizedX,
+                        NormalizedY = selection.NormalizedY,
+                        NormalizedWidth = selection.NormalizedWidth,
+                        NormalizedHeight = selection.NormalizedHeight
+                    },
+                    Lines = regionResult.Lines,
+                    ImagePngBytes = imageBytes
+                });
+            }
+
+            var primary = regionData.First();
             var data = new TemplateData
             {
+                Version = "2.0",
                 SourcePdf = Path.GetFileName(_document.Path),
                 SourcePdfPath = _document.Path,
                 Page = _pageIndex + 1,
@@ -455,27 +582,21 @@ public partial class MainWindow : Window
                     WidthPoints = pageSize.Width,
                     HeightPoints = pageSize.Height
                 },
-                Region = new TemplateRegion
-                {
-                    XPoints = pdfBounds.X,
-                    YPoints = pdfBounds.Y,
-                    WidthPoints = pdfBounds.Width,
-                    HeightPoints = pdfBounds.Height,
-                    NormalizedX = _selection.NormalizedX,
-                    NormalizedY = _selection.NormalizedY,
-                    NormalizedWidth = _selection.NormalizedWidth,
-                    NormalizedHeight = _selection.NormalizedHeight
-                },
-                Lines = _ocrResult.Lines
+                Region = primary.Region,
+                Image = "roi.png",
+                Lines = primary.Lines,
+                Regions = regionData,
+                AllLines = _ocrResult.Lines,
+                LogicalFields = _logicalFields.Select(CloneLogicalField).ToList()
             };
 
-            var directory = await _templateSaveService.SaveAsync(data, roiImage, token);
+            var directory = await _templateSaveService.SaveAsync(data, token);
             if (_activeTab is not null) _activeTab.TemplateSaved = true;
             Dispatcher.Invoke(() =>
             {
-                SetStatus("模板已保存");
+                SetStatus("多区域模板已保存");
                 var result = MessageBox.Show(this,
-                    $"完整模板包已保存。\n\n模板目录：\n{directory}\n\n内容：\n• roi.png：当前 ROI 高清图\n• result.json：OCR 文字、坐标与置信度\n• lines\\：逐行文字截图\n\n是否立即打开这个模板目录？",
+                    $"完整模板包已保存。\n\n模板目录：\n{directory}\n\n内容：\n• roi.png：区域 1 定位模板（兼容旧版检测软件）\n• regions\\：所有 ROI 高清图\n• result.json：regions + allLines + logicalFields 结构化数据\n• lines\\：全部逐行文字截图\n\n区域 1 用于实拍定位；Ctrl 追加的区域只补充标准参考文字。\n\n是否立即打开这个模板目录？",
                     "模板保存完成", MessageBoxButton.YesNo, MessageBoxImage.Information);
                 if (result == MessageBoxResult.Yes) OpenFolder(directory);
             });
@@ -525,29 +646,11 @@ public partial class MainWindow : Window
         return true;
     }
 
-    private async Task<RenderedImage> GetOrRenderRoiAsync(int dpi, CancellationToken token)
+    private Task<RenderedImage> RenderSelectionAsync(SelectionRegion selection, int dpi, CancellationToken token)
     {
         var document = _document ?? throw new InvalidOperationException("请先打开 PDF。");
-        var selection = _selection ?? throw new InvalidOperationException("请先框选区域。");
-
-        if (_cachedRoiImage is not null && _cachedSelection == selection && _cachedDpi == dpi && _cachedPageIndex == _pageIndex)
-            return _cachedRoiImage;
-
         var bounds = CoordinateTransform.ToPdfBounds(selection, document.PageSizes[_pageIndex]);
-        var image = await _pdfRenderService.RenderRegionAsync(document.Path, _pageIndex, bounds, dpi, token);
-        _cachedRoiImage = image;
-        _cachedSelection = selection;
-        _cachedDpi = dpi;
-        _cachedPageIndex = _pageIndex;
-
-        if (_activeTab is not null)
-        {
-            _activeTab.CachedRoiImage = image;
-            _activeTab.CachedSelection = selection;
-            _activeTab.CachedDpi = dpi;
-            _activeTab.CachedPageIndex = _pageIndex;
-        }
-        return image;
+        return _pdfRenderService.RenderRegionAsync(document.Path, _pageIndex, bounds, dpi, token);
     }
 
     private bool TryValidateRegion(out int dpi)
@@ -558,9 +661,9 @@ public partial class MainWindow : Window
             MessageBox.Show(this, "请先打开 PDF。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
             return false;
         }
-        if (_selection is not { IsValid: true })
+        if (_selections.Count == 0)
         {
-            MessageBox.Show(this, "请先在 PDF 页面中拖动鼠标框选模板区域。", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(this, "请先在 PDF 页面中拖动鼠标框选模板区域。\n\n普通左键：建立区域 1（定位模板）\nCtrl + 左键：追加参考文字区域", "提示", MessageBoxButton.OK, MessageBoxImage.Information);
             return false;
         }
         return TryGetDpi(out dpi);
@@ -586,24 +689,109 @@ public partial class MainWindow : Window
         if (int.TryParse(DpiTextBox.Text.Trim(), out var dpi) && _activeTab is not null)
             _activeTab.Dpi = dpi;
 
-        InvalidateRoiCache();
         _ocrResult = null;
+        _logicalFields.Clear();
         if (_activeTab is not null)
         {
             _activeTab.OcrResult = null;
+            _activeTab.LogicalFields = [];
             _activeTab.TemplateSaved = false;
         }
         if (OcrList is not null) OcrList.ItemsSource = null;
         if (CopyAllButton is not null) CopyAllButton.IsEnabled = false;
+        if (MergeFieldButton is not null) MergeFieldButton.IsEnabled = false;
+        if (UnmergeFieldButton is not null) UnmergeFieldButton.IsEnabled = false;
         if (SaveTemplateButton is not null) SaveTemplateButton.IsEnabled = false;
     }
 
     private void OcrList_OnSelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (OcrList.SelectedItem is OcrLine line && line.PageNormalizedPolygon.Count >= 3)
-            PdfViewer.SetHighlight(line.PageNormalizedPolygon);
+        var selected = OcrList.SelectedItems.Cast<OcrLine>().OrderBy(x => x.Index).ToList();
+        if (selected.Count == 1 && selected[0].PageNormalizedPolygon.Count >= 3)
+            PdfViewer.SetHighlight(selected[0].PageNormalizedPolygon);
         else
             PdfViewer.ClearHighlight();
+
+        MergeFieldButton.IsEnabled = !_busy && selected.Count >= 2;
+        UnmergeFieldButton.IsEnabled = !_busy && selected.Any(x => !string.IsNullOrWhiteSpace(x.LogicalFieldId));
+    }
+
+    private void MergeField_Click(object sender, RoutedEventArgs e)
+    {
+        if (_ocrResult is null) return;
+        var selected = OcrList.SelectedItems.Cast<OcrLine>().OrderBy(x => x.Index).ToList();
+        if (selected.Count < 2) return;
+
+        var regionIndexes = selected.Select(x => x.RegionIndex).Distinct().ToList();
+        if (regionIndexes.Count > 1)
+        {
+            MessageBox.Show(this, "逻辑字段应由同一个 ROI 区域内的 OCR 行组成。请只选择同一区域中的文字行。", "无法合并", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
+
+        var defaultText = string.Concat(selected.Select(x => x.Text.Trim()));
+        var dialog = new LogicalFieldDialog(defaultText) { Owner = this };
+        if (dialog.ShowDialog() != true) return;
+
+        // Remove any old groups touching the selected lines, then create one new field.
+        var oldIds = selected.Select(x => x.LogicalFieldId).Where(x => !string.IsNullOrWhiteSpace(x)).Distinct().ToHashSet();
+        _logicalFields.RemoveAll(field => oldIds.Contains(field.Id));
+        foreach (var line in _ocrResult.Lines.Where(x => oldIds.Contains(x.LogicalFieldId)))
+        {
+            line.LogicalFieldId = string.Empty;
+            line.LogicalFieldText = string.Empty;
+        }
+
+        var field = new LogicalField
+        {
+            Text = dialog.FieldText,
+            RegionIndex = selected[0].RegionIndex,
+            SourceLineIndexes = selected.Select(x => x.Index).ToList(),
+            SourceTexts = selected.Select(x => x.Text).ToList()
+        };
+        _logicalFields.Add(field);
+        foreach (var line in selected)
+        {
+            line.LogicalFieldId = field.Id;
+            line.LogicalFieldText = field.Text;
+        }
+        _ocrResult.LogicalFields.Clear();
+        _ocrResult.LogicalFields.AddRange(_logicalFields.Select(CloneLogicalField));
+        if (_activeTab is not null)
+        {
+            _activeTab.LogicalFields = _logicalFields.Select(CloneLogicalField).ToList();
+            _activeTab.TemplateSaved = false;
+        }
+        OcrList.Items.Refresh();
+        SetStatus($"已合并逻辑字段：{field.Text}");
+    }
+
+    private void UnmergeField_Click(object sender, RoutedEventArgs e)
+    {
+        if (_ocrResult is null) return;
+        var ids = OcrList.SelectedItems.Cast<OcrLine>()
+            .Select(x => x.LogicalFieldId)
+            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .Distinct()
+            .ToHashSet();
+        if (ids.Count == 0) return;
+
+        _logicalFields.RemoveAll(field => ids.Contains(field.Id));
+        foreach (var line in _ocrResult.Lines.Where(x => ids.Contains(x.LogicalFieldId)))
+        {
+            line.LogicalFieldId = string.Empty;
+            line.LogicalFieldText = string.Empty;
+        }
+        _ocrResult.LogicalFields.Clear();
+        _ocrResult.LogicalFields.AddRange(_logicalFields.Select(CloneLogicalField));
+        if (_activeTab is not null)
+        {
+            _activeTab.LogicalFields = _logicalFields.Select(CloneLogicalField).ToList();
+            _activeTab.TemplateSaved = false;
+        }
+        OcrList.Items.Refresh();
+        UnmergeFieldButton.IsEnabled = false;
+        SetStatus("已取消逻辑字段合并");
     }
 
     private void CopyOcrLine_Click(object sender, RoutedEventArgs e)
@@ -635,6 +823,16 @@ public partial class MainWindow : Window
             MessageBox.Show(this, $"复制失败。\n\n{ex.Message}", "剪贴板不可用", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
+
+    private static LogicalField CloneLogicalField(LogicalField field) => new()
+    {
+        Id = field.Id,
+        Text = field.Text,
+        Source = field.Source,
+        RegionIndex = field.RegionIndex,
+        SourceLineIndexes = field.SourceLineIndexes.ToList(),
+        SourceTexts = field.SourceTexts.ToList()
+    };
 
     private void OpenTemplateFolder_Click(object sender, RoutedEventArgs e) => OpenFolder(AppPaths.OutputDirectory);
 
@@ -674,13 +872,15 @@ public partial class MainWindow : Window
 
     private void ResetPageState()
     {
+        _selections.Clear();
         _selection = null;
+        _logicalFields.Clear();
         _ocrResult = null;
-        InvalidateRoiCache();
 
         if (_activeTab is not null)
         {
-            _activeTab.Selection = null;
+            _activeTab.Selections = [];
+            _activeTab.LogicalFields = [];
             _activeTab.OcrResult = null;
             _activeTab.TemplateSaved = false;
             _activeTab.HasViewState = false;
@@ -689,7 +889,7 @@ public partial class MainWindow : Window
         _restoringWorkspace = true;
         try
         {
-            PdfViewer.ClearSelection();
+            PdfViewer.ClearSelections(notify: false);
             PdfViewer.ClearHighlight();
         }
         finally
@@ -699,8 +899,10 @@ public partial class MainWindow : Window
 
         OcrList.ItemsSource = null;
         CopyAllButton.IsEnabled = false;
+        MergeFieldButton.IsEnabled = false;
+        UnmergeFieldButton.IsEnabled = false;
         OcrCountText.Text = "0 行";
-        OcrSummaryText.Text = "框选标签区域后运行 PP-OCRv6";
+        OcrSummaryText.Text = "左键框选主标签；Ctrl+左键可追加参考文字区域";
         OcrTimeText.Text = string.Empty;
         SaveTemplateButton.IsEnabled = false;
         ExportButton.IsEnabled = false;
@@ -712,12 +914,12 @@ public partial class MainWindow : Window
 
     private void RestoreOcrUiFromCurrentState()
     {
-        UpdateRoiInfo(_selection);
+        UpdateRoiInfo();
         if (_ocrResult is { Lines.Count: > 0 })
         {
             OcrList.ItemsSource = _ocrResult.Lines;
             OcrCountText.Text = $"{_ocrResult.Lines.Count} 行";
-            OcrSummaryText.Text = "PP-OCRv6 识别结果已恢复";
+            OcrSummaryText.Text = $"PP-OCRv6 结果已恢复 · {_selections.Count} 个区域 · {_logicalFields.Count} 个逻辑字段";
             OcrTimeText.Text = $"{_ocrResult.Elapsed.TotalSeconds:F2} s";
             CopyAllButton.IsEnabled = !_busy;
             SaveTemplateButton.IsEnabled = !_busy;
@@ -726,14 +928,18 @@ public partial class MainWindow : Window
         {
             OcrList.ItemsSource = null;
             OcrCountText.Text = "0 行";
-            OcrSummaryText.Text = _selection is { IsValid: true } ? "ROI 已选择，可导出或运行 OCR" : "框选标签区域后运行 PP-OCRv6";
+            OcrSummaryText.Text = _selections.Count > 0
+                ? $"已选择 {_selections.Count} 个区域，可导出或运行 OCR"
+                : "左键框选主标签；Ctrl+左键可追加参考文字区域";
             OcrTimeText.Text = string.Empty;
             CopyAllButton.IsEnabled = false;
             SaveTemplateButton.IsEnabled = false;
         }
 
-        ExportButton.IsEnabled = !_busy && _document is not null && _selection is { IsValid: true };
-        OcrButton.IsEnabled = !_busy && _document is not null && _selection is { IsValid: true };
+        MergeFieldButton.IsEnabled = false;
+        UnmergeFieldButton.IsEnabled = false;
+        ExportButton.IsEnabled = !_busy && _document is not null && _selections.Count > 0;
+        OcrButton.IsEnabled = !_busy && _document is not null && _selections.Count > 0;
     }
 
     private void UpdatePageUi()
@@ -752,32 +958,16 @@ public partial class MainWindow : Window
         TabCountText.Text = $"{_tabs.Count} 个 PDF";
     }
 
-    private void InvalidateRoiCache()
-    {
-        _cachedRoiImage = null;
-        _cachedSelection = null;
-        _cachedDpi = 0;
-        _cachedPageIndex = -1;
-        if (_activeTab is not null)
-        {
-            _activeTab.CachedRoiImage = null;
-            _activeTab.CachedSelection = null;
-            _activeTab.CachedDpi = 0;
-            _activeTab.CachedPageIndex = -1;
-        }
-    }
 
     private void ClearWorkspace()
     {
         _activeTab = null;
         _document = null;
         _pageIndex = 0;
+        _selections.Clear();
         _selection = null;
+        _logicalFields.Clear();
         _ocrResult = null;
-        _cachedRoiImage = null;
-        _cachedSelection = null;
-        _cachedDpi = 0;
-        _cachedPageIndex = -1;
 
         _restoringWorkspace = true;
         try
@@ -799,6 +989,8 @@ public partial class MainWindow : Window
         OcrTimeText.Text = string.Empty;
         RoiInfoText.Text = "ROI：未选择";
         CopyAllButton.IsEnabled = false;
+        MergeFieldButton.IsEnabled = false;
+        UnmergeFieldButton.IsEnabled = false;
         SaveTemplateButton.IsEnabled = false;
         ExportButton.IsEnabled = false;
         OcrButton.IsEnabled = false;
@@ -842,9 +1034,11 @@ public partial class MainWindow : Window
             _busy = false;
             SetBusyUi(false, string.Empty);
             UpdatePageUi();
-            ExportButton.IsEnabled = _document is not null && _selection is { IsValid: true };
-            OcrButton.IsEnabled = _document is not null && _selection is { IsValid: true };
+            ExportButton.IsEnabled = _document is not null && _selections.Count > 0;
+            OcrButton.IsEnabled = _document is not null && _selections.Count > 0;
             CopyAllButton.IsEnabled = _ocrResult is { Lines.Count: > 0 };
+            MergeFieldButton.IsEnabled = OcrList.SelectedItems.Count >= 2;
+            UnmergeFieldButton.IsEnabled = OcrList.SelectedItems.Cast<OcrLine>().Any(x => !string.IsNullOrWhiteSpace(x.LogicalFieldId));
             SaveTemplateButton.IsEnabled = _ocrResult is { Lines.Count: > 0 };
         }
     }
@@ -857,9 +1051,11 @@ public partial class MainWindow : Window
         ToolbarGrid.IsEnabled = !busy;
         PdfTabs.IsEnabled = !busy;
         OpenPdfButton.IsEnabled = !busy;
-        ExportButton.IsEnabled = !busy && _document is not null && _selection is { IsValid: true };
-        OcrButton.IsEnabled = !busy && _document is not null && _selection is { IsValid: true };
+        ExportButton.IsEnabled = !busy && _document is not null && _selections.Count > 0;
+        OcrButton.IsEnabled = !busy && _document is not null && _selections.Count > 0;
         CopyAllButton.IsEnabled = !busy && _ocrResult is { Lines.Count: > 0 };
+        MergeFieldButton.IsEnabled = !busy && OcrList.SelectedItems.Count >= 2;
+        UnmergeFieldButton.IsEnabled = !busy && OcrList.SelectedItems.Cast<OcrLine>().Any(x => !string.IsNullOrWhiteSpace(x.LogicalFieldId));
         SaveTemplateButton.IsEnabled = !busy && _ocrResult is { Lines.Count: > 0 };
     }
 

@@ -36,6 +36,7 @@
                            RenderOptions.BitmapScalingMode="HighQuality"/>
 
                     <Canvas x:Name="Overlay" Background="Transparent">
+                        <Canvas x:Name="RoiLayer" IsHitTestVisible="False"/>
                         <Line x:Name="CrosshairHorizontal"
                               Stroke="{DynamicResource CrosshairBrush}"
                               StrokeThickness="1"
@@ -48,9 +49,10 @@
                               StrokeDashArray="4,4"
                               IsHitTestVisible="False"
                               Visibility="Collapsed"/>
-                        <Rectangle x:Name="RoiRectangle"
+                        <Rectangle x:Name="DraftRectangle"
                                    Stroke="{DynamicResource RoiBrush}"
                                    StrokeThickness="2"
+                                   StrokeDashArray="5,3"
                                    Fill="{DynamicResource RoiFillBrush}"
                                    IsHitTestVisible="False"
                                    Visibility="Collapsed"/>
@@ -70,11 +72,11 @@
                 Margin="14"
                 Padding="10,6"
                 CornerRadius="8"
-                Background="#DFFFFFFF"
+                Background="#EFFFFFFF"
                 BorderBrush="{DynamicResource BorderBrush}"
                 BorderThickness="1"
                 IsHitTestVisible="False">
-            <TextBlock Text="左键框选 · 空格+左键 / 中键拖动画面 · 滚轮缩放"
+            <TextBlock Text="左键框选主区域 · Ctrl+左键追加参考区域 · Delete 删除最后区域 · 空格+左键 / 中键拖动画面 · 滚轮缩放"
                        Style="{StaticResource MutedTextStyle}"/>
         </Border>
     </Grid>

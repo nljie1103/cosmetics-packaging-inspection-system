@@ -6,7 +6,6 @@ namespace PdfTemplateManager.Models;
 public sealed class PdfWorkspaceTab : INotifyPropertyChanged
 {
     private int _pageIndex;
-    private SelectionRegion? _selection;
     private OcrResult? _ocrResult;
     private int _dpi = 600;
     private double _zoom = 1.0;
@@ -31,10 +30,19 @@ public sealed class PdfWorkspaceTab : INotifyPropertyChanged
         set => SetField(ref _pageIndex, value);
     }
 
+    public List<SelectionRegion> Selections { get; set; } = [];
+    public List<LogicalField> LogicalFields { get; set; } = [];
+
+    // Backward-compatible convenience property: region 1 is the visual template.
     public SelectionRegion? Selection
     {
-        get => _selection;
-        set => SetField(ref _selection, value);
+        get => Selections.FirstOrDefault();
+        set
+        {
+            Selections = value is null ? [] : [value];
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(Selections));
+        }
     }
 
     public OcrResult? OcrResult
@@ -68,11 +76,6 @@ public sealed class PdfWorkspaceTab : INotifyPropertyChanged
         get => _templateSaved;
         set => SetField(ref _templateSaved, value);
     }
-
-    public RenderedImage? CachedRoiImage { get; set; }
-    public SelectionRegion? CachedSelection { get; set; }
-    public int CachedDpi { get; set; }
-    public int CachedPageIndex { get; set; } = -1;
 
     public event PropertyChangedEventHandler? PropertyChanged;
 

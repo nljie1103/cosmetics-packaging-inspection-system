@@ -1,3 +1,17 @@
+## v0.3.0
+
+- Added multi-ROI template authoring: normal drag creates Region 1 (visual template), Ctrl+drag appends reference-text regions.
+- Added OCR over all selected regions and structured JSON v2.0 (`regions`, `allLines`, `logicalFields`) while keeping legacy `region`, `image`, `lines`.
+- Added logical-field merge workflow for wrapped labels such as `箱数/` + `重量` → `箱数/重量`, with editable corrected field text.
+- Added multi-region PNG export and per-region screenshots in saved template packages.
+- Region 1 remains `roi.png` for downstream visual localization; additional regions are stored under `regions/`.
+- Rebuilt the application PNG/ICO with transparent outer canvas to remove the large white border around the icon.
+
+## v0.2.1
+
+- Replaced all application icon assets with the user-selected PDF OCR icon (`Assets/AppIcon.png` and `Assets/AppIcon.ico`).
+- Updated EXE/window/installer icon usage to point to the refreshed icon asset.
+
 # v0.2.0
 
 - Added Chrome-style multi-PDF workspace tabs. Each PDF keeps its own page, ROI, DPI, zoom, OCR result, cache, and template-save state while switching tabs.

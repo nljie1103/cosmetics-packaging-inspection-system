@@ -1,3 +1,8 @@
+# PdfTemplateManager v0.2.1 - Icon Refresh
+
+- Replaced application icon across all app surfaces with the user-selected PDF OCR icon.
+- Updated WPF window icon, EXE icon resource, and Inno Setup installer icon to use the same asset.
+
 # v0.2.0 Multi-PDF workspace
 
 ## Added

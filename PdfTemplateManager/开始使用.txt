@@ -1,11 +1,11 @@
-PDF Template Manager v0.2.0
+PDF Template Manager v0.3.0
 ============================
 
 1. 双击 build-release.bat。
 2. 构建脚本会从 C:\Users\jack\Desktop\jiqixuexi\pdf 中自动寻找老师提供的 paddle-models-onnx。
 3. 构建成功后运行：publish\PdfTemplateManager.exe
 
-v0.2.0 使用方式
+v0.3.0 使用方式
 ----------------
 - 点击“打开 PDF”可以一次选择一个或多个 PDF。
 - 也可以把一个或多个 PDF 直接拖进程序窗口。
@@ -21,3 +21,12 @@ v0.2.0 使用方式
 拖拽
 ----
 把多个 .pdf 文件同时拖到窗口即可批量加入标签页。非 PDF 文件会被忽略。
+
+
+v0.3.0 多区域模板：
+1. 普通左键拖框：建立区域 1（定位模板 / roi.png）。
+2. 按住 Ctrl 再左键拖框：追加区域 2、3…（参考文字区域）。
+3. Delete：删除最后一个区域；“清除全部选区”删除所有区域。
+4. OCR 会识别所有区域；区域 1 用于后续实拍图定位，参考区域用于补充批次/说明等标准文字。
+5. OCR 列表可 Ctrl 多选多行，点击“合并字段”，例如把“箱数/”和“重量”合并为“箱数/重量”。
+6. result.json v2.0 同时保留旧版 region/image/lines，并新增 regions/allLines/logicalFields。

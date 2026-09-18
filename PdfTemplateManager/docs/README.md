@@ -192,3 +192,31 @@ installer\Output\PdfTemplateManager-Setup-x64.exe
 Windows 上编译后请按 `docs/TEST_CHECKLIST.md` 逐项验证 PDF、ROI、600 DPI、PP-OCRv6、JSON 与发布包。
 
 本会话已经完成的静态检查和无法在 Linux 容器内完成的 Windows 验证边界，见 `docs/STATIC_VALIDATION.md`。
+
+## v0.3.0 多区域模板与逻辑字段
+
+同一个模板现在可以包含多个不连续的 PDF 区域：
+
+- 普通左键拖框：创建/替换区域 1。区域 1 的角色固定为 `visual_template`，保存为根目录 `roi.png`，供后续印刷检测软件进行视觉定位。
+- `Ctrl + 左键拖框`：追加区域 2、3……，角色为 `reference_text`，适合框选设计稿中单独放置的批次说明、生产日期、生产批号、限用日期等参考文字。
+- `Delete`：删除最后一个区域。
+- “清除全部选区”：清除所有区域。
+
+OCR 会依次处理全部区域。保存后的 `result.json` 版本为 2.0，并新增：
+
+- `regions`：每个 ROI 的角色、PDF 坐标、高清图和 OCR 行；
+- `allLines`：所有区域的原始 OCR 行；
+- `logicalFields`：人工建立的业务字段合并关系。
+
+为兼容旧版检测软件，根级 `region`、`image`、`lines` 仍保留，并对应区域 1。
+
+### 逻辑字段合并
+
+窄表格中的一个业务字段可能被排版成多行，例如：
+
+```text
+箱数/
+重量
+```
+
+它实际表示一个字段 `箱数/重量`。OCR 完成后，可在右侧列表按住 `Ctrl` 选择多行，点击“合并字段”，并在弹窗中确认或修正字段名称。原始 OCR 行、截图和坐标不会被删除，JSON 中额外保存 `logicalFields`，便于后续检测程序按业务字段而不是纯视觉行进行判断。

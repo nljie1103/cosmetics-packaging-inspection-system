@@ -22,25 +22,49 @@ public sealed class TemplateSaveService
         "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"
     };
 
-    public Task<string> SaveAsync(TemplateData data, RenderedImage roiImage, CancellationToken cancellationToken = default)
+    public Task<string> SaveAsync(TemplateData data, CancellationToken cancellationToken = default)
         => Task.Run(() =>
         {
             cancellationToken.ThrowIfCancellationRequested();
+            if (data.Regions.Count == 0)
+                throw new InvalidOperationException("模板没有可保存的 ROI 区域。");
+
             var baseName = SanitizeFileName(Path.GetFileNameWithoutExtension(data.SourcePdf));
             var folderName = $"{baseName}_p{data.Page}_{DateTime.Now:yyyyMMdd_HHmmss}";
             var directory = Path.Combine(AppPaths.OutputDirectory, folderName);
             var linesDirectory = Path.Combine(directory, "lines");
+            var regionsDirectory = Path.Combine(directory, "regions");
             Directory.CreateDirectory(linesDirectory);
+            Directory.CreateDirectory(regionsDirectory);
 
-            File.WriteAllBytes(Path.Combine(directory, "roi.png"), roiImage.PngBytes);
+            // Region 1 remains roi.png for backward compatibility with the inspection program.
+            var primary = data.Regions.OrderBy(x => x.Index).First();
+            if (primary.ImagePngBytes is null || primary.ImagePngBytes.Length == 0)
+                throw new InvalidOperationException("区域 1 的高清图像不存在。请重新运行 OCR。 ");
+            File.WriteAllBytes(Path.Combine(directory, "roi.png"), primary.ImagePngBytes);
+            data.Image = "roi.png";
 
-            // Use the actual OCR text as the line-image filename so saved templates are easy to inspect.
-            // Duplicated OCR text is disambiguated as "text (2).png", "text (3).png", etc.
-            var usedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-            foreach (var line in data.Lines.OrderBy(x => x.Index))
+            foreach (var region in data.Regions.OrderBy(x => x.Index))
             {
                 cancellationToken.ThrowIfCancellationRequested();
+                if (region.ImagePngBytes is null || region.ImagePngBytes.Length == 0)
+                    continue;
 
+                var roleName = region.Role == TemplateRegionRoles.VisualTemplate ? "visual_template" : "reference_text";
+                var fileName = $"region_{region.Index:000}_{roleName}.png";
+                var relative = $"regions/{fileName}";
+                File.WriteAllBytes(Path.Combine(regionsDirectory, fileName), region.ImagePngBytes);
+                region.Image = relative;
+            }
+
+            // Use actual OCR text as the screenshot filename. Duplicate text is disambiguated.
+            var allLines = data.AllLines.Count > 0
+                ? data.AllLines.OrderBy(x => x.Index).ToList()
+                : data.Regions.SelectMany(x => x.Lines).OrderBy(x => x.Index).ToList();
+            var usedNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var line in allLines)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
                 if (line.ImagePngBytes is null || line.ImagePngBytes.Length == 0)
                 {
                     line.Image = string.Empty;
@@ -49,13 +73,12 @@ public sealed class TemplateSaveService
 
                 var fileName = BuildUniqueLineFileName(line, usedNames);
                 line.Image = $"lines/{fileName}";
-                var target = Path.Combine(linesDirectory, fileName);
-                File.WriteAllBytes(target, line.ImagePngBytes);
+                File.WriteAllBytes(Path.Combine(linesDirectory, fileName), line.ImagePngBytes);
             }
 
             var json = JsonSerializer.Serialize(data, JsonOptions);
             File.WriteAllText(Path.Combine(directory, "result.json"), json, new UTF8Encoding(false));
-            AppLogger.Info($"Template saved: {directory}");
+            AppLogger.Info($"Multi-region template saved: {directory}; regions={data.Regions.Count}; lines={allLines.Count}; logicalFields={data.LogicalFields.Count}");
             return directory;
         }, cancellationToken);
 
@@ -72,67 +95,43 @@ public sealed class TemplateSaveService
             candidate = $"{stem} ({suffix}).png";
             suffix++;
         }
-
         return candidate;
     }
 
     private static string SanitizeOcrTextForFileName(string value)
     {
         if (string.IsNullOrWhiteSpace(value)) return string.Empty;
-
-        // Keep the filename visually close to the OCR result. Characters forbidden by Windows
-        // are replaced with their full-width Unicode counterparts instead of opaque underscores.
         var replacements = new Dictionary<char, char>
         {
-            ['\\'] = '＼',
-            ['/'] = '／',
-            [':'] = '：',
-            ['*'] = '＊',
-            ['?'] = '？',
-            ['\"'] = '＂',
-            ['<'] = '＜',
-            ['>'] = '＞',
-            ['|'] = '｜'
+            ['\\'] = '＼', ['/'] = '／', [':'] = '：', ['*'] = '＊', ['?'] = '？',
+            ['\"'] = '＂', ['<'] = '＜', ['>'] = '＞', ['|'] = '｜'
         };
 
         var sb = new StringBuilder(value.Length);
         var previousWasSpace = false;
         foreach (var c in value.Trim())
         {
-            if (char.IsControl(c))
-                continue;
-
+            if (char.IsControl(c)) continue;
             if (char.IsWhiteSpace(c))
             {
-                if (!previousWasSpace)
-                {
-                    sb.Append(' ');
-                    previousWasSpace = true;
-                }
+                if (!previousWasSpace) sb.Append(' ');
+                previousWasSpace = true;
                 continue;
             }
-
             previousWasSpace = false;
             sb.Append(replacements.TryGetValue(c, out var replacement) ? replacement : c);
         }
 
         var result = sb.ToString().Trim().TrimEnd('.', ' ');
-        if (WindowsReservedNames.Contains(result))
-            result = $"_{result}";
-
-        // Long OCR sentences can exceed Windows path limits once the template folder is included.
-        // Preserve the readable leading text while keeping the final path practical.
-        const int maxStemLength = 80;
-        if (result.Length > maxStemLength)
-            result = result[..maxStemLength].TrimEnd('.', ' ');
-
+        if (WindowsReservedNames.Contains(result)) result = $"_{result}";
+        const int maxStemLength = 72;
+        if (result.Length > maxStemLength) result = result[..maxStemLength].TrimEnd('.', ' ');
         return result;
     }
 
     private static string SanitizeFileName(string value)
     {
-        foreach (var c in Path.GetInvalidFileNameChars())
-            value = value.Replace(c, '_');
+        foreach (var c in Path.GetInvalidFileNameChars()) value = value.Replace(c, '_');
         return string.IsNullOrWhiteSpace(value) ? "template" : value;
     }
 }

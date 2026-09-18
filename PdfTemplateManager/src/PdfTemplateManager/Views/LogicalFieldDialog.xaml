@@ -1,0 +1,28 @@
+<Window x:Class="PdfTemplateManager.Views.LogicalFieldDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="合并为逻辑字段"
+        Width="460" Height="250"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource BackgroundBrush}"
+        ShowInTaskbar="False">
+    <Grid Margin="22">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <TextBlock Text="合并 OCR 行" Style="{StaticResource SectionTitleStyle}"/>
+        <TextBlock Grid.Row="1" Text="多行在版式上可能属于同一个业务字段，例如“箱数/”+“重量”→“箱数/重量”。可在这里修正 OCR 漏掉的标点。"
+                   Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" Margin="0,7,0,14"/>
+        <TextBlock Grid.Row="2" Text="逻辑字段名称" FontWeight="SemiBold" Margin="0,0,0,6"/>
+        <TextBox Grid.Row="3" x:Name="FieldTextBox" Height="44" VerticalAlignment="Top" Style="{StaticResource ModernTextBoxStyle}"/>
+        <StackPanel Grid.Row="4" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
+            <Button Content="取消" Style="{StaticResource SecondaryButtonStyle}" Width="86" Click="Cancel_Click"/>
+            <Button Content="确认合并" Style="{StaticResource PrimaryButtonStyle}" Width="110" Margin="8,0,0,0" Click="Ok_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>
