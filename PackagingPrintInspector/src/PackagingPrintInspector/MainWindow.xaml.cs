@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Input;
@@ -28,9 +29,22 @@ public partial class MainWindow : Window
     private string? _currentHistoryDirectory;
     private bool _busy;
 
+    private readonly ObservableCollection<InspectionWorkspaceTab> _tabs = [];
+    private InspectionWorkspaceTab? _activeTab;
+    private bool _suppressTabSelectionEvent;
+
     public MainWindow()
     {
         InitializeComponent();
+        InspectionTabs.ItemsSource = _tabs;
+        _suppressTabSelectionEvent = true;
+        var firstTab = new InspectionWorkspaceTab();
+        _tabs.Add(firstTab);
+        _activeTab = firstTab;
+        InspectionTabs.SelectedItem = firstTab;
+        _suppressTabSelectionEvent = false;
+        UpdateInspectionTabCount();
+
         Loaded += async (_, _) => await InitializeOcrAsync();
         Closed += (_, _) => _ocrService?.Dispose();
     }
@@ -92,6 +106,7 @@ public partial class MainWindow : Window
         try
         {
             _template = _templateLoader.LoadFromJson(jsonPath);
+            if (_activeTab is not null) _activeTab.Template = _template;
             _preferences.RememberTemplateFile(jsonPath);
             TemplatePathText.Text = _template.Directory;
             ResultSubtitle.Text = $"模板包已载入 · {_template.VisualLinesForComparison.Count} 行固定文字 + {_template.LogicalFieldExpectations.Count} 个逻辑字段 + {_template.ReferenceExpectations.Count} 项参考值";
@@ -110,12 +125,13 @@ public partial class MainWindow : Window
     {
         var dialog = new OpenFileDialog
         {
-            Title = "选择实拍包装图像",
+            Title = "选择一个或多个实拍包装图像",
             Filter = "图像文件|*.bmp;*.png;*.jpg;*.jpeg;*.tif;*.tiff|所有文件|*.*",
-            Multiselect = false,
+            Multiselect = true,
             InitialDirectory = _preferences.LastImageDirectory ?? Environment.GetFolderPath(Environment.SpecialFolder.MyPictures)
         };
-        if (dialog.ShowDialog(this) == true) LoadSourceImage(dialog.FileName);
+        if (dialog.ShowDialog(this) == true)
+            OpenImagesInTabs(dialog.FileNames);
     }
 
     private void LoadSourceImage(string path)
@@ -131,6 +147,7 @@ public partial class MainWindow : Window
             var preview = ImageSourceHelper.LoadPreview(path, 2400);
             ImageViewer.SetImage(preview, size.Width, size.Height);
             _sourceImagePath = Path.GetFullPath(path);
+            if (_activeTab is not null) _activeTab.SourceImagePath = _sourceImagePath;
             _preferences.RememberImageFile(_sourceImagePath);
             ImagePathText.Text = _sourceImagePath;
             EmptyState.Visibility = Visibility.Collapsed;
@@ -214,6 +231,7 @@ public partial class MainWindow : Window
 
             SetBusy(true, "步骤 4/4 · 正在保存检测历史...");
             _currentHistoryDirectory = await _historyService.SaveAsync(_currentRecord, _currentLocalization);
+            SyncActiveTabState();
             AppLogger.Info($"Inspection history saved. dir='{_currentHistoryDirectory}', workingSet={Environment.WorkingSet / 1024 / 1024} MB");
 
             ComparisonList.ItemsSource = comparisons;
@@ -272,6 +290,7 @@ public partial class MainWindow : Window
             Comparisons = []
         };
         _currentHistoryDirectory = await _historyService.SaveAsync(_currentRecord, _currentLocalization);
+        SyncActiveTabState();
         ReportButton.IsEnabled = true;
     }
 
@@ -342,39 +361,320 @@ public partial class MainWindow : Window
             ImageViewer.SetIssues(_currentRecord.Comparisons);
     }
 
+    private void Window_PreviewDragEnter(object sender, DragEventArgs e)
+        => UpdateDragFeedback(e);
+
     private void Window_PreviewDragOver(object sender, DragEventArgs e)
+        => UpdateDragFeedback(e);
+
+    private void Window_PreviewDragLeave(object sender, DragEventArgs e)
     {
-        if (e.Data.GetDataPresent(DataFormats.FileDrop))
-        {
-            e.Effects = DragDropEffects.Copy;
-            DropOverlay.Visibility = Visibility.Visible;
-        }
-        else e.Effects = DragDropEffects.None;
+        DropOverlay.Visibility = Visibility.Collapsed;
         e.Handled = true;
     }
 
-    private void Window_Drop(object sender, DragEventArgs e)
+    private void UpdateDragFeedback(DragEventArgs e)
+    {
+        var paths = TryGetDroppedPaths(e.Data);
+        var accepted = paths.Any(IsSupportedDropPath);
+        e.Effects = accepted ? DragDropEffects.Copy : DragDropEffects.None;
+        DropOverlay.Visibility = accepted ? Visibility.Visible : Visibility.Collapsed;
+        e.Handled = true;
+    }
+
+    private void Window_PreviewDrop(object sender, DragEventArgs e)
     {
         DropOverlay.Visibility = Visibility.Collapsed;
-        if (!e.Data.GetDataPresent(DataFormats.FileDrop)) return;
-        var files = (string[]?)e.Data.GetData(DataFormats.FileDrop) ?? [];
-        foreach (var path in files)
+        e.Handled = true;
+        try
         {
-            if (Directory.Exists(path))
+            var dropped = TryGetDroppedPaths(e.Data);
+            if (dropped.Count == 0)
             {
-                var json = Path.Combine(path, "result.json");
-                if (File.Exists(json)) LoadTemplate(json);
-                continue;
+                StatusText.Text = "没有收到可用的拖拽文件。";
+                return;
             }
-            if (Path.GetFileName(path).Equals("result.json", StringComparison.OrdinalIgnoreCase)) LoadTemplate(path);
-            else if (Path.GetExtension(path).ToLowerInvariant() is ".bmp" or ".png" or ".jpg" or ".jpeg" or ".tif" or ".tiff") LoadSourceImage(path);
+
+            var templatePaths = new List<string>();
+            var imagePaths = new List<string>();
+            foreach (var path in dropped)
+                ExpandDroppedPath(path, templatePaths, imagePaths);
+
+            templatePaths = templatePaths.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            imagePaths = imagePaths.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+
+            LoadedTemplate? droppedTemplate = null;
+            if (templatePaths.Count > 0)
+            {
+                droppedTemplate = _templateLoader.LoadFromJson(templatePaths[0]);
+                _preferences.RememberTemplateFile(templatePaths[0]);
+            }
+
+            if (imagePaths.Count > 0)
+            {
+                OpenImagesInTabs(imagePaths, droppedTemplate);
+                StatusText.Text = droppedTemplate is null
+                    ? $"已拖入 {imagePaths.Count} 张实拍图，每张图对应一个独立检测标签。"
+                    : $"已拖入模板和 {imagePaths.Count} 张实拍图，模板已应用到这些检测标签。";
+            }
+            else if (droppedTemplate is not null)
+            {
+                ApplyTemplateToActiveTab(droppedTemplate);
+                StatusText.Text = $"模板包已拖入当前检测任务：{droppedTemplate.DisplayName}";
+            }
+            else
+            {
+                StatusText.Text = "拖入内容中没有找到 result.json 或支持的图像文件。";
+            }
+        }
+        catch (Exception ex)
+        {
+            AppLogger.Error("Drag/drop import failed.", ex);
+            MessageBox.Show(this, ex.Message, "拖入失败", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 
-    protected override void OnDragLeave(DragEventArgs e)
+    private static List<string> TryGetDroppedPaths(IDataObject data)
     {
-        DropOverlay.Visibility = Visibility.Collapsed;
-        base.OnDragLeave(e);
+        if (!data.GetDataPresent(DataFormats.FileDrop)) return [];
+        return ((string[]?)data.GetData(DataFormats.FileDrop) ?? [])
+            .Where(x => !string.IsNullOrWhiteSpace(x))
+            .ToList();
+    }
+
+    private static bool IsSupportedDropPath(string path)
+    {
+        if (Directory.Exists(path)) return true;
+        if (!File.Exists(path)) return false;
+        if (Path.GetFileName(path).Equals("result.json", StringComparison.OrdinalIgnoreCase)) return true;
+        return IsSupportedImage(path);
+    }
+
+    private static bool IsSupportedImage(string path)
+        => Path.GetExtension(path).ToLowerInvariant() is ".bmp" or ".png" or ".jpg" or ".jpeg" or ".tif" or ".tiff";
+
+    private static void ExpandDroppedPath(string path, List<string> templates, List<string> images)
+    {
+        if (Directory.Exists(path))
+        {
+            var json = Path.Combine(path, "result.json");
+            if (File.Exists(json))
+            {
+                // A template package contains roi.png/region images; those are not source photos.
+                templates.Add(json);
+                return;
+            }
+            try
+            {
+                foreach (var file in Directory.EnumerateFiles(path, "*", SearchOption.TopDirectoryOnly))
+                    if (IsSupportedImage(file)) images.Add(file);
+            }
+            catch
+            {
+                // Ignore unreadable entries; valid files already collected remain usable.
+            }
+            return;
+        }
+
+        if (!File.Exists(path)) return;
+        if (Path.GetFileName(path).Equals("result.json", StringComparison.OrdinalIgnoreCase)) templates.Add(path);
+        else if (IsSupportedImage(path)) images.Add(path);
+    }
+
+    private void NewInspectionTab_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy) return;
+        var tab = new InspectionWorkspaceTab();
+        _tabs.Add(tab);
+        SelectInspectionTab(tab);
+        UpdateInspectionTabCount();
+    }
+
+    private void CloseInspectionTab_Click(object sender, RoutedEventArgs e)
+    {
+        if (_busy || sender is not FrameworkElement { Tag: InspectionWorkspaceTab tab }) return;
+        var index = _tabs.IndexOf(tab);
+        var wasActive = ReferenceEquals(tab, _activeTab);
+        _tabs.Remove(tab);
+        if (_tabs.Count == 0) _tabs.Add(new InspectionWorkspaceTab());
+
+        if (wasActive)
+        {
+            var nextIndex = Math.Clamp(index, 0, _tabs.Count - 1);
+            SelectInspectionTab(_tabs[nextIndex]);
+        }
+        UpdateInspectionTabCount();
+        e.Handled = true;
+    }
+
+    private void InspectionTabs_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
+    {
+        if (_suppressTabSelectionEvent || _busy) return;
+        if (InspectionTabs.SelectedItem is InspectionWorkspaceTab tab && !ReferenceEquals(tab, _activeTab))
+            ActivateInspectionTab(tab);
+    }
+
+    private void SelectInspectionTab(InspectionWorkspaceTab tab)
+    {
+        _suppressTabSelectionEvent = true;
+        InspectionTabs.SelectedItem = tab;
+        _suppressTabSelectionEvent = false;
+        ActivateInspectionTab(tab);
+    }
+
+    private void ActivateInspectionTab(InspectionWorkspaceTab tab)
+    {
+        if (!ReferenceEquals(tab, _activeTab))
+            SyncActiveTabState();
+        _activeTab = tab;
+        _template = tab.Template;
+        _sourceImagePath = tab.SourceImagePath;
+        _currentLocalization = tab.Localization;
+        _currentRecord = tab.Record;
+        _currentHistoryDirectory = tab.HistoryDirectory;
+
+        TemplatePathText.Text = _template?.Directory ?? "未选择";
+        ImagePathText.Text = _sourceImagePath ?? "未选择";
+
+        try
+        {
+            if (!string.IsNullOrWhiteSpace(_sourceImagePath) && File.Exists(_sourceImagePath))
+            {
+                var size = ImageSourceHelper.GetPixelSize(_sourceImagePath);
+                var preview = ImageSourceHelper.LoadPreview(_sourceImagePath, 2400);
+                ImageViewer.SetImage(preview, size.Width, size.Height);
+                EmptyState.Visibility = Visibility.Collapsed;
+            }
+            else
+            {
+                ImageViewer.ClearImage();
+                EmptyState.Visibility = Visibility.Visible;
+            }
+        }
+        catch (Exception ex)
+        {
+            AppLogger.Error("Failed to restore inspection tab image.", ex);
+            ImageViewer.ClearImage();
+            EmptyState.Visibility = Visibility.Visible;
+        }
+
+        RenderActiveTabResult();
+        UpdateActionState();
+        StatusText.Text = $"已切换检测任务：{tab.FullDisplayName}";
+    }
+
+    private void RenderActiveTabResult()
+    {
+        ResetDetectionResult(false);
+        _currentLocalization = _activeTab?.Localization;
+        _currentRecord = _activeTab?.Record;
+        _currentHistoryDirectory = _activeTab?.HistoryDirectory;
+
+        if (_template is not null)
+            ResultSubtitle.Text = $"模板包已载入 · {_template.VisualLinesForComparison.Count} 行固定文字 + {_template.LogicalFieldExpectations.Count} 个逻辑字段 + {_template.ReferenceExpectations.Count} 项参考值";
+        else
+            ResultSubtitle.Text = "等待检测";
+
+        if (_currentLocalization is not null)
+        {
+            ImageViewer.SetLocalization(_currentLocalization.SourceQuad);
+            LocalizationText.Text = string.IsNullOrWhiteSpace(_currentLocalization.Method)
+                ? "—"
+                : $"{_currentLocalization.Method} · {_currentLocalization.Confidence:P1}";
+        }
+
+        if (_currentRecord is null) return;
+
+        ComparisonList.ItemsSource = _currentRecord.Comparisons;
+        LineCountText.Text = $"{_currentRecord.Comparisons.Count} 项";
+        MatchSummaryText.Text = $"{_currentRecord.MatchedLineCount}/{_currentRecord.TemplateLineCount} 通过";
+        ImageViewer.SetIssues(_currentRecord.Comparisons);
+        ReportButton.IsEnabled = !string.IsNullOrWhiteSpace(_currentHistoryDirectory);
+
+        if (string.Equals(_currentRecord.Result, "OK", StringComparison.OrdinalIgnoreCase))
+            ShowOk($"全部 {_currentRecord.TemplateLineCount} 项标准内容通过比对", $"检测耗时 {_currentRecord.ElapsedSeconds:F2} s");
+        else
+        {
+            var failed = _currentRecord.Comparisons.Count(x => !x.IsMatch);
+            ShowNg($"发现 {failed} 项差异", $"{_currentRecord.MatchedLineCount}/{_currentRecord.TemplateLineCount} 项标准内容通过 · {_currentRecord.ElapsedSeconds:F2} s");
+        }
+    }
+
+    private void SyncActiveTabState()
+    {
+        if (_activeTab is null) return;
+        _activeTab.Template = _template;
+        _activeTab.SourceImagePath = _sourceImagePath;
+        _activeTab.Localization = _currentLocalization;
+        _activeTab.Record = _currentRecord;
+        _activeTab.HistoryDirectory = _currentHistoryDirectory;
+    }
+
+    private void UpdateInspectionTabCount()
+    {
+        if (InspectionTabCountText is not null)
+            InspectionTabCountText.Text = $"{_tabs.Count} 个检测任务";
+    }
+
+    private void ApplyTemplateToActiveTab(LoadedTemplate template)
+    {
+        _template = template;
+        if (_activeTab is not null) _activeTab.Template = template;
+        TemplatePathText.Text = template.Directory;
+        ResultSubtitle.Text = $"模板包已载入 · {template.VisualLinesForComparison.Count} 行固定文字 + {template.LogicalFieldExpectations.Count} 个逻辑字段 + {template.ReferenceExpectations.Count} 项参考值";
+        ResetDetectionResult();
+        StatusText.Text = $"模板包已载入：{template.DisplayName} · 固定文字 {template.VisualLinesForComparison.Count} 行 · 逻辑字段 {template.LogicalFieldExpectations.Count} 个 · 参考值 {template.ReferenceExpectations.Count} 项";
+        UpdateActionState();
+    }
+
+    private void OpenImagesInTabs(IEnumerable<string> paths, LoadedTemplate? forcedTemplate = null)
+    {
+        var images = paths
+            .Where(File.Exists)
+            .Where(IsSupportedImage)
+            .Select(Path.GetFullPath)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        if (images.Count == 0) return;
+
+        var inheritedTemplate = forcedTemplate ?? _activeTab?.Template ?? _template;
+        InspectionWorkspaceTab? firstOpened = null;
+
+        foreach (var image in images)
+        {
+            var existing = _tabs.FirstOrDefault(x => string.Equals(x.SourceImagePath, image, StringComparison.OrdinalIgnoreCase));
+            if (existing is not null)
+            {
+                if (forcedTemplate is not null) existing.Template = forcedTemplate;
+                firstOpened ??= existing;
+                continue;
+            }
+
+            InspectionWorkspaceTab tab;
+            if (_activeTab is not null && string.IsNullOrWhiteSpace(_activeTab.SourceImagePath) && _activeTab.Record is null && firstOpened is null)
+            {
+                tab = _activeTab;
+            }
+            else
+            {
+                tab = new InspectionWorkspaceTab();
+                _tabs.Add(tab);
+            }
+
+            if (inheritedTemplate is not null) tab.Template = inheritedTemplate;
+            tab.SourceImagePath = image;
+            tab.Localization = null;
+            tab.Record = null;
+            tab.HistoryDirectory = null;
+            firstOpened ??= tab;
+        }
+
+        UpdateInspectionTabCount();
+        if (firstOpened is not null)
+        {
+            SelectInspectionTab(firstOpened);
+            _preferences.RememberImageFile(firstOpened.SourceImagePath!);
+        }
     }
 
     private void SetBusy(bool busy, string? message)
@@ -392,6 +692,7 @@ public partial class MainWindow : Window
             StatusRightText.Text = "Ready";
             StatusDot.Fill = new SolidColorBrush(Color.FromRgb(22, 163, 74));
         }
+        InspectionTabs.IsEnabled = !busy;
         UpdateActionState();
     }
 
@@ -401,11 +702,17 @@ public partial class MainWindow : Window
         ReportButton.IsEnabled = !_busy && _currentRecord is not null && !string.IsNullOrWhiteSpace(_currentHistoryDirectory);
     }
 
-    private void ResetDetectionResult()
+    private void ResetDetectionResult(bool clearActiveTabState = true)
     {
         _currentLocalization = null;
         _currentRecord = null;
         _currentHistoryDirectory = null;
+        if (clearActiveTabState && _activeTab is not null)
+        {
+            _activeTab.Localization = null;
+            _activeTab.Record = null;
+            _activeTab.HistoryDirectory = null;
+        }
         ComparisonList.ItemsSource = null;
         ImageViewer.ClearOverlays();
         ResultText.Text = "WAIT";

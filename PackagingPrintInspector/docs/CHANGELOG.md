@@ -1,3 +1,12 @@
+## v0.3.0
+
+- Added independent multi-inspection tabs for working with multiple source images in one application window.
+- Each tab keeps its own template, source image, localization, OCR comparison result, history record, and report state.
+- Image picker now supports multi-select; each source image opens as an independent inspection task.
+- Reworked Windows Explorer drag/drop using PreviewDrop and a drop-enabled root surface; supports multiple images, template packages, and image folders.
+- Dragging a template plus multiple images applies that template to the new independent inspection tabs.
+- Long tab names keep ellipsis visually and show the complete file name on hover.
+
 ## v0.2.1
 
 - Fixed intermittent first-render/small-text blur by enabling PerMonitorV2 DPI awareness, layout rounding, device-pixel snapping, Display text formatting, ClearType rendering, and fixed text hinting.

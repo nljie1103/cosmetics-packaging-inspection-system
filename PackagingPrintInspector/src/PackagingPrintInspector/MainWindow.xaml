@@ -10,16 +10,19 @@
         FontFamily="Microsoft YaHei UI"
         Icon="Assets/AppIcon.ico"
         AllowDrop="True"
+        PreviewDragEnter="Window_PreviewDragEnter"
         PreviewDragOver="Window_PreviewDragOver"
-        Drop="Window_Drop"
+        PreviewDragLeave="Window_PreviewDragLeave"
+        PreviewDrop="Window_PreviewDrop"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
         TextOptions.TextFormattingMode="Display"
         TextOptions.TextRenderingMode="ClearType"
         TextOptions.TextHintingMode="Fixed">
-    <Grid>
+    <Grid x:Name="RootGrid" AllowDrop="True">
         <Grid.RowDefinitions>
             <RowDefinition Height="86"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
@@ -54,7 +57,90 @@
             </Grid>
         </Border>
 
-        <Grid Grid.Row="1" Margin="18">
+        <!-- Independent inspection task tabs -->
+        <Border Grid.Row="1" Margin="18,10,18,0" Style="{StaticResource CardStyle}" Padding="8" MinHeight="48">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <ListBox x:Name="InspectionTabs" Grid.Column="0" BorderThickness="0" Background="Transparent"
+                         HorizontalContentAlignment="Stretch" SelectionChanged="InspectionTabs_SelectionChanged"
+                         ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal"/>
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemContainerStyle>
+                        <Style TargetType="ListBoxItem">
+                            <Setter Property="Padding" Value="0"/>
+                            <Setter Property="Margin" Value="0,0,6,0"/>
+                            <Setter Property="BorderThickness" Value="0"/>
+                            <Setter Property="Background" Value="Transparent"/>
+                            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                        </Style>
+                    </ListBox.ItemContainerStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Border x:Name="TaskTabBorder" MinWidth="150" MaxWidth="285" Height="38" Padding="10,0,5,0"
+                                    CornerRadius="8" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                                    Background="{DynamicResource SubtleBrush}"
+                                    ToolTip="{Binding FullDisplayName}" ToolTipService.ShowDuration="30000">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="20" Height="20" CornerRadius="6" Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Center">
+                                        <TextBlock Text="QC" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                    <TextBlock Grid.Column="1" Text="{Binding ShortName}" Margin="8,0" VerticalAlignment="Center"
+                                               FontSize="13.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
+                                               ToolTip="{Binding FullDisplayName}" ToolTipService.ShowDuration="30000"/>
+                                    <Border x:Name="TaskResultBadge" Grid.Column="2" Padding="6,2" Margin="2,0,3,0" CornerRadius="8" Visibility="Collapsed">
+                                        <TextBlock x:Name="TaskResultText" Text="{Binding Result}" FontSize="10" FontWeight="Bold"/>
+                                    </Border>
+                                    <Button Grid.Column="3" Width="28" Height="28" Padding="0" Style="{StaticResource GhostButtonStyle}"
+                                            Click="CloseInspectionTab_Click" Tag="{Binding}" ToolTip="关闭此检测任务">
+                                        <TextBlock Text="×" FontSize="17" VerticalAlignment="Center"/>
+                                    </Button>
+                                </Grid>
+                            </Border>
+                            <DataTemplate.Triggers>
+                                <DataTrigger Binding="{Binding RelativeSource={RelativeSource AncestorType=ListBoxItem}, Path=IsSelected}" Value="True">
+                                    <Setter TargetName="TaskTabBorder" Property="Background" Value="White"/>
+                                    <Setter TargetName="TaskTabBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Result}" Value="OK">
+                                    <Setter TargetName="TaskResultBadge" Property="Visibility" Value="Visible"/>
+                                    <Setter TargetName="TaskResultBadge" Property="Background" Value="{DynamicResource SuccessSoftBrush}"/>
+                                    <Setter TargetName="TaskResultText" Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding Result}" Value="NG">
+                                    <Setter TargetName="TaskResultBadge" Property="Visibility" Value="Visible"/>
+                                    <Setter TargetName="TaskResultBadge" Property="Background" Value="{DynamicResource DangerSoftBrush}"/>
+                                    <Setter TargetName="TaskResultText" Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+                                </DataTrigger>
+                            </DataTemplate.Triggers>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="8,0,0,0">
+                    <TextBlock x:Name="InspectionTabCountText" Text="1 个检测任务" VerticalAlignment="Center"
+                               Foreground="{DynamicResource MutedForegroundBrush}" FontSize="12.5" Margin="0,0,10,0"/>
+                    <Button Width="38" Height="38" Padding="0" Style="{StaticResource SecondaryButtonStyle}"
+                            Click="NewInspectionTab_Click" ToolTip="新建空白检测任务">
+                        <TextBlock Text="＋" FontSize="20" VerticalAlignment="Center"/>
+                    </Button>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="2" Margin="18">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="320"/>
                 <ColumnDefinition Width="14"/>
@@ -165,7 +251,7 @@
                             </StackPanel>
                         </Border>
                         <Border x:Name="DropOverlay" Background="#D9CCFBF1" BorderBrush="{DynamicResource PrimaryBrush}" BorderThickness="2" CornerRadius="10" Visibility="Collapsed" Margin="12" IsHitTestVisible="False">
-                            <TextBlock Text="松开鼠标，载入模板或实拍图" FontSize="23" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            <TextBlock Text="松开鼠标：模板应用到当前任务；图片将按文件创建独立检测标签" FontSize="23" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                     </Grid>
                 </Grid>
@@ -238,7 +324,7 @@
             </Border>
         </Grid>
 
-        <Border Grid.Row="2" Background="White" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="18,9">
+        <Border Grid.Row="3" Background="White" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="18,9">
             <DockPanel>
                 <TextBlock x:Name="StatusText" Text="Ready" Foreground="{DynamicResource MutedForegroundBrush}" TextTrimming="CharacterEllipsis"/>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
