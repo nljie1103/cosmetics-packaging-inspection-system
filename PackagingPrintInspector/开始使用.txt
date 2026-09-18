@@ -1,0 +1,11 @@
+Packaging Print Inspector v0.1.0
+
+1. 双击 build-release.bat
+2. 构建成功后运行 publish\PackagingPrintInspector.exe
+3. 选择第一个软件导出的 result.json
+4. 选择老师提供的实拍 BMP
+5. 点击“自动检测”
+6. 查看 OK / NG、逐行比对、历史记录
+7. 需要时点击“导出报告”生成 PDF
+
+详细说明：docs\使用指南.md
