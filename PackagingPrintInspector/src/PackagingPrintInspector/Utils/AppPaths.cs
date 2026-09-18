@@ -68,89 +68,32 @@ public static class AppPaths
             }
         }
 
-        // 1. User-selected model folder.
+        // 1. A folder explicitly chosen by the user always wins.
         Add(userSelectedRoot);
 
-        // 2. Published / installed model payload.
+        // 2. Published / installed builds carry a normalized model payload beside the EXE.
         Add(Path.Combine(BaseDirectory, "Models"));
         Add(Path.Combine(BaseDirectory, "paddle-models-onnx"));
 
-        // 3. Local source-tree models for development.
+        // 3. Development/source tree candidates.
         Add(Path.Combine(ProjectRoot, "Models"));
         Add(Path.Combine(ProjectRoot, "paddle-models-onnx"));
+        Add(Path.Combine(ProjectRoot, "模型"));
 
-        // 4. Shared course-project model folder discovered structurally.
-        //    No drive letter, Windows user name, or fixed folder name is required.
+        // 4. Clean workspace layout: walk upward and inspect only known model-folder names.
+        //    Never classify arbitrary sibling/source folders as model roots.
         if (!PathsEqual(ProjectRoot, BaseDirectory))
         {
             var current = new DirectoryInfo(ProjectRoot);
-            for (var level = 0; level < 5 && current is not null; level++, current = current.Parent)
+            for (var level = 0; level < 8 && current is not null; level++, current = current.Parent)
             {
+                Add(Path.Combine(current.FullName, "模型"));
                 Add(Path.Combine(current.FullName, "Models"));
                 Add(Path.Combine(current.FullName, "paddle-models-onnx"));
-
-                try
-                {
-                    foreach (var child in current.EnumerateDirectories())
-                    {
-                        if (LooksLikeSharedModelRoot(child.FullName)) Add(child.FullName);
-                    }
-                }
-                catch
-                {
-                    // Discovery is best-effort.
-                }
             }
         }
 
         return roots;
-    }
-
-    private static bool LooksLikeSharedModelRoot(string root)
-    {
-        try
-        {
-            // Never mistake an application/source-project folder for a model root.
-            if (Directory.EnumerateFiles(root, "*.sln", SearchOption.TopDirectoryOnly).Any()) return false;
-            if (Directory.Exists(Path.Combine(root, "src"))) return false;
-
-            var det = false;
-            var rec = false;
-            foreach (var file in EnumerateFilesToDepth(root, "*.onnx", maxDepth: 3).Take(64))
-            {
-                var normalized = Path.GetRelativePath(root, file).Replace('\\', '/').ToLowerInvariant();
-                if (normalized.Contains("det") && !normalized.Contains("doc_ori") && !normalized.Contains("layout")) det = true;
-                if (normalized.Contains("rec") && !normalized.Contains("textline_ori") && !normalized.Contains("layout")) rec = true;
-                if (det && rec) return true;
-            }
-        }
-        catch
-        {
-            // Not a usable model root.
-        }
-
-        return false;
-    }
-
-    private static IEnumerable<string> EnumerateFilesToDepth(string root, string pattern, int maxDepth)
-    {
-        var pending = new Queue<(string Path, int Depth)>();
-        pending.Enqueue((root, 0));
-
-        while (pending.Count > 0)
-        {
-            var (path, depth) = pending.Dequeue();
-            IEnumerable<string> files;
-            try { files = Directory.EnumerateFiles(path, pattern, SearchOption.TopDirectoryOnly); }
-            catch { continue; }
-            foreach (var file in files) yield return file;
-
-            if (depth >= maxDepth) continue;
-            IEnumerable<string> directories;
-            try { directories = Directory.EnumerateDirectories(path, "*", SearchOption.TopDirectoryOnly); }
-            catch { continue; }
-            foreach (var directory in directories) pending.Enqueue((directory, depth + 1));
-        }
     }
 
     private static bool PathsEqual(string left, string right)

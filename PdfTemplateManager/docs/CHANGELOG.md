@@ -1,4 +1,10 @@
-﻿## v0.4.1
+## v0.4.2
+
+- 修复共享模型目录识别过宽的问题，只接受真实的 Det/Rec 模型目录。
+- 发布时仅复制 Det + Rec 两个模型目录，避免误把历史源码树打入 publish。
+- 清理旧 bin/obj 后再构建，降低生成文件污染风险。
+
+﻿## v0.4.2
 
 - Removed all developer-machine absolute-path dependencies from runtime and release code.
 - Added remembered custom PP-OCRv6 model folder under LocalAppData preferences.

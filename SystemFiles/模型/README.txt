@@ -1,8 +1,11 @@
-﻿把你已经整理好的 PP-OCRv6 Det + Rec 模型保留在这里即可。
+这里放两个软件共享的 PP-OCRv6 模型。
 
-推荐：
-模型\det-medium\inference.onnx
-模型\rec-medium\inference.onnx
+推荐结构：
+模型\
+├─ det-medium\
+│  └─ inference.onnx
+└─ rec-medium\
+   └─ inference.onnx
 
-两个 v0.4.1 项目的 build-release.bat 会从这一层自动发现该共享模型目录。
-模型本体未重复放入源码 ZIP。
+也兼容老师原始命名，只要“模型”目录下一层有一个名称包含 det 的模型目录和一个名称包含 rec 的模型目录，且各自直接包含 inference.onnx。
+构建脚本会自动向上找到本目录，不依赖盘符或 Windows 用户名。

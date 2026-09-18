@@ -11,50 +11,56 @@ $PublishDir = Join-Path $ProjectRoot "publish"
 $ReleaseRoot = Join-Path $ProjectRoot "release"
 $PortableDir = Join-Path $ReleaseRoot "portable"
 $InstallerDir = Join-Path $ReleaseRoot "installer"
-$Version = "0.4.1"
+$Version = "0.4.2"
 $ExeName = "PdfTemplateManager.exe"
 $PortableZip = Join-Path $PortableDir "PdfTemplateManager-v$Version-win-x64-portable.zip"
 
 function Write-Step([string]$Message) { Write-Host "[BUILD] $Message" -ForegroundColor Cyan }
 function Fail([string]$Message) { throw $Message }
 
-function Get-OnnxFilesToDepth([string]$Root, [int]$MaxDepth = 3) {
-    if (-not (Test-Path -LiteralPath $Root -PathType Container)) { return @() }
-    $result = New-Object System.Collections.Generic.List[System.IO.FileInfo]
-    $queue = New-Object 'System.Collections.Generic.Queue[object]'
-    $queue.Enqueue(@($Root, 0))
-    while ($queue.Count -gt 0) {
-        $item = $queue.Dequeue()
-        $path = [string]$item[0]
-        $depth = [int]$item[1]
+function Resolve-ModelBundle([string]$Candidate) {
+    if ([string]::IsNullOrWhiteSpace($Candidate)) { return $null }
+    try { $root = [System.IO.Path]::GetFullPath($Candidate) } catch { return $null }
+    if (-not (Test-Path -LiteralPath $root -PathType Container)) { return $null }
+
+    # Accept a bundle root, a wrapper containing paddle-models-onnx, or either model folder itself.
+    $rootsToTry = New-Object System.Collections.Generic.List[string]
+    $rootsToTry.Add($root)
+    $nested = Join-Path $root "paddle-models-onnx"
+    if (Test-Path -LiteralPath $nested -PathType Container) { $rootsToTry.Add($nested) }
+
+    $leaf = Split-Path -Leaf $root
+    if ($leaf -match '(?i)det|rec') {
+        $parent = Split-Path -Parent $root
+        if (-not [string]::IsNullOrWhiteSpace($parent)) { $rootsToTry.Add($parent) }
+    }
+
+    foreach ($bundleRoot in $rootsToTry) {
+        if (-not (Test-Path -LiteralPath $bundleRoot -PathType Container)) { continue }
+        $detDir = $null
+        $recDir = $null
         try {
-            Get-ChildItem -LiteralPath $path -Filter *.onnx -File -ErrorAction Stop | ForEach-Object { $result.Add($_) }
-            if ($depth -lt $MaxDepth) {
-                Get-ChildItem -LiteralPath $path -Directory -ErrorAction Stop | ForEach-Object { $queue.Enqueue(@($_.FullName, $depth + 1)) }
+            foreach ($child in (Get-ChildItem -LiteralPath $bundleRoot -Directory -ErrorAction Stop)) {
+                $onnx = Join-Path $child.FullName "inference.onnx"
+                if (-not (Test-Path -LiteralPath $onnx -PathType Leaf)) { continue }
+                $name = $child.Name.ToLowerInvariant()
+                if ($null -eq $detDir -and $name.Contains('det') -and -not $name.Contains('doc_ori') -and -not $name.Contains('layout')) { $detDir = $child.FullName; continue }
+                if ($null -eq $recDir -and $name.Contains('rec') -and -not $name.Contains('textline_ori') -and -not $name.Contains('layout')) { $recDir = $child.FullName; continue }
             }
-        } catch { }
+        } catch { continue }
+
+        if ($null -ne $detDir -and $null -ne $recDir) {
+            return [PSCustomObject]@{
+                Root   = $bundleRoot
+                DetDir = $detDir
+                RecDir = $recDir
+            }
+        }
     }
-    return @($result)
+    return $null
 }
 
-function Test-ModelRoot([string]$Root) {
-    if (-not (Test-Path -LiteralPath $Root -PathType Container)) { return $false }
-    if (@(Get-ChildItem -LiteralPath $Root -Filter *.sln -File -ErrorAction SilentlyContinue).Count -gt 0) { return $false }
-    if (Test-Path -LiteralPath (Join-Path $Root "src") -PathType Container) { return $false }
-
-    $files = @(Get-OnnxFilesToDepth $Root 3)
-    if ($files.Count -lt 2) { return $false }
-    $det = $false; $rec = $false
-    foreach ($file in $files) {
-        $rootPrefix = $Root.TrimEnd('\') + '\'
-        $p = if ($file.FullName.StartsWith($rootPrefix, [System.StringComparison]::OrdinalIgnoreCase)) { $file.FullName.Substring($rootPrefix.Length).ToLowerInvariant() } else { $file.Name.ToLowerInvariant() }
-        if ($p.Contains('det') -and -not $p.Contains('doc_ori') -and -not $p.Contains('layout')) { $det = $true }
-        if ($p.Contains('rec') -and -not $p.Contains('textline_ori') -and -not $p.Contains('layout')) { $rec = $true }
-    }
-    return $det -and $rec
-}
-
-function Find-ModelRoot([string]$ExplicitRoot) {
+function Find-ModelBundle([string]$ExplicitRoot) {
     $candidates = New-Object System.Collections.Generic.List[string]
     function Add-Candidate([string]$Path) {
         if ([string]::IsNullOrWhiteSpace($Path)) { return }
@@ -67,25 +73,29 @@ function Find-ModelRoot([string]$ExplicitRoot) {
     Add-Candidate $ExplicitRoot
     Add-Candidate $env:COSMETICS_OCR_MODELS
     Add-Candidate (Join-Path $ProjectRoot "Models")
+    Add-Candidate (Join-Path $ProjectRoot "模型")
 
     $current = New-Object System.IO.DirectoryInfo($ProjectRoot)
-    for ($level = 0; $level -lt 6 -and $null -ne $current; $level++) {
+    for ($level = 0; $level -lt 8 -and $null -ne $current; $level++) {
+        # Only inspect known model-folder names. Do not recursively classify arbitrary project folders as model roots.
+        Add-Candidate (Join-Path $current.FullName "模型")
         Add-Candidate (Join-Path $current.FullName "Models")
         Add-Candidate (Join-Path $current.FullName "paddle-models-onnx")
-        try {
-            foreach ($child in $current.GetDirectories()) {
-                if (Test-ModelRoot $child.FullName) { Add-Candidate $child.FullName }
-            }
-        } catch { }
-
-        # Keep the parent traversal as a normal statement for Windows PowerShell 5.1 compatibility.
         $current = $current.Parent
     }
 
     foreach ($candidate in $candidates) {
-        if (Test-ModelRoot $candidate) { return $candidate }
+        $bundle = Resolve-ModelBundle $candidate
+        if ($null -ne $bundle) { return $bundle }
     }
     return $null
+}
+
+function Test-PublishedModelBundle([string]$ModelsRoot) {
+    if (-not (Test-Path -LiteralPath $ModelsRoot -PathType Container)) { return $false }
+    $det = Join-Path $ModelsRoot "det-medium\inference.onnx"
+    $rec = Join-Path $ModelsRoot "rec-medium\inference.onnx"
+    return (Test-Path -LiteralPath $det -PathType Leaf) -and (Test-Path -LiteralPath $rec -PathType Leaf)
 }
 
 function Find-Iscc {
@@ -93,19 +103,12 @@ function Find-Iscc {
     if ($null -ne $command) { return $command.Source }
 
     $paths = New-Object System.Collections.Generic.List[string]
-    if (-not [string]::IsNullOrWhiteSpace(${env:ProgramFiles(x86)})) {
-        $paths.Add((Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe"))
-    }
-    if (-not [string]::IsNullOrWhiteSpace($env:ProgramFiles)) {
-        $paths.Add((Join-Path $env:ProgramFiles "Inno Setup 6\ISCC.exe"))
-    }
-    if (-not [string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)) {
-        $paths.Add((Join-Path $env:LOCALAPPDATA "Programs\Inno Setup 6\ISCC.exe"))
-    }
+    if (-not [string]::IsNullOrWhiteSpace(${env:ProgramFiles(x86)})) { $paths.Add((Join-Path ${env:ProgramFiles(x86)} "Inno Setup 6\ISCC.exe")) }
+    if (-not [string]::IsNullOrWhiteSpace($env:ProgramFiles)) { $paths.Add((Join-Path $env:ProgramFiles "Inno Setup 6\ISCC.exe")) }
+    if (-not [string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)) { $paths.Add((Join-Path $env:LOCALAPPDATA "Programs\Inno Setup 6\ISCC.exe")) }
     foreach ($path in $paths) { if (Test-Path -LiteralPath $path) { return $path } }
     return $null
 }
-
 
 function Prepare-VcRuntime {
     $dependencyDir = Join-Path $ProjectRoot "installer\dependencies"
@@ -139,31 +142,42 @@ if ($null -eq (Get-Command dotnet -ErrorAction SilentlyContinue)) { Fail ".NET S
 $sdkLines = & dotnet --list-sdks
 if (-not ($sdkLines | Where-Object { $_ -match '^10\.' })) { Fail ".NET 10 SDK is required." }
 
-$resolvedModelRoot = Find-ModelRoot $ModelRoot
-if ([string]::IsNullOrWhiteSpace($resolvedModelRoot)) {
-    Fail "A complete PP-OCRv6 Det + Rec model root was not found. Put the shared model folder beside the two application projects, set COSMETICS_OCR_MODELS, or run build-release.bat -ModelRoot 'D:\models'."
+$modelBundle = Find-ModelBundle $ModelRoot
+if ($null -eq $modelBundle) {
+    Fail "A complete PP-OCRv6 Det + Rec bundle was not found. Expected two immediate model folders containing inference.onnx. Keep the shared '模型' folder at the workspace root, set COSMETICS_OCR_MODELS, or pass -ModelRoot."
 }
-Write-Step "Model source: $resolvedModelRoot"
+Write-Step "Model bundle : $($modelBundle.Root)"
+Write-Step "Det model    : $($modelBundle.DetDir)"
+Write-Step "Rec model    : $($modelBundle.RecDir)"
 
-$msbuildModelArg = "/p:SharedModelsRoot=$resolvedModelRoot"
+$msbuildModelArgs = @(
+    "/p:SharedDetModelDir=$($modelBundle.DetDir)",
+    "/p:SharedRecModelDir=$($modelBundle.RecDir)"
+)
+
+Write-Step "Cleaning stale obj/bin state..."
+$projectDir = Split-Path -Parent $Project
+foreach ($stale in @((Join-Path $projectDir "obj"), (Join-Path $projectDir "bin"))) {
+    if (Test-Path -LiteralPath $stale) { Remove-Item -LiteralPath $stale -Recurse -Force }
+}
 
 Write-Step "Restoring win-x64 self-contained dependencies..."
-& dotnet restore $Project -r win-x64 /p:SelfContained=true $msbuildModelArg
+& dotnet restore $Project -r win-x64 /p:SelfContained=true @msbuildModelArgs
 if ($LASTEXITCODE -ne 0) { Fail "dotnet restore failed." }
 
 Write-Step "Building Release..."
-& dotnet build $Project -c Release -r win-x64 --self-contained true --no-restore $msbuildModelArg
+& dotnet build $Project -c Release -r win-x64 --self-contained true --no-restore @msbuildModelArgs
 if ($LASTEXITCODE -ne 0) { Fail "dotnet build failed." }
 
 Write-Step "Publishing self-contained win-x64 application..."
 if (Test-Path -LiteralPath $PublishDir) { Remove-Item -LiteralPath $PublishDir -Recurse -Force }
 New-Item -ItemType Directory -Force -Path $PublishDir | Out-Null
-& dotnet publish $Project -c Release -r win-x64 --self-contained true --no-restore -o $PublishDir /p:PublishSingleFile=false $msbuildModelArg
+& dotnet publish $Project -c Release -r win-x64 --self-contained true --no-restore -o $PublishDir /p:PublishSingleFile=false @msbuildModelArgs
 if ($LASTEXITCODE -ne 0) { Fail "dotnet publish failed." }
 
 $publishedExe = Join-Path $PublishDir $ExeName
 if (-not (Test-Path -LiteralPath $publishedExe)) { Fail "Published EXE was not created: $publishedExe" }
-if (-not (Test-ModelRoot (Join-Path $PublishDir "Models"))) { Fail "Published payload does not contain a complete Det + Rec model bundle under publish\Models." }
+if (-not (Test-PublishedModelBundle (Join-Path $PublishDir "Models"))) { Fail "Published payload does not contain normalized Det + Rec models under publish\Models\det-medium and rec-medium." }
 
 Write-Step "Creating portable ZIP..."
 New-Item -ItemType Directory -Force -Path $PortableDir | Out-Null
@@ -193,5 +207,5 @@ Write-Host " BUILD SUCCESS" -ForegroundColor Green
 Write-Host " Publish folder : $PublishDir"
 Write-Host " Portable ZIP   : $PortableZip"
 if (Test-Path -LiteralPath $installerPath) { Write-Host " Installer      : $installerPath" }
-Write-Host " Model source   : $resolvedModelRoot"
+Write-Host " Model bundle   : $($modelBundle.Root)"
 Write-Host "============================================================" -ForegroundColor Green
