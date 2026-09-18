@@ -1,3 +1,14 @@
+# v0.1.6
+
+- Added a per-line copy button to every OCR result card.
+- Added “复制全部” to copy all OCR text in current reading order.
+- Renamed “打开输出目录” to “打开模板目录” and clarified that it opens the fixed template-package output folder.
+- High-resolution ROI export now clearly states it only saves a PNG and offers “打开文件位置” after export.
+- Template save confirmation now explicitly shows the template directory and explains `roi.png`, `result.json`, and `lines/`.
+- Made Export / OCR / Save actions visually self-explanatory with secondary labels: PNG only, PP-OCRv6, JSON + line screenshots.
+- Fixed DPI textbox clipping by widening the field and changing the custom textbox content-host padding/alignment.
+- Bumped application / installer / build script version to 0.1.6.
+
 # v0.1.5
 
 - Fixed invisible text on primary/custom WPF buttons by propagating Button.Foreground through the custom ContentPresenter template.

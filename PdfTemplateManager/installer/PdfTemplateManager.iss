@@ -1,5 +1,5 @@
 #define MyAppName "PDF Template Manager"
-#define MyAppVersion "0.1.5"
+#define MyAppVersion "0.1.6"
 #define MyAppPublisher "Course Project"
 #define MyAppExeName "PdfTemplateManager.exe"
 

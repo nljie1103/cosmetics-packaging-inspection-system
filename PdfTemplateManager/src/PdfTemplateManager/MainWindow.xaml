@@ -25,6 +25,16 @@
             <Setter Property="Margin" Value="0,0,7,0"/>
             <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
         </Style>
+        <Style x:Key="MiniIconStyle" TargetType="Path">
+            <Setter Property="Width" Value="15"/>
+            <Setter Property="Height" Value="15"/>
+            <Setter Property="Stretch" Value="Uniform"/>
+            <Setter Property="StrokeThickness" Value="1.8"/>
+            <Setter Property="StrokeStartLineCap" Value="Round"/>
+            <Setter Property="StrokeEndLineCap" Value="Round"/>
+            <Setter Property="StrokeLineJoin" Value="Round"/>
+            <Setter Property="Stroke" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+        </Style>
     </Window.Resources>
 
     <Grid Margin="22">
@@ -105,7 +115,9 @@
 
                 <StackPanel Grid.Column="5" Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="DPI" VerticalAlignment="Center" FontWeight="SemiBold" Margin="0,0,8,0"/>
-                    <TextBox x:Name="DpiTextBox" Text="600" Width="82" Style="{StaticResource ModernTextBoxStyle}" HorizontalContentAlignment="Center" TextChanged="DpiTextBox_OnTextChanged"/>
+                    <TextBox x:Name="DpiTextBox" Text="600" Width="92" Style="{StaticResource ModernTextBoxStyle}"
+                             HorizontalContentAlignment="Center" VerticalContentAlignment="Center" TextAlignment="Center"
+                             TextChanged="DpiTextBox_OnTextChanged" ToolTip="高清导出与 OCR 使用的渲染 DPI，范围 72～1200"/>
                     <Button Margin="8,0,0,0" Style="{StaticResource GhostButtonStyle}" Click="ClearSelection_Click">
                         <StackPanel Orientation="Horizontal">
                             <Path Style="{StaticResource ToolbarIconStyle}" Data="M5,5 L19,19 M19,5 L5,19"/>
@@ -115,25 +127,38 @@
                 </StackPanel>
 
                 <StackPanel Grid.Column="7" Orientation="Horizontal">
-                    <Button x:Name="ExportButton" Style="{StaticResource SecondaryButtonStyle}" Click="Export_Click" IsEnabled="False"
-                            ToolTip="先在左侧 PDF 上拖动框选标签区域" ToolTipService.ShowOnDisabled="True">
+                    <Button x:Name="ExportButton" Height="54" Style="{StaticResource SecondaryButtonStyle}" Click="Export_Click" IsEnabled="False"
+                            ToolTip="仅导出当前 ROI 的高清 PNG 图像；保存位置由你手动选择，不会生成 JSON 或逐行截图。"
+                            ToolTipService.ShowOnDisabled="True">
                         <StackPanel Orientation="Horizontal">
                             <Path Style="{StaticResource ToolbarIconStyle}" Data="M12,3 L12,15 M8,11 L12,15 L16,11 M5,18 L5,21 L19,21 L19,18"/>
-                            <TextBlock Text="导出高清区域" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                            <StackPanel>
+                                <TextBlock Text="导出高清区域" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                <TextBlock Text="仅保存 PNG" FontSize="11" Opacity="0.62" Margin="0,2,0,0"
+                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                            </StackPanel>
                         </StackPanel>
                     </Button>
-                    <Button x:Name="OcrButton" Margin="8,0" Style="{StaticResource PrimaryButtonStyle}" Click="Ocr_Click" IsEnabled="False"
-                            ToolTip="先框选 ROI；框选完成后即可运行本地 PP-OCRv6" ToolTipService.ShowOnDisabled="True">
+                    <Button x:Name="OcrButton" Height="54" Margin="8,0" Style="{StaticResource PrimaryButtonStyle}" Click="Ocr_Click" IsEnabled="False"
+                            ToolTip="使用本地 PP-OCRv6 对当前 ROI 逐行识别，不会自动保存模板。" ToolTipService.ShowOnDisabled="True">
                         <StackPanel Orientation="Horizontal">
                             <Path Style="{StaticResource ToolbarIconStyle}" Data="M4,9 L4,4 L9,4 M15,4 L20,4 L20,9 M20,15 L20,20 L15,20 M9,20 L4,20 L4,15 M8,12 L16,12 M8,15 L14,15"/>
-                            <TextBlock Text="OCR 识别" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                            <StackPanel>
+                                <TextBlock Text="OCR 识别" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                <TextBlock Text="运行 PP-OCRv6" FontSize="11" Opacity="0.72" Margin="0,2,0,0"
+                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                            </StackPanel>
                         </StackPanel>
                     </Button>
-                    <Button x:Name="SaveTemplateButton" Style="{StaticResource SecondaryButtonStyle}" Click="SaveTemplate_Click" IsEnabled="False"
-                            ToolTip="OCR 识别出文字后即可保存模板" ToolTipService.ShowOnDisabled="True">
+                    <Button x:Name="SaveTemplateButton" Height="54" Style="{StaticResource SecondaryButtonStyle}" Click="SaveTemplate_Click" IsEnabled="False"
+                            ToolTip="保存完整模板包：roi.png + result.json + lines/ 逐行截图。" ToolTipService.ShowOnDisabled="True">
                         <StackPanel Orientation="Horizontal">
                             <Path Style="{StaticResource ToolbarIconStyle}" Data="M4,3 L17,3 L21,7 L21,21 L4,21 Z M8,3 L8,9 L17,9 L17,3 M8,21 L8,14 L17,14 L17,21"/>
-                            <TextBlock Text="保存模板" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                            <StackPanel>
+                                <TextBlock Text="保存模板" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                <TextBlock Text="JSON + 逐行截图" FontSize="11" Opacity="0.62" Margin="0,2,0,0"
+                                           Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                            </StackPanel>
                         </StackPanel>
                     </Button>
                 </StackPanel>
@@ -179,12 +204,21 @@
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel>
                             <TextBlock Text="OCR 识别结果" Style="{StaticResource SectionTitleStyle}"/>
                             <TextBlock x:Name="OcrSummaryText" Text="先在左侧 PDF 上按住左键拖动框选标签区域，再运行 PP-OCRv6" Style="{StaticResource MutedTextStyle}" Margin="0,4,0,0"/>
                         </StackPanel>
-                        <Border Grid.Column="1" Style="{StaticResource BadgeBorderStyle}" VerticalAlignment="Top">
+                        <Button Grid.Column="1" x:Name="CopyAllButton" Height="34" Padding="10,0" Margin="0,0,8,0"
+                                Style="{StaticResource GhostButtonStyle}" Click="CopyAllOcr_Click" IsEnabled="False"
+                                ToolTip="按当前阅读顺序复制全部 OCR 文字" ToolTipService.ShowOnDisabled="True">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Style="{StaticResource MiniIconStyle}" Margin="0,0,6,0" Data="M8,8 L19,8 L19,19 L8,19 Z M5,16 L5,5 L16,5"/>
+                                <TextBlock Text="复制全部" FontSize="13" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                            </StackPanel>
+                        </Button>
+                        <Border Grid.Column="2" Style="{StaticResource BadgeBorderStyle}" VerticalAlignment="Top">
                             <TextBlock x:Name="OcrCountText" Text="0 行" FontSize="14" FontWeight="SemiBold"/>
                         </Border>
                     </Grid>
@@ -210,11 +244,12 @@
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="64"/>
                                             <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
                                         <Border Width="54" Height="42" Background="{DynamicResource SubtleBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="6" VerticalAlignment="Top" ClipToBounds="True">
                                             <Image Source="{Binding ImagePngBytes, Converter={StaticResource ByteArrayToBitmapConverter}}" Stretch="Uniform"/>
                                         </Border>
-                                        <StackPanel Grid.Column="1" Margin="10,0,0,0">
+                                        <StackPanel Grid.Column="1" Margin="10,0,8,0">
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto"/>
@@ -227,6 +262,11 @@
                                             <TextBlock Text="{Binding Text}" Margin="0,5,0,0" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"/>
                                             <TextBlock Text="{Binding BoundingBoxText}" Margin="0,4,0,0" FontSize="12" Foreground="{DynamicResource MutedForegroundBrush}"/>
                                         </StackPanel>
+                                        <Button Grid.Column="2" Width="34" Height="34" Padding="0" VerticalAlignment="Top"
+                                                Style="{StaticResource GhostButtonStyle}" Click="CopyOcrLine_Click"
+                                                ToolTip="复制这一行文字">
+                                            <Path Style="{StaticResource MiniIconStyle}" Data="M8,8 L19,8 L19,19 L8,19 Z M5,16 L5,5 L16,5"/>
+                                        </Button>
                                     </Grid>
                                 </Border>
                             </DataTemplate>
@@ -238,11 +278,12 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock Text="点击某一行可在 PDF 中高亮对应位置" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center"/>
-                        <Button Grid.Column="1" Style="{StaticResource GhostButtonStyle}" Click="OpenOutputFolder_Click">
+                        <TextBlock Text="点击某一行可高亮对应位置；复制按钮只复制文字，不影响模板数据" Style="{StaticResource MutedTextStyle}" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                        <Button Grid.Column="1" Style="{StaticResource GhostButtonStyle}" Click="OpenTemplateFolder_Click"
+                                ToolTip="打开“保存模板”产生的固定模板包目录；手动导出的高清 PNG 可能保存在其他位置。">
                             <StackPanel Orientation="Horizontal">
                                 <Path Style="{StaticResource ToolbarIconStyle}" Data="M2,5 L8,5 L10,7 L22,7 L20,18 L3,18 Z M3,7 L3,4 L9,4 L11,6"/>
-                                <TextBlock Text="打开输出目录" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+                                <TextBlock Text="打开模板目录" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
                             </StackPanel>
                         </Button>
                     </Grid>

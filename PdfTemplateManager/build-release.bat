@@ -4,7 +4,7 @@ cd /d "%~dp0"
 
 rem Keep this batch file ASCII-only for reliable Windows cmd/PowerShell 5.1 behavior.
 echo ============================================================
-echo  PdfTemplateManager - .NET 10 Release Builder v0.1.5
+echo  PdfTemplateManager - .NET 10 Release Builder v0.1.6
 echo ============================================================
 echo.
 

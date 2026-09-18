@@ -131,6 +131,7 @@ public partial class MainWindow : Window
         InvalidateRoiCache();
         _ocrResult = null;
         OcrList.ItemsSource = null;
+        CopyAllButton.IsEnabled = false;
         OcrCountText.Text = "0 行";
         OcrSummaryText.Text = selection is null ? "框选标签区域后运行 PP-OCRv6" : "ROI 已选择，可导出或运行 OCR";
         OcrTimeText.Text = string.Empty;
@@ -179,10 +180,11 @@ public partial class MainWindow : Window
             AppLogger.Info($"ROI exported: {dialog.FileName}, {image.PixelWidth}x{image.PixelHeight}, {dpi} DPI");
             Dispatcher.Invoke(() =>
             {
-                SetStatus($"已导出 {image.PixelWidth} × {image.PixelHeight} px");
-                MessageBox.Show(this,
-                    $"高清区域已导出。\n\n{dialog.FileName}\n\n尺寸：{image.PixelWidth} × {image.PixelHeight} px\nDPI：{dpi}",
-                    "导出完成", MessageBoxButton.OK, MessageBoxImage.Information);
+                SetStatus($"高清 PNG 已导出：{image.PixelWidth} × {image.PixelHeight} px");
+                var result = MessageBox.Show(this,
+                    $"高清区域已导出为单独 PNG。\n\n文件：\n{dialog.FileName}\n\n尺寸：{image.PixelWidth} × {image.PixelHeight} px\nDPI：{dpi}\n\n注意：此操作只导出 PNG，不会生成 JSON 或逐行截图。\n\n是否打开文件位置？",
+                    "高清 PNG 导出完成", MessageBoxButton.YesNo, MessageBoxImage.Information);
+                if (result == MessageBoxResult.Yes) OpenFileLocation(dialog.FileName);
             });
         });
     }
@@ -223,6 +225,7 @@ public partial class MainWindow : Window
                 OcrCountText.Text = $"{result.Lines.Count} 行";
                 OcrSummaryText.Text = result.Lines.Count == 0 ? "未检测到文字，请检查 ROI 或模型" : "PP-OCRv6 识别完成";
                 OcrTimeText.Text = $"{result.Elapsed.TotalSeconds:F2} s";
+                CopyAllButton.IsEnabled = result.Lines.Count > 0;
                 SaveTemplateButton.IsEnabled = result.Lines.Count > 0;
                 SetStatus(result.Lines.Count == 0 ? "OCR 完成：0 行" : $"OCR 完成：{result.Lines.Count} 行");
             });
@@ -270,8 +273,8 @@ public partial class MainWindow : Window
             {
                 SetStatus("模板已保存");
                 var result = MessageBox.Show(this,
-                    $"模板已保存：\n\n{directory}\n\n包含 roi.png、result.json 和 lines/ 逐行截图。\n\n是否打开输出目录？",
-                    "保存完成", MessageBoxButton.YesNo, MessageBoxImage.Information);
+                    $"完整模板包已保存。\n\n模板目录：\n{directory}\n\n内容：\n• roi.png：当前 ROI 高清图\n• result.json：OCR 文字、坐标与置信度\n• lines\\：逐行文字截图\n\n是否立即打开这个模板目录？",
+                    "模板保存完成", MessageBoxButton.YesNo, MessageBoxImage.Information);
                 if (result == MessageBoxResult.Yes) OpenFolder(directory);
             });
         });
@@ -371,6 +374,7 @@ public partial class MainWindow : Window
         InvalidateRoiCache();
         _ocrResult = null;
         if (OcrList is not null) OcrList.ItemsSource = null;
+        if (CopyAllButton is not null) CopyAllButton.IsEnabled = false;
         if (SaveTemplateButton is not null) SaveTemplateButton.IsEnabled = false;
     }
 
@@ -382,7 +386,58 @@ public partial class MainWindow : Window
             PdfViewer.ClearHighlight();
     }
 
-    private void OpenOutputFolder_Click(object sender, RoutedEventArgs e) => OpenFolder(AppPaths.OutputDirectory);
+    private void CopyOcrLine_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { DataContext: OcrLine line } || string.IsNullOrWhiteSpace(line.Text)) return;
+        CopyTextToClipboard(line.Text, $"已复制第 {line.Index:000} 行");
+        e.Handled = true;
+    }
+
+    private void CopyAllOcr_Click(object sender, RoutedEventArgs e)
+    {
+        if (_ocrResult is not { Lines.Count: > 0 }) return;
+        var text = string.Join(Environment.NewLine,
+            _ocrResult.Lines.Select(line => line.Text).Where(value => !string.IsNullOrWhiteSpace(value)));
+        if (string.IsNullOrWhiteSpace(text)) return;
+        CopyTextToClipboard(text, $"已复制全部 OCR 文字（{_ocrResult.Lines.Count} 行）");
+    }
+
+    private void CopyTextToClipboard(string text, string successStatus)
+    {
+        try
+        {
+            Clipboard.SetText(text);
+            SetStatus(successStatus);
+        }
+        catch (Exception ex)
+        {
+            AppLogger.Warning($"Clipboard copy failed: {ex.Message}");
+            MessageBox.Show(this, $"复制失败。\n\n{ex.Message}", "剪贴板不可用", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
+
+    private void OpenTemplateFolder_Click(object sender, RoutedEventArgs e) => OpenFolder(AppPaths.OutputDirectory);
+
+    private static void OpenFileLocation(string filePath)
+    {
+        try
+        {
+            if (File.Exists(filePath))
+            {
+                Process.Start(new ProcessStartInfo("explorer.exe", $"/select,\"{filePath}\"") { UseShellExecute = true });
+                return;
+            }
+
+            var directory = Path.GetDirectoryName(filePath);
+            if (!string.IsNullOrWhiteSpace(directory)) OpenFolder(directory);
+        }
+        catch (Exception ex)
+        {
+            AppLogger.Warning($"Failed to reveal file '{filePath}': {ex.Message}");
+            var directory = Path.GetDirectoryName(filePath);
+            if (!string.IsNullOrWhiteSpace(directory)) OpenFolder(directory);
+        }
+    }
 
     private static void OpenFolder(string path)
     {
@@ -405,6 +460,7 @@ public partial class MainWindow : Window
         PdfViewer.ClearSelection();
         PdfViewer.ClearHighlight();
         OcrList.ItemsSource = null;
+        CopyAllButton.IsEnabled = false;
         OcrCountText.Text = "0 行";
         OcrSummaryText.Text = "框选标签区域后运行 PP-OCRv6";
         OcrTimeText.Text = string.Empty;
@@ -485,6 +541,7 @@ public partial class MainWindow : Window
         OpenPdfButton.IsEnabled = !busy;
         ExportButton.IsEnabled = !busy && _document is not null && _selection is { IsValid: true };
         OcrButton.IsEnabled = !busy && _document is not null && _selection is { IsValid: true };
+        CopyAllButton.IsEnabled = !busy && _ocrResult is { Lines.Count: > 0 };
         SaveTemplateButton.IsEnabled = !busy && _ocrResult is { Lines.Count: > 0 };
     }
 
