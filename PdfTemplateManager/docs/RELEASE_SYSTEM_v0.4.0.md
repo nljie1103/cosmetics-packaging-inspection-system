@@ -1,4 +1,4 @@
-﻿# v0.4.2 发布系统
+﻿# v0.4.3 发布系统
 
 ## 目标
 
@@ -14,9 +14,9 @@
 │  └─ rec-medium/
 │     └─ inference.onnx
 ├─ PDF印刷模板管理软件/
-│  └─ PdfTemplateManager-v0.4.2/
+│  └─ PdfTemplateManager-v0.4.3/
 └─ 实时印刷质量检测软件/
-   └─ PackagingPrintInspector-v0.4.2/
+   └─ PackagingPrintInspector-v0.4.3/
 ```
 
 “模型”这个文件夹名称只是推荐名称。构建脚本按 Det + Rec 结构识别，不写死中文文件夹名。

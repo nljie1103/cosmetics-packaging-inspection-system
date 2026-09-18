@@ -1,12 +1,12 @@
-﻿# PDF Template Manager v0.4.2 · Test Checklist
+﻿# PDF Template Manager v0.4.3 · Test Checklist
 
 ## 构建与发布
 
 - [ ] 双击 `build-release.bat` 可自动找到共享 Det + Rec 模型。
 - [ ] `publish\PdfTemplateManager.exe` 存在。
 - [ ] `publish\Models` 至少包含 Det + Rec ONNX 与识别配置/字典信息。
-- [ ] `release\portable\PdfTemplateManager-v0.4.2-win-x64-portable.zip` 生成。
-- [ ] 安装 Inno Setup 后生成 `release\installer\PdfTemplateManager-Setup-v0.4.2-x64.exe`。
+- [ ] `release\portable\PdfTemplateManager-v0.4.3-win-x64-portable.zip` 生成。
+- [ ] 安装 Inno Setup 后生成 `release\installer\PdfTemplateManager-Setup-v0.4.3-x64.exe`。
 - [ ] 安装包可安装、启动、卸载。
 - [ ] 安装后不依赖源码目录或开发机模型路径。
 
