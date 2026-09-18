@@ -14,6 +14,7 @@ public sealed class UserPreferencesService
 
     public string? LastTemplateDirectory => GetExistingDirectory(_preferences.LastTemplateDirectory);
     public string? LastImageDirectory => GetExistingDirectory(_preferences.LastImageDirectory);
+    public string? PreferredModelRoot => GetExistingDirectory(_preferences.PreferredModelRoot);
 
     public void RememberTemplateFile(string? filePath)
     {
@@ -33,6 +34,18 @@ public sealed class UserPreferencesService
         lock (_sync)
         {
             _preferences.LastImageDirectory = directory;
+            SaveUnsafe();
+        }
+    }
+
+
+    public void RememberModelRoot(string? directory)
+    {
+        var existing = GetExistingDirectory(directory);
+        if (existing is null) return;
+        lock (_sync)
+        {
+            _preferences.PreferredModelRoot = existing;
             SaveUnsafe();
         }
     }
@@ -92,5 +105,6 @@ public sealed class UserPreferencesService
     {
         public string? LastTemplateDirectory { get; set; }
         public string? LastImageDirectory { get; set; }
+        public string? PreferredModelRoot { get; set; }
     }
 }

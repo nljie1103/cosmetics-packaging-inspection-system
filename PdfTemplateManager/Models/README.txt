@@ -1,27 +1,26 @@
-PP-OCRv6 模型目录
-=================
+PP-OCRv6 model placeholder
+==========================
 
-本项目不把几百 MB 的模型文件打进源码 ZIP。
+The source package intentionally does not duplicate the large OCR model files.
 
-程序会自动寻找以下几种老师常见目录布局：
+Recommended clean workspace layout:
 
-1) Models\PP-OCRv6_medium_det\...onnx
-   Models\PP-OCRv6_medium_rec\...onnx
+<system-root>\
+  Models-or-shared-model-folder\
+    det-medium\inference.onnx
+    rec-medium\inference.onnx
+  PDF-template-manager\PdfTemplateManager-v0.4.0\
+  print-inspector\PackagingPrintInspector-v0.4.0\
 
-2) Models\det-medium\...onnx
-   Models\rec-medium\...onnx
+The shared model folder name is NOT hard-coded. build-release.bat discovers a nearby
+folder that structurally contains both Det and Rec ONNX models. You can also pass:
 
-3) Models\paddle-models-onnx\...
+  build-release.bat -ModelRoot "D:\your\model-root"
 
-4) 开发机老师资源目录：
-   C:\Users\jack\Desktop\jiqixuexi\pdf\paddle-models-onnx
-   C:\Users\jack\Desktop\jiqixuexi\pdf
+or set environment variable:
 
-Rec 模型还需要配套字符字典，或者 inference.yml / inference.json 中内嵌的 character_dict。
-程序不会在模型缺失时静默切换到 Tesseract、Windows OCR 或在线 OCR。
+  COSMETICS_OCR_MODELS=D:\your\model-root
 
-建议在你的电脑运行：
-    powershell -ExecutionPolicy Bypass -File scripts\prepare-models.ps1
-
-该脚本会优先从老师资源目录复制现有 PP-OCRv6 ONNX 模型到本项目 Models 目录；
-如果使用 -DownloadOfficial 参数，则可从 PaddlePaddle 官方 Hugging Face 仓库下载公开 ONNX 模型。
+During release publishing, the selected models are copied into publish\Models and
+therefore into the portable ZIP and Windows installer. End users do not need to
+install or locate the models separately.

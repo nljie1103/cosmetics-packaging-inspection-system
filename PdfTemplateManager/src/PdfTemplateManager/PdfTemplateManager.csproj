@@ -14,9 +14,9 @@
     <RootNamespace>PdfTemplateManager</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
-    <Version>0.3.2</Version>
-    <AssemblyVersion>0.3.2.0</AssemblyVersion>
-    <FileVersion>0.3.2.0</FileVersion>
+    <Version>0.4.0</Version>
+    <AssemblyVersion>0.4.0.0</AssemblyVersion>
+    <FileVersion>0.4.0.0</FileVersion>
     <Authors>Course Project</Authors>
     <Product>PDF Template Manager</Product>
   </PropertyGroup>
@@ -34,7 +34,13 @@
     <PackageReference Include="Clipper2" Version="2.0.0" />
   </ItemGroup>
 
+  <PropertyGroup>
+    <!-- build-release.ps1 passes SharedModelsRoot from the clean shared project layout. -->
+    <ModelSourceRoot Condition="'$(SharedModelsRoot)' != ''">$(SharedModelsRoot)</ModelSourceRoot>
+    <ModelSourceRoot Condition="'$(ModelSourceRoot)' == '' and Exists('..\..\Models')">..\..\Models</ModelSourceRoot>
+  </PropertyGroup>
+
   <ItemGroup>
-    <None Include="..\..\Models\**\*" Link="Models\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Condition="Exists('..\..\Models')" />
+    <None Include="$(ModelSourceRoot)\**\*" Link="Models\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Condition="'$(ModelSourceRoot)' != '' and Exists('$(ModelSourceRoot)')" />
   </ItemGroup>
 </Project>

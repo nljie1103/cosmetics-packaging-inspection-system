@@ -1,137 +1,98 @@
-# BUILD_AND_RELEASE
+# PDF Template Manager v0.4.0 · Build & Release
 
-## 环境
+## 1. 开发机要求
 
-- Windows 10 / Windows 11 x64
-- .NET SDK 10.x（老师提供 10.0.401 可用）
-- 可选：Inno Setup 6.7.3
+- Windows 10 / 11 x64
+- .NET 10 SDK
+- Inno Setup 6（仅制作安装程序需要）
 
-确认：
-
-```powershell
-dotnet --info
-dotnet --list-sdks
-```
-
-## 模型
-
-优先运行：
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\prepare-models.ps1
-```
-
-若需要官方公开模型：
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\prepare-models.ps1 -DownloadOfficial
-```
-
-
-## 构建前环境自检
-
-建议先执行：
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\verify-environment.ps1 -StrictModels
-```
-
-如果 `Models` 尚未准备好，先运行 `prepare-models.ps1`；`build-release.bat` 也会自动尝试从老师的资源目录复制。
-
-## Restore
-
-```powershell
-dotnet restore .\src\PdfTemplateManager\PdfTemplateManager.csproj `
-  -r win-x64 `
-  /p:SelfContained=true
-```
-
-## Release Build
-
-```powershell
-dotnet build .\src\PdfTemplateManager\PdfTemplateManager.csproj -c Release
-```
-
-目标：0 errors。
-
-## Self-contained Publish
-
-```powershell
-dotnet publish .\src\PdfTemplateManager\PdfTemplateManager.csproj `
-  -c Release `
-  -r win-x64 `
-  --self-contained true `
-  -o .\publish `
-  /p:PublishSingleFile=false
-```
-
-本项目不强求真正物理单文件，因为 ONNX Runtime、OpenCvSharp、PDFium/SkiaSharp 都包含原生组件，而且 OCR 模型本身应作为外部资源保留。
-
-最终入口：
+第一次缺少 Inno Setup 时可双击：
 
 ```text
-publish\PdfTemplateManager.exe
+setup-build-tools.bat
 ```
 
-该 publish 目录整体复制到另一台 Windows x64 机器即可运行，不要求目标机另装 .NET Runtime。
+## 2. 模型目录
 
-## Inno Setup
-
-如果 Inno Setup 6 已安装：
+源码不再绑定任何绝对路径。推荐把两个软件和一份共享 PP-OCRv6 Det + Rec 模型放在同一项目总目录下：
 
 ```text
-installer\PdfTemplateManager.iss
+化妆品外包装印刷质量检测软件系统/
+├─ 模型/
+│  ├─ det-medium/
+│  └─ rec-medium/
+├─ PDF印刷模板管理软件/PdfTemplateManager-v0.4.0/
+└─ 实时印刷质量检测软件/PackagingPrintInspector-v0.4.0/
 ```
 
-用 ISCC 编译后输出：
+`build-release.bat` 会按模型结构自动发现共享模型，不依赖“模型”这个中文名称。
+
+如果自动发现失败：
 
 ```text
-installer\Output\PdfTemplateManager-Setup-x64.exe
+build-release.bat -ModelRoot "D:\OCRModels"
 ```
 
-## 最简方式
+也可以设置环境变量 `COSMETICS_OCR_MODELS`。
 
-直接双击项目根目录：
+## 3. 一键发布
+
+双击：
 
 ```text
 build-release.bat
 ```
 
-它会串行执行 restore、build、publish，并在找到 Inno Setup 时继续制作安装包。
+内部会完成：
 
-## 真实 Windows 验证清单
+1. 验证 .NET 10 SDK；
+2. 自动解析共享 Det + Rec 模型；
+3. Restore / Release Build；
+4. self-contained `win-x64` Publish；
+5. 验证 `publish\Models` 已带完整模型；
+6. 生成便携 ZIP；
+7. 尝试准备 Microsoft Visual C++ x64 运行库；
+8. 使用 Inno Setup 生成 Windows 安装程序。
 
-- [ ] 打开课程测试 PDF
-- [ ] 页面显示正常
-- [ ] 上一页/下一页正常
-- [ ] 滚轮缩放正常
-- [ ] 100% / 适应窗口正常
-- [ ] 空格+左键 / 中键拖动正常
-- [ ] 大十字跟随鼠标
-- [ ] ROI 拉框正常
-- [ ] 缩放后 ROI 不漂移
-- [ ] 默认 600 DPI
-- [ ] 导出像素尺寸与 PDF point × DPI / 72 相符
-- [ ] Det 模型加载
-- [ ] Rec 模型加载
-- [ ] 字典匹配输出类别数
-- [ ] 中文/英文/数字 OCR
-- [ ] 逐行结果顺序合理
-- [ ] 每行截图生成
-- [ ] result.json 中文可读
-- [ ] 点击结果可高亮 PDF 对应区域
-- [ ] publish 中的 EXE（不是 dotnet run）可直接启动
-- [ ] 安装包安装/卸载正常
+## 4. 发布产物
 
+```text
+publish/
+  PdfTemplateManager.exe
+  *.dll
+  Models/
 
-## v0.1.4: NETSDK1112 修复
-
-Self-contained 发布需要在 NuGet restore 阶段就指定目标 RID，否则 SDK 可能不会把 `Microsoft.NETCore.App.Runtime.win-x64` 与 `Microsoft.WindowsDesktop.App.Runtime.win-x64` 运行时包写入 assets。
-
-因此构建脚本现在先执行：
-
-```powershell
-dotnet restore .\src\PdfTemplateManager\PdfTemplateManager.csproj -r win-x64 /p:SelfContained=true
+release/
+├─ portable/
+│  └─ PdfTemplateManager-v0.4.0-win-x64-portable.zip
+└─ installer/
+   └─ PdfTemplateManager-Setup-v0.4.0-x64.exe
 ```
 
-之后的 `dotnet publish ... --no-restore` 才能安全复用该 restore 结果。
+`publish` 是完整运行目录，不能只取其中一个 EXE 发给别人。
+
+推荐给普通用户发送 `release\installer` 中的 Setup；安装包包含程序依赖、self-contained .NET 运行时和 OCR 模型。目标电脑不需要另外配置模型或 .NET Runtime。
+
+## 5. 运行时模型选择
+
+程序按以下优先级解析模型：
+
+1. 用户手工选择并保存的模型根目录；
+2. 程序自身 `Models`（发布版 / 安装版）；
+3. 开发工作区附近自动发现的共享模型目录。
+
+手工模型目录保存在：
+
+```text
+%LOCALAPPDATA%\PdfTemplateManager\preferences.json
+```
+
+## 6. 验证清单
+
+- [ ] `publish\PdfTemplateManager.exe` 能启动；
+- [ ] `publish\Models` 中有 Det + Rec ONNX；
+- [ ] OCR 可识别中文 / 英文 / 数字；
+- [ ] 关闭重开后仍记住手工模型目录；
+- [ ] portable ZIP 在另一台 x64 Windows 解压后可运行；
+- [ ] Setup 可安装、启动和卸载；
+- [ ] 安装后的程序无需开发机源代码目录即可 OCR。

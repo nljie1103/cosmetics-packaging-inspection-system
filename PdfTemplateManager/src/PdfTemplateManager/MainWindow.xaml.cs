@@ -17,6 +17,7 @@ public partial class MainWindow : Window
     private readonly PdfRenderService _pdfRenderService = new();
     private readonly OcrModelResolver _modelResolver = new();
     private readonly TemplateSaveService _templateSaveService = new();
+    private readonly UserPreferencesService _preferences = new();
     private readonly ObservableCollection<PdfWorkspaceTab> _tabs = [];
 
     private PdfWorkspaceTab? _activeTab;
@@ -56,7 +57,7 @@ public partial class MainWindow : Window
     private async void MainWindow_OnLoaded(object sender, RoutedEventArgs e)
     {
         SetStatus("正在查找 PP-OCRv6 模型…", false);
-        await ResolveModelsAsync(null, showFailureDialog: false);
+        await ResolveModelsAsync(_preferences.PreferredModelRoot, showFailureDialog: false);
         SetStatus("Ready");
     }
 
@@ -432,7 +433,7 @@ public partial class MainWindow : Window
 
         if (_modelBundle is null)
         {
-            var resolved = await ResolveModelsAsync(null, showFailureDialog: true);
+            var resolved = await ResolveModelsAsync(_preferences.PreferredModelRoot, showFailureDialog: true);
             if (!resolved) return;
         }
 
@@ -608,8 +609,9 @@ public partial class MainWindow : Window
         if (_busy) return;
         var dialog = new OpenFolderDialog
         {
-            Title = "选择包含 PP-OCRv6 ONNX 模型的目录",
-            Multiselect = false
+            Title = "选择同时包含 PP-OCRv6 Det + Rec 的模型根目录",
+            Multiselect = false,
+            FolderName = _preferences.PreferredModelRoot ?? string.Empty
         };
         if (dialog.ShowDialog(this) != true) return;
         await ResolveModelsAsync(dialog.FolderName, showFailureDialog: true);
@@ -640,6 +642,9 @@ public partial class MainWindow : Window
             _ocrService = null;
         }
         _modelBundle = bundle;
+        if (!string.IsNullOrWhiteSpace(preferredRoot))
+            _preferences.RememberModelRoot(preferredRoot);
+
         var label = $"PP-OCRv6 Ready · {Path.GetFileName(Path.GetDirectoryName(bundle.DetectionModelPath))}";
         SetModelBadge(label, false, true);
         ModelBadge.ToolTip = $"Det: {bundle.DetectionModelPath}\nRec: {bundle.RecognitionModelPath}\nDict: {bundle.DictionaryPath ?? "embedded in config"}";

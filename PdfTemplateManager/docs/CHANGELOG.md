@@ -1,3 +1,12 @@
+## v0.4.0
+
+- Removed all developer-machine absolute-path dependencies from runtime and release code.
+- Added remembered custom PP-OCRv6 model folder under LocalAppData preferences.
+- Added structural discovery of the clean shared Det + Rec model folder.
+- Reworked release packaging: self-contained publish folder, portable ZIP, and Inno Setup installer.
+- Published/installed builds now carry their own model payload and do not depend on the source workspace.
+- Standardized user-writable logs/output paths for installed builds.
+
 ## v0.3.2
 
 - Long PDF tab names continue to use ellipsis, but hovering the tab now shows the complete PDF file name for 30 seconds.

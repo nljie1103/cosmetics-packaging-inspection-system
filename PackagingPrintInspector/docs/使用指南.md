@@ -96,26 +96,28 @@
 
 ## 10. 模型
 
-软件使用本地 **PP-OCRv6 Det + Rec ONNX**。构建脚本会优先从：
+软件使用本地 **PP-OCRv6 Det + Rec ONNX**，与 PDF Template Manager 共用同一套开发模型。源码不写死盘符、用户名或模型文件夹名称。
 
-`C:\Users\jack\Desktop\jiqixuexi\pdf\paddle-models-onnx`
+发布时构建系统会自动发现共享模型并复制到 `publish\Models`。安装到其他电脑后默认直接使用安装目录中的模型。
 
-复制老师提供的模型。
+右上角“模型目录”现在是真正的文件夹选择器；手工选择成功后会写入 `%LOCALAPPDATA%\PackagingPrintInspector\preferences.json`，下次启动继续使用。若该目录以后被移动或删除，程序会自动回退到安装目录自带模型。
 
-## 11. 一键构建
+## 11. 发布与安装
 
-双击项目根目录唯一的：
+双击：
 
 `build-release.bat`
 
-最终 EXE：
+会生成：
 
-`publish\PackagingPrintInspector.exe`
+- `publish\`：完整可运行目录；
+- `release\portable\PackagingPrintInspector-v0.4.0-win-x64-portable.zip`：发给别人解压即用；
+- `release\installer\PackagingPrintInspector-Setup-v0.4.0-x64.exe`：Windows 安装程序。
 
-安装包：
+目标电脑不需要安装 .NET，也不需要单独准备模型。不能只从 `publish` 中拿一个 EXE 单独发送。
 
-`installer\Output\PackagingPrintInspector-Setup-x64.exe`
+若本机没有 Inno Setup 6，先运行 `setup-build-tools.bat`。
 
 ## 12. 日志
 
-日志位于 `logs\app-日期.log`。发生异常时，可根据日志判断最后完成的是定位、OCR、比对还是历史保存阶段。
+日志位于 `%LOCALAPPDATA%\PackagingPrintInspector\logs`。发生异常时，可根据日志判断最后完成的是定位、OCR、比对还是历史保存阶段。

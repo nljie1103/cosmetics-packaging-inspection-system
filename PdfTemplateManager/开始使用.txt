@@ -1,32 +1,15 @@
-PDF Template Manager v0.3.0
-============================
+PDF Template Manager v0.4.0
 
-1. 双击 build-release.bat。
-2. 构建脚本会从 C:\Users\jack\Desktop\jiqixuexi\pdf 中自动寻找老师提供的 paddle-models-onnx。
-3. 构建成功后运行：publish\PdfTemplateManager.exe
+1. 将本项目放入整理好的“化妆品外包装印刷质量检测软件系统”工作区中。
+2. 工作区只需要保留一份共享 PP-OCRv6 Det + Rec 模型；项目不再依赖任何固定盘符、用户名或旧绝对路径。
+3. 双击 build-release.bat：
+   - 自动寻找共享模型
+   - 构建 self-contained win-x64 版本
+   - 保留 publish 可直接运行目录
+   - 生成 release\portable 便携 ZIP
+   - 若安装了 Inno Setup 6，同时生成 release\installer 安装程序
+4. 第一次需要安装打包工具时，可双击 setup-build-tools.bat。
+5. 程序运行时优先使用安装目录内置 Models；手工选择“模型目录”后会永久记忆该目录。
 
-v0.3.0 使用方式
-----------------
-- 点击“打开 PDF”可以一次选择一个或多个 PDF。
-- 也可以把一个或多个 PDF 直接拖进程序窗口。
-- 每个 PDF 会显示为一个独立标签页，类似浏览器标签。
-- 每个标签页独立保存当前页、ROI、DPI、缩放、OCR 结果和模板保存状态。
-- 标签页上的 × 可以关闭当前 PDF；如存在未保存 OCR 结果会提醒。
-- “‹ 1 / N ›”是当前 PDF 内部的上一页/下一页控件；只有一页时箭头自动禁用。
-- “导出高清区域”只保存当前 ROI 的高清 PNG，保存位置由用户选择。
-- “OCR 识别”只运行本地 PP-OCRv6 并在右侧显示结果。
-- “保存模板”会写出 roi.png、result.json 和 lines\逐行截图。
-- OCR 每行可单独复制，顶部“复制全部”可复制所有文字。
-
-拖拽
-----
-把多个 .pdf 文件同时拖到窗口即可批量加入标签页。非 PDF 文件会被忽略。
-
-
-v0.3.0 多区域模板：
-1. 普通左键拖框：建立区域 1（定位模板 / roi.png）。
-2. 按住 Ctrl 再左键拖框：追加区域 2、3…（参考文字区域）。
-3. Delete：删除最后一个区域；“清除全部选区”删除所有区域。
-4. OCR 会识别所有区域；区域 1 用于后续实拍图定位，参考区域用于补充批次/说明等标准文字。
-5. OCR 列表可 Ctrl 多选多行，点击“合并字段”，例如把“箱数/”和“重量”合并为“箱数/重量”。
-6. result.json v2.0 同时保留旧版 region/image/lines，并新增 regions/allLines/logicalFields。
+模型自动发现失败时，也可命令行指定：
+  build-release.bat -ModelRoot "D:\你的模型目录"

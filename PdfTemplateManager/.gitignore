@@ -9,7 +9,10 @@ output/*
 !output/.gitkeep
 publish/*
 !publish/.gitkeep
+release/
 installer/Output/
 Models/**/*.onnx
 Models/**/*.pdiparams
 Models/**/*.pdmodel
+
+installer/dependencies/*.exe

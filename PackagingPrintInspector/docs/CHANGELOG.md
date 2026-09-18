@@ -1,3 +1,12 @@
+## v0.4.0
+
+- Removed all fixed developer-machine model paths.
+- The “模型目录” action now selects a real folder and remembers it across restarts.
+- Added structural discovery of the shared PP-OCRv6 Det + Rec model folder in the clean project workspace.
+- Added self-contained publish, portable ZIP, and Inno Setup installer outputs.
+- Installer/portable releases include OCR models, so target PCs need no separate model directory or .NET runtime.
+- Standardized writable history/report/log settings for installed builds.
+
 ## v0.3.0
 
 - Added independent multi-inspection tabs for working with multiple source images in one application window.

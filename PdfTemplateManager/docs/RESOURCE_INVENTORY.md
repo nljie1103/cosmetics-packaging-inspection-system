@@ -15,7 +15,7 @@
   - `rec-medium`
   - `paddle-models-onnx`
 - 用户本机资源目录：
-  - `C:\Users\jack\Desktop\jiqixuexi\pdf`
+  - `<项目总目录或共享模型目录>`
 
 ## 模型兼容策略
 

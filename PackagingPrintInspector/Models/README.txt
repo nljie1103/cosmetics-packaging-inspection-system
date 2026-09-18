@@ -1,5 +1,17 @@
-PP-OCRv6 model directory.
-The one-click build script will copy the teacher-provided models from:
-C:\Users\jack\Desktop\jiqixuexi\pdf\paddle-models-onnx
+PP-OCRv6 model placeholder
+==========================
 
-Expected payload includes both Det and Rec ONNX models and their own inference config/dictionary.
+This source package shares the same PP-OCRv6 Det + Rec model bundle as
+PDF Template Manager. Large model files are not duplicated in source control.
+
+build-release.bat discovers the clean workspace's nearby shared model folder.
+You can override discovery with:
+
+  build-release.bat -ModelRoot "D:\your\model-root"
+
+or environment variable:
+
+  COSMETICS_OCR_MODELS=D:\your\model-root
+
+Published and installed builds include their own copy under Models, so the target
+computer does not need a separate model folder.

@@ -44,6 +44,7 @@ public partial class MainWindow : Window
         InspectionTabs.SelectedItem = firstTab;
         _suppressTabSelectionEvent = false;
         UpdateInspectionTabCount();
+        _preferredModelRoot = _preferences.PreferredModelRoot;
 
         Loaded += async (_, _) => await InitializeOcrAsync();
         Closed += (_, _) => _ocrService?.Dispose();
@@ -71,6 +72,7 @@ public partial class MainWindow : Window
                 _ocrService = newService;
                 ModelBadgeText.Text = $"PP-OCRv6 Ready · {Path.GetFileName(Path.GetDirectoryName(bundle.DetectionModelPath))}";
                 ModelDot.Fill = new SolidColorBrush(Color.FromRgb(22, 163, 74));
+                ModelBadge.ToolTip = $"模型根目录：{bundle.RootDirectory}\nDet：{bundle.DetectionModelPath}\nRec：{bundle.RecognitionModelPath}";
                 StatusText.Text = "PP-OCRv6 模型已就绪。";
             }
         }
@@ -337,16 +339,18 @@ public partial class MainWindow : Window
 
     private async void ModelFolder_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFileDialog
+        var dialog = new OpenFolderDialog
         {
-            Title = "选择 PP-OCRv6 模型目录中的任意 ONNX 文件",
-            Filter = "ONNX 模型 (*.onnx)|*.onnx",
-            Multiselect = false
+            Title = "选择同时包含 PP-OCRv6 Det + Rec 的模型根目录",
+            Multiselect = false,
+            FolderName = _preferences.PreferredModelRoot ?? string.Empty
         };
         if (dialog.ShowDialog(this) != true) return;
-        var dir = Path.GetDirectoryName(dialog.FileName)!;
-        _preferredModelRoot = Directory.GetParent(dir)?.FullName ?? dir;
+
+        _preferredModelRoot = dialog.FolderName;
         await InitializeOcrAsync();
+        if (_ocrService is not null)
+            _preferences.RememberModelRoot(_preferredModelRoot);
     }
 
     private void ZoomOut_Click(object sender, RoutedEventArgs e) => ImageViewer.ZoomOut();

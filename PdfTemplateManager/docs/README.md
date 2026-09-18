@@ -39,7 +39,7 @@ PdfTemplateManager/
 ├─ src/PdfTemplateManager/
 ├─ Models/
 ├─ samples/
-├─ scripts/prepare-models.ps1
+├─ scripts/build-release.ps1
 ├─ docs/
 ├─ output/
 ├─ logs/
@@ -48,35 +48,26 @@ PdfTemplateManager/
 └─ build-release.bat
 ```
 
-## 模型准备
+## 模型与干净工作区
 
-你的课堂资源目录是：
+两个软件共用一套 **PP-OCRv6 Det + Rec ONNX**。v0.4.0 不再绑定任何固定盘符、Windows 用户名或旧课堂路径。
+
+推荐工作区：
 
 ```text
-C:\Users\jack\Desktop\jiqixuexi\pdf
+化妆品外包装印刷质量检测软件系统/
+├─ 模型/
+│  ├─ det-medium/
+│  └─ rec-medium/
+├─ PDF印刷模板管理软件/PdfTemplateManager-v0.4.0/
+└─ 实时印刷质量检测软件/PackagingPrintInspector-v0.4.0/
 ```
 
-程序启动时会自动尝试从该目录、`paddle-models-onnx`、程序旁 `Models` 等目录寻找 PP-OCRv6 ONNX 模型。
+`模型` 只是推荐名称；构建脚本依据 Det + Rec 结构自动发现。也可通过 `-ModelRoot` 或环境变量 `COSMETICS_OCR_MODELS` 指定。
 
-推荐先把老师的模型复制进项目，便于最终 publish/安装包脱离开发机运行：
+运行时优先使用用户记忆的模型目录，其次使用程序自身 `Models`，开发模式下再扫描源码工作区附近的共享模型目录。
 
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\prepare-models.ps1
-```
-
-如果老师目录里没有 ONNX，但希望用 PaddlePaddle 官方公开 ONNX 模型：
-
-```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\prepare-models.ps1 -DownloadOfficial
-```
-
-程序需要：
-
-- PP-OCRv6 medium det ONNX
-- PP-OCRv6 medium rec ONNX
-- 配套字符字典，或 `inference.yml/inference.json` 中内嵌的 `character_dict`
-
-模型缺失时程序会明确提示，不会自动改用 Tesseract、Windows OCR 或在线 OCR。
+发布时模型会复制进 `publish\Models`，因此便携版和安装版在其他电脑上不需要额外模型目录。
 
 ## 开发运行
 
@@ -181,7 +172,7 @@ build-release.bat
 
 ```text
 publish\PdfTemplateManager.exe
-installer\Output\PdfTemplateManager-Setup-x64.exe
+release\installer\PdfTemplateManager-Setup-v0.4.0-x64.exe
 ```
 
 详见 `BUILD_AND_RELEASE.md`。
