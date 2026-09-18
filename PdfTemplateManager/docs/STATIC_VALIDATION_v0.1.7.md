@@ -1,4 +1,4 @@
-# Static validation v0.1.7
+﻿# Static validation v0.1.7
 
 Changes checked in this environment:
 

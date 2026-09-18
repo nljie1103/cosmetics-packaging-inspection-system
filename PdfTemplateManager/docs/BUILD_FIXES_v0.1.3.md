@@ -1,4 +1,4 @@
-# Build fixes in v0.1.3
+﻿# Build fixes in v0.1.3
 
 This revision addresses the compiler diagnostics reported from the Windows .NET 10 build of v0.1.2.
 

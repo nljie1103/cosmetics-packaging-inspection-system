@@ -1,4 +1,4 @@
-## v0.4.0
+﻿## v0.4.1
 
 - Removed all fixed developer-machine model paths.
 - The “模型目录” action now selects a real folder and remembers it across restarts.

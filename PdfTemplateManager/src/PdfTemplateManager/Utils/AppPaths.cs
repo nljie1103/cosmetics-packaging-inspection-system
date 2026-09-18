@@ -1,4 +1,4 @@
-namespace PdfTemplateManager.Utils;
+﻿namespace PdfTemplateManager.Utils;
 
 public static class AppPaths
 {

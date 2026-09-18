@@ -1,4 +1,4 @@
-namespace PackagingPrintInspector.Models;
+﻿namespace PackagingPrintInspector.Models;
 
 public sealed class LineComparison
 {

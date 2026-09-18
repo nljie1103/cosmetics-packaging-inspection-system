@@ -1,4 +1,4 @@
-namespace PdfTemplateManager.Models;
+﻿namespace PdfTemplateManager.Models;
 
 public sealed class OcrResult
 {

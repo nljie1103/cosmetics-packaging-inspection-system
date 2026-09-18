@@ -1,4 +1,4 @@
-# Static validation v0.3.0
+﻿# Static validation v0.3.0
 
 - All XAML files parse as XML.
 - MainWindow routed event handlers referenced by XAML: 17; missing handlers: 0.

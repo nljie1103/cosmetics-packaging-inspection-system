@@ -1,4 +1,4 @@
-# v0.2.0 - multi-region template compatibility and report annotation
+﻿# v0.2.0 - multi-region template compatibility and report annotation
 
 - Reads PDF Template Manager JSON v2.0 `regions`, `allLines`, and `logicalFields`.
 - Keeps `visual_template` as the image-localization template.

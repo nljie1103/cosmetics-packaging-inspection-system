@@ -1,4 +1,4 @@
-# Static validation - v0.1.3
+﻿# Static validation - v0.1.3
 
 - All XAML files parse as XML.
 - MainWindow event handler names were cross-checked against MainWindow.xaml.cs.

@@ -1,4 +1,4 @@
-# PackagingPrintInspector v0.3.0
+﻿# PackagingPrintInspector v0.3.0
 
 ## Multi-task inspection workspace
 

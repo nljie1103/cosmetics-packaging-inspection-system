@@ -1,4 +1,4 @@
-namespace PdfTemplateManager.Models;
+﻿namespace PdfTemplateManager.Models;
 
 public sealed record SelectionRegion(
     double X,

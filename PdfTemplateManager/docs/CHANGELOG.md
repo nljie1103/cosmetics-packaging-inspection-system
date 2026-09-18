@@ -1,4 +1,4 @@
-## v0.4.0
+﻿## v0.4.1
 
 - Removed all developer-machine absolute-path dependencies from runtime and release code.
 - Added remembered custom PP-OCRv6 model folder under LocalAppData preferences.

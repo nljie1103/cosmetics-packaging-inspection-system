@@ -1,4 +1,4 @@
-# Static validation v0.3.0
+﻿# Static validation v0.3.0
 
 The current environment does not include the Windows .NET 10 WPF SDK, so the final Windows build must still be run with `build-release.bat` on the target machine.
 

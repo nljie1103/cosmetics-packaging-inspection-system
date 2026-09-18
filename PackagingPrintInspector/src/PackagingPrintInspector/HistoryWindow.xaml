@@ -1,4 +1,4 @@
-<Window x:Class="PackagingPrintInspector.HistoryWindow"
+﻿<Window x:Class="PackagingPrintInspector.HistoryWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:PackagingPrintInspector.Controls"

@@ -1,4 +1,4 @@
-# Static validation v0.1.6
+﻿# Static validation v0.1.6
 
 Validation performed in the build workspace before packaging:
 

@@ -1,4 +1,4 @@
-# UI / workflow improvements v0.1.6
+﻿# UI / workflow improvements v0.1.6
 
 This release is based on the working v0.1.5 OCR pipeline and focuses on operator workflow.
 

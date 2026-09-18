@@ -1,4 +1,4 @@
-using Microsoft.ML.OnnxRuntime.Tensors;
+﻿using Microsoft.ML.OnnxRuntime.Tensors;
 
 namespace PackagingPrintInspector.Services;
 

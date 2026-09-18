@@ -1,4 +1,4 @@
-using PackagingPrintInspector.Utils;
+﻿using PackagingPrintInspector.Utils;
 
 namespace PackagingPrintInspector.Services;
 

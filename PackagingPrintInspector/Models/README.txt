@@ -1,4 +1,4 @@
-PP-OCRv6 model placeholder
+﻿PP-OCRv6 model placeholder
 ==========================
 
 This source package shares the same PP-OCRv6 Det + Rec model bundle as

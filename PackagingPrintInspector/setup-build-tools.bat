@@ -1,4 +1,4 @@
-@echo off
+﻿@echo off
 setlocal
 where winget >nul 2>nul
 if errorlevel 1 (

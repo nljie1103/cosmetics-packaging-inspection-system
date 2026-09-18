@@ -1,4 +1,4 @@
-# PDF Template Manager v0.3.0
+﻿# PDF Template Manager v0.3.0
 
 ## Multi-region templates
 

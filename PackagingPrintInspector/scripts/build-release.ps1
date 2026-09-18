@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$ModelRoot = "",
     [switch]$SkipInstaller,
     [switch]$SkipPrerequisites
@@ -11,7 +11,7 @@ $PublishDir = Join-Path $ProjectRoot "publish"
 $ReleaseRoot = Join-Path $ProjectRoot "release"
 $PortableDir = Join-Path $ReleaseRoot "portable"
 $InstallerDir = Join-Path $ReleaseRoot "installer"
-$Version = "0.4.0"
+$Version = "0.4.1"
 $ExeName = "PackagingPrintInspector.exe"
 $PortableZip = Join-Path $PortableDir "PackagingPrintInspector-v$Version-win-x64-portable.zip"
 
@@ -69,7 +69,7 @@ function Find-ModelRoot([string]$ExplicitRoot) {
     Add-Candidate (Join-Path $ProjectRoot "Models")
 
     $current = New-Object System.IO.DirectoryInfo($ProjectRoot)
-    for ($level = 0; $level -lt 6 -and $null -ne $current; $level++, $current = $current.Parent) {
+    for ($level = 0; $level -lt 6 -and $null -ne $current; $level++) {
         Add-Candidate (Join-Path $current.FullName "Models")
         Add-Candidate (Join-Path $current.FullName "paddle-models-onnx")
         try {
@@ -77,6 +77,9 @@ function Find-ModelRoot([string]$ExplicitRoot) {
                 if (Test-ModelRoot $child.FullName) { Add-Candidate $child.FullName }
             }
         } catch { }
+
+        # Keep the parent traversal as a normal statement for Windows PowerShell 5.1 compatibility.
+        $current = $current.Parent
     }
 
     foreach ($candidate in $candidates) {
