@@ -108,7 +108,8 @@ public sealed class PaddleOcrService : IDisposable
         for (var i = 0; i < lines.Count; i++)
         {
             lines[i].Index = i + 1;
-            lines[i].Image = $"lines/line_{i + 1:000}.png";
+            // The final image path is assigned by TemplateSaveService from the OCR text.
+            lines[i].Image = string.Empty;
         }
 
         sw.Stop();

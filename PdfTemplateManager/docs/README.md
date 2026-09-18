@@ -108,8 +108,8 @@ output/
    ├─ roi.png
    ├─ result.json
    └─ lines/
-      ├─ line_001.png
-      ├─ line_002.png
+      ├─ 供应商.png
+      ├─ HYNTOOR黑兔.png
       └─ ...
 ```
 

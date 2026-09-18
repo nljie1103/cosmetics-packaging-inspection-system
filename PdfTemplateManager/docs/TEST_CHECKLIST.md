@@ -54,7 +54,7 @@
 
 - [ ] `roi.png` 保存成功。
 - [ ] `result.json` 保存成功，中文可直接阅读。
-- [ ] `lines/line_001.png ...` 全部生成。
+- [ ] `lines/供应商.png ...` 全部生成。
 - [ ] JSON 保存源 PDF、页码、DPI、PDF point ROI、normalized ROI。
 - [ ] 每行 JSON 保存文字、置信度、ROI 像素 polygon、页面 normalized polygon、截图路径。
 
