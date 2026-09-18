@@ -1,10 +1,10 @@
-# Packaging Print Inspector v0.1.0
+# Packaging Print Inspector v0.1.3
 
 包装印刷质量检测软件，与 `PDF Template Manager` 配套使用。
 
 ## 当前实现
 
-- 读取模板管理软件导出的 `result.json + roi.png`；
+- 读取模板管理软件导出的模板包（`result.json + roi.png`）；
 - 读取 BMP / PNG / JPG / TIFF 实拍图；
 - 大图预览、滚轮缩放、中键/空格拖拽；
 - 自动标签定位：
@@ -50,3 +50,13 @@ v0.1.0 并不假设标签永远在固定坐标。
 - `publish`：最终可直接运行程序
 - `installer/Output`：Inno Setup 安装包
 
+
+
+## v0.1.3
+
+- 修复主按钮文字与按钮底色接近导致不可见的问题；
+- 针对 8192×12000 大 BMP 降低 OpenCV 峰值内存；
+- 增加定位四边形安全校验与全局异常日志；
+- UI 改为独立的青绿色质检控制台布局，与模板管理软件视觉区分；
+- 更换为独立的包装质检应用图标；
+- 明确模板包由 result.json（文字/坐标）和 roi.png（视觉定位模板）共同组成。

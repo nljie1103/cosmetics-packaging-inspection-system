@@ -29,7 +29,7 @@ public sealed class HistoryService
         if (localization.AlignedPngBytes is { Length: > 0 })
             File.WriteAllBytes(Path.Combine(dir, record.AlignedImage), localization.AlignedPngBytes);
 
-        using (var source = Cv2.ImRead(record.SourceImagePath, ImreadModes.Color))
+        using (var source = Cv2.ImRead(record.SourceImagePath, ImreadModes.Grayscale))
         {
             if (!source.Empty())
             {

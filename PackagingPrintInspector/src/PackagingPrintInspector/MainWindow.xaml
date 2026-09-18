@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:PackagingPrintInspector.Controls"
         Title="Packaging Print Inspector"
-        Width="1540" Height="900" MinWidth="1180" MinHeight="720"
+        Width="1560" Height="920" MinWidth="1220" MinHeight="740"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource BackgroundBrush}"
         Foreground="{DynamicResource ForegroundBrush}"
@@ -12,160 +12,220 @@
         AllowDrop="True"
         PreviewDragOver="Window_PreviewDragOver"
         Drop="Window_Drop">
-    <Grid Margin="18">
+    <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="86"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <Grid>
-            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-            <StackPanel>
-                <TextBlock Text="Packaging Print Inspector" FontSize="26" FontWeight="SemiBold"/>
-                <TextBlock Text="包装印刷质量检测 · 模板定位 → PP-OCRv6 → 逐行比对 → OK / NG" Margin="0,4,0,0" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="14"/>
-            </StackPanel>
-            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                <Border x:Name="ModelBadge" Background="{DynamicResource SubtleBrush}" CornerRadius="18" Padding="12,7" Margin="0,0,10,0">
-                    <StackPanel Orientation="Horizontal">
-                        <Ellipse x:Name="ModelDot" Width="8" Height="8" Fill="#94A3B8" VerticalAlignment="Center" Margin="0,0,7,0"/>
-                        <TextBlock x:Name="ModelBadgeText" Text="正在检查 PP-OCRv6..." FontWeight="SemiBold"/>
-                    </StackPanel>
-                </Border>
-                <Button Style="{StaticResource SecondaryButtonStyle}" Content="模型目录" Click="ModelFolder_Click"/>
-            </StackPanel>
-        </Grid>
-
-        <Border Grid.Row="1" Style="{StaticResource CardStyle}" Margin="0,16,0,14" Padding="12">
-            <Grid>
+        <!-- Distinct inspection header: same design language as app 1, different information architecture -->
+        <Border Grid.Row="0" Background="{DynamicResource HeaderBrush}">
+            <Grid Margin="22,0">
                 <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="14"/>
-                    <ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-
-                <Button Grid.Column="0" Style="{StaticResource PrimaryButtonStyle}" Click="SelectTemplate_Click">
-                    <StackPanel Orientation="Horizontal"><TextBlock Text="▣" FontSize="17" Margin="0,0,8,0"/><TextBlock Text="选择模板"/></StackPanel>
-                </Button>
-                <Button Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}" Margin="8,0,0,0" Click="SelectImage_Click">
-                    <StackPanel Orientation="Horizontal"><TextBlock Text="▧" FontSize="17" Margin="0,0,8,0"/><TextBlock Text="选择实拍图"/></StackPanel>
-                </Button>
-
-                <Button Grid.Column="3" Style="{StaticResource SecondaryButtonStyle}" Width="46" Content="−" Click="ZoomOut_Click" ToolTip="缩小实拍图"/>
-                <Button Grid.Column="4" Style="{StaticResource SecondaryButtonStyle}" Margin="8,0,0,0" Content="适应窗口" Click="Fit_Click"/>
-                <Button Grid.Column="5" Style="{StaticResource SecondaryButtonStyle}" Width="46" Margin="8,0,0,0" Content="+" Click="ZoomIn_Click" ToolTip="放大实拍图"/>
-
-                <StackPanel Grid.Column="7" Orientation="Horizontal">
-                    <Button x:Name="DetectButton" Style="{StaticResource PrimaryButtonStyle}" IsEnabled="False" Click="Detect_Click">
-                        <StackPanel Orientation="Horizontal"><TextBlock Text="◎" FontSize="18" Margin="0,0,8,0"/><TextBlock Text="自动检测"/></StackPanel>
-                    </Button>
-                    <Button x:Name="ReportButton" Style="{StaticResource SecondaryButtonStyle}" IsEnabled="False" Margin="8,0,0,0" Click="ExportReport_Click">
-                        <StackPanel Orientation="Horizontal"><TextBlock Text="PDF" FontSize="12" FontWeight="Bold" Margin="0,0,8,0"/><TextBlock Text="导出报告"/></StackPanel>
-                    </Button>
-                    <Button Style="{StaticResource SecondaryButtonStyle}" Margin="8,0,0,0" Click="History_Click">
-                        <StackPanel Orientation="Horizontal"><TextBlock Text="◷" FontSize="18" Margin="0,0,8,0"/><TextBlock Text="历史记录"/></StackPanel>
-                    </Button>
+                <StackPanel VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="34" Height="34" CornerRadius="9" Background="#1AFFFFFF" Margin="0,0,12,0">
+                            <TextBlock Text="QC" Foreground="White" FontWeight="Bold" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel>
+                            <TextBlock Text="Packaging Print Inspector" Foreground="White" FontSize="24" FontWeight="SemiBold"/>
+                            <TextBlock Text="包装印刷质量检测 · 定位 → OCR → 逐行比对 → OK / NG" Foreground="{DynamicResource HeaderMutedBrush}" FontSize="13" Margin="0,3,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border x:Name="ModelBadge" Background="#18FFFFFF" BorderBrush="#33FFFFFF" BorderThickness="1" CornerRadius="18" Padding="12,7" Margin="0,0,10,0">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse x:Name="ModelDot" Width="8" Height="8" Fill="#94A3B8" VerticalAlignment="Center" Margin="0,0,7,0"/>
+                            <TextBlock x:Name="ModelBadgeText" Text="正在检查 PP-OCRv6..." Foreground="White" FontWeight="SemiBold" FontSize="13"/>
+                        </StackPanel>
+                    </Border>
+                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="模型目录" Click="ModelFolder_Click"/>
                 </StackPanel>
             </Grid>
         </Border>
 
-        <Grid Grid.Row="2">
-            <Grid.ColumnDefinitions><ColumnDefinition Width="2.05*"/><ColumnDefinition Width="14"/><ColumnDefinition Width="1*"/></Grid.ColumnDefinitions>
+        <Grid Grid.Row="1" Margin="18">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="320"/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="14"/>
+                <ColumnDefinition Width="390"/>
+            </Grid.ColumnDefinitions>
 
-            <Border Grid.Column="0" Style="{StaticResource CardStyle}" ClipToBounds="True">
+            <!-- Left: workflow controls, visually different from template authoring software -->
+            <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="16">
                 <Grid>
-                    <controls:ImageViewerControl x:Name="ImageViewer"/>
-                    <Border x:Name="EmptyState" Background="#F8FAFC" Visibility="Visible">
-                        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="560">
-                            <Border Width="72" Height="72" CornerRadius="16" Background="White" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" HorizontalAlignment="Center">
-                                <TextBlock Text="IMG" FontSize="18" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                            </Border>
-                            <TextBlock Text="选择或拖入一张实拍图像" Margin="0,18,0,0" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                            <TextBlock Text="支持 BMP / PNG / JPG / TIFF。程序会自动定位印刷标签，再进行 OCR 和逐行比对。" Margin="0,8,0,0" TextAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource MutedForegroundBrush}"/>
-                            <TextBlock Text="模板请使用第一个 PDF 模板管理软件导出的 result.json。" Margin="0,5,0,0" TextAlignment="Center" Foreground="{DynamicResource MutedForegroundBrush}"/>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel>
+                        <TextBlock Text="检测任务" Style="{StaticResource SectionTitleStyle}"/>
+                        <TextBlock Text="先载入模板包，再载入实拍图。模板包由第一个软件导出，至少包含 result.json 与 roi.png。"
+                                   Margin="0,5,0,0" TextWrapping="Wrap" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="13"/>
+                    </StackPanel>
+
+                    <Border Grid.Row="1" Margin="0,16,0,0" Padding="12" CornerRadius="10" Background="{DynamicResource SubtleBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                        <StackPanel>
+                            <DockPanel>
+                                <Border Width="26" Height="26" CornerRadius="13" Background="{DynamicResource PrimaryBrush}" Margin="0,0,9,0">
+                                    <TextBlock Text="1" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13"/>
+                                </Border>
+                                <TextBlock Text="标准模板包" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <TextBlock Text="result.json 提供标准文字和坐标；roi.png 提供视觉定位模板。两者属于同一个模板包。"
+                                       Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="12"/>
+                            <Button Style="{StaticResource PrimaryButtonStyle}" Margin="0,10,0,0" Click="SelectTemplate_Click">
+                                <StackPanel Orientation="Horizontal"><TextBlock Text="▣" Margin="0,0,8,0"/><TextBlock Text="选择模板包"/></StackPanel>
+                            </Button>
+                            <TextBlock x:Name="TemplatePathText" Text="未选择" Margin="0,8,0,0" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" FontSize="12" Foreground="{DynamicResource MutedForegroundBrush}" ToolTip="{Binding RelativeSource={RelativeSource Self}, Path=Text}"/>
                         </StackPanel>
                     </Border>
-                    <Border x:Name="DropOverlay" Background="#CCDBEAFE" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2" CornerRadius="10" Visibility="Collapsed" Margin="12" IsHitTestVisible="False">
-                        <TextBlock Text="松开鼠标，载入文件" FontSize="24" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+
+                    <Border Grid.Row="2" Margin="0,12,0,0" Padding="12" CornerRadius="10" Background="{DynamicResource SubtleBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                        <StackPanel>
+                            <DockPanel>
+                                <Border Width="26" Height="26" CornerRadius="13" Background="{DynamicResource AccentBrush}" Margin="0,0,9,0">
+                                    <TextBlock Text="2" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13"/>
+                                </Border>
+                                <TextBlock Text="实拍图像" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <TextBlock Text="支持 BMP / PNG / JPG / TIFF，也可以直接把图片拖进窗口。"
+                                       Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="12"/>
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,10,0,0" Click="SelectImage_Click">
+                                <StackPanel Orientation="Horizontal"><TextBlock Text="▧" Margin="0,0,8,0"/><TextBlock Text="选择实拍图"/></StackPanel>
+                            </Button>
+                            <TextBlock x:Name="ImagePathText" Text="未选择" Margin="0,8,0,0" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" FontSize="12" Foreground="{DynamicResource MutedForegroundBrush}" ToolTip="{Binding RelativeSource={RelativeSource Self}, Path=Text}"/>
+                        </StackPanel>
                     </Border>
+
+                    <Button x:Name="DetectButton" Grid.Row="3" Style="{StaticResource AccentButtonStyle}" Height="50" Margin="0,16,0,0" IsEnabled="False" Click="Detect_Click">
+                        <StackPanel Orientation="Horizontal"><TextBlock Text="◎" FontSize="18" Margin="0,0,8,0"/><TextBlock Text="开始自动检测" FontSize="16"/></StackPanel>
+                    </Button>
+
+                    <StackPanel Grid.Row="5">
+                        <Separator Margin="0,12,0,12" Background="{DynamicResource BorderBrush}"/>
+                        <Button x:Name="ReportButton" Style="{StaticResource SecondaryButtonStyle}" IsEnabled="False" Click="ExportReport_Click" Content="导出 PDF 检测报告"/>
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,8,0,0" Click="History_Click" Content="浏览检测历史"/>
+                    </StackPanel>
                 </Grid>
             </Border>
 
-            <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="14">
+            <!-- Center: image inspection canvas -->
+            <Border Grid.Column="2" Style="{StaticResource CardStyle}" Padding="0" ClipToBounds="True">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="54"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+                    <Border Background="#FAFCFC" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1" Padding="12,0">
+                        <DockPanel VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="实拍图检测视图" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                <TextBlock Text=" · 自动定位区域与异常文字会叠加显示" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="12" VerticalAlignment="Center"/>
+                            </StackPanel>
+                            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                <Button Style="{StaticResource SecondaryButtonStyle}" Width="42" Height="34" Content="−" Click="ZoomOut_Click" ToolTip="缩小"/>
+                                <Button Style="{StaticResource SecondaryButtonStyle}" Height="34" Margin="7,0,0,0" Content="适应" Click="Fit_Click"/>
+                                <Button Style="{StaticResource SecondaryButtonStyle}" Width="42" Height="34" Margin="7,0,0,0" Content="+" Click="ZoomIn_Click" ToolTip="放大"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </Border>
+                    <Grid Grid.Row="1">
+                        <controls:ImageViewerControl x:Name="ImageViewer"/>
+                        <Border x:Name="EmptyState" Background="#F7FAFA" Visibility="Visible">
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="520">
+                                <Border Width="78" Height="78" CornerRadius="18" Background="{DynamicResource AccentSoftBrush}" HorizontalAlignment="Center">
+                                    <TextBlock Text="SCAN" FontSize="15" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <TextBlock Text="拖入或选择实拍包装图像" Margin="0,18,0,0" FontSize="22" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                <TextBlock Text="载入后可缩放和拖拽。开始检测后，程序会先定位模板区域，再执行 PP-OCRv6 和逐行比对。"
+                                           Margin="0,8,0,0" TextAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="13"/>
+                            </StackPanel>
+                        </Border>
+                        <Border x:Name="DropOverlay" Background="#D9CCFBF1" BorderBrush="{DynamicResource PrimaryBrush}" BorderThickness="2" CornerRadius="10" Visibility="Collapsed" Margin="12" IsHitTestVisible="False">
+                            <TextBlock Text="松开鼠标，载入模板或实拍图" FontSize="23" FontWeight="SemiBold" Foreground="{DynamicResource PrimaryBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </Border>
+
+            <!-- Right: quality result dashboard -->
+            <Border Grid.Column="4" Style="{StaticResource CardStyle}" Padding="14">
                 <Grid>
                     <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/><RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
                     </Grid.RowDefinitions>
 
                     <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                         <StackPanel>
-                            <TextBlock Text="检测结果" Style="{StaticResource SectionTitleStyle}"/>
-                            <TextBlock x:Name="ResultSubtitle" Text="选择模板和实拍图后开始检测" Margin="0,3,0,0" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="13"/>
+                            <TextBlock Text="质量判定" Style="{StaticResource SectionTitleStyle}"/>
+                            <TextBlock x:Name="ResultSubtitle" Text="等待检测" Margin="0,3,0,0" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="13" TextWrapping="Wrap"/>
                         </StackPanel>
-                        <Border x:Name="ResultBadge" Grid.Column="1" Background="{DynamicResource SubtleBrush}" CornerRadius="18" Padding="14,7">
-                            <TextBlock x:Name="ResultText" Text="WAITING" FontWeight="Bold" FontSize="16" Foreground="{DynamicResource MutedForegroundBrush}"/>
+                        <Border x:Name="ResultBadge" Grid.Column="1" Background="{DynamicResource SubtleBrush}" CornerRadius="12" Padding="16,10">
+                            <TextBlock x:Name="ResultText" Text="WAIT" FontWeight="Bold" FontSize="24" Foreground="{DynamicResource MutedForegroundBrush}"/>
                         </Border>
                     </Grid>
 
-                    <Border Grid.Row="1" Margin="0,14,0,0" Padding="12" CornerRadius="9" Background="{DynamicResource SubtleBrush}">
-                        <StackPanel>
-                            <TextBlock Text="模板" FontSize="12" Foreground="{DynamicResource MutedForegroundBrush}"/>
-                            <TextBlock x:Name="TemplatePathText" Text="未选择" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" ToolTip="{Binding RelativeSource={RelativeSource Self}, Path=Text}"/>
-                            <TextBlock Text="实拍图" Margin="0,8,0,0" FontSize="12" Foreground="{DynamicResource MutedForegroundBrush}"/>
-                            <TextBlock x:Name="ImagePathText" Text="未选择" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" ToolTip="{Binding RelativeSource={RelativeSource Self}, Path=Text}"/>
-                        </StackPanel>
-                    </Border>
-
-                    <Grid Grid.Row="2" Margin="0,12,0,0">
+                    <Grid Grid.Row="1" Margin="0,14,0,0">
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                        <Border Padding="10" CornerRadius="8" Background="#F8FAFC" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
-                            <StackPanel><TextBlock Text="定位" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="12"/><TextBlock x:Name="LocalizationText" Text="—" Margin="0,3,0,0" FontWeight="SemiBold"/></StackPanel>
+                        <Border Padding="11" CornerRadius="9" Background="#F8FBFA" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                            <StackPanel><TextBlock Text="模板定位" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="12"/><TextBlock x:Name="LocalizationText" Text="—" Margin="0,4,0,0" FontWeight="SemiBold" TextWrapping="Wrap"/></StackPanel>
                         </Border>
-                        <Border Grid.Column="1" Margin="8,0,0,0" Padding="10" CornerRadius="8" Background="#F8FAFC" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
-                            <StackPanel><TextBlock Text="逐行比对" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="12"/><TextBlock x:Name="MatchSummaryText" Text="—" Margin="0,3,0,0" FontWeight="SemiBold"/></StackPanel>
+                        <Border Grid.Column="1" Margin="8,0,0,0" Padding="11" CornerRadius="9" Background="#F8FBFA" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                            <StackPanel><TextBlock Text="逐行比对" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="12"/><TextBlock x:Name="MatchSummaryText" Text="—" Margin="0,4,0,0" FontWeight="SemiBold"/></StackPanel>
                         </Border>
                     </Grid>
 
-                    <ProgressBar x:Name="BusyProgress" Grid.Row="3" Height="4" Margin="0,12,0,0" IsIndeterminate="True" Visibility="Collapsed"/>
+                    <ProgressBar x:Name="BusyProgress" Grid.Row="2" Height="5" Margin="0,12,0,0" IsIndeterminate="True" Visibility="Collapsed" Foreground="{DynamicResource AccentBrush}"/>
 
-                    <Grid Grid.Row="4" Margin="0,12,0,0">
-                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
-                        <DockPanel>
-                            <TextBlock Text="逐行比对明细" FontWeight="SemiBold" FontSize="16"/>
-                            <TextBlock x:Name="LineCountText" DockPanel.Dock="Right" Text="0 行" Foreground="{DynamicResource MutedForegroundBrush}"/>
-                        </DockPanel>
-                        <ListBox x:Name="ComparisonList" Grid.Row="1" Margin="0,10,0,0" BorderThickness="0" Background="Transparent" ItemContainerStyle="{StaticResource ModernListBoxItemStyle}" SelectionChanged="ComparisonList_OnSelectionChanged">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <Border Padding="11" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9" Background="White">
-                                        <Grid>
-                                            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
-                                            <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                            <TextBlock Text="{Binding TemplateText}" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                                            <Border Grid.Column="1" Padding="8,3" CornerRadius="10">
-                                                <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="{DynamicResource DangerSoftBrush}"/><Style.Triggers><DataTrigger Binding="{Binding IsMatch}" Value="True"><Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}"/></DataTrigger></Style.Triggers></Style></Border.Style>
-                                                <TextBlock Text="{Binding Status}" FontWeight="Bold" FontSize="12">
-                                                    <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/><Style.Triggers><DataTrigger Binding="{Binding IsMatch}" Value="True"><Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
-                                                </TextBlock>
-                                            </Border>
-                                            <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Margin="0,6,0,0" Text="{Binding ActualText}" Foreground="{DynamicResource MutedForegroundBrush}" TextWrapping="Wrap"/>
-                                            <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Margin="0,5,0,0" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="12">
-                                                <Run Text="相似度 "/><Run Text="{Binding SimilarityText}"/><Run Text=" · 实拍置信度 "/><Run Text="{Binding ActualConfidence, StringFormat={}{0:P1}}"/>
+                    <DockPanel Grid.Row="3" Margin="0,14,0,0">
+                        <TextBlock Text="逐行比对明细" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="LineCountText" DockPanel.Dock="Right" Text="0 行" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="13"/>
+                    </DockPanel>
+
+                    <ListBox x:Name="ComparisonList" Grid.Row="4" Margin="0,9,0,0" BorderThickness="0" Background="Transparent"
+                             ItemContainerStyle="{StaticResource ModernListBoxItemStyle}" SelectionChanged="ComparisonList_OnSelectionChanged">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Border Padding="10" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="9" Background="White">
+                                    <Grid>
+                                        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                                        <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                        <TextBlock Text="{Binding TemplateText}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                        <Border Grid.Column="1" Padding="8,3" CornerRadius="10">
+                                            <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="{DynamicResource DangerSoftBrush}"/><Style.Triggers><DataTrigger Binding="{Binding IsMatch}" Value="True"><Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}"/></DataTrigger></Style.Triggers></Style></Border.Style>
+                                            <TextBlock Text="{Binding Status}" FontWeight="Bold" FontSize="12">
+                                                <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/><Style.Triggers><DataTrigger Binding="{Binding IsMatch}" Value="True"><Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
                                             </TextBlock>
-                                        </Grid>
-                                    </Border>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </Grid>
+                                        </Border>
+                                        <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Margin="0,6,0,0" Text="{Binding ActualText}" Foreground="{DynamicResource MutedForegroundBrush}" TextWrapping="Wrap"/>
+                                        <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Margin="0,5,0,0" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="12">
+                                            <Run Text="相似度 "/><Run Text="{Binding SimilarityText}"/><Run Text=" · OCR "/><Run Text="{Binding ActualConfidence, StringFormat={}{0:P1}}"/>
+                                        </TextBlock>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
                 </Grid>
             </Border>
         </Grid>
 
-        <Border Grid.Row="3" Style="{StaticResource CardStyle}" Margin="0,14,0,0" Padding="10,8">
+        <Border Grid.Row="2" Background="White" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,1,0,0" Padding="18,9">
             <DockPanel>
                 <TextBlock x:Name="StatusText" Text="Ready" Foreground="{DynamicResource MutedForegroundBrush}" TextTrimming="CharacterEllipsis"/>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">

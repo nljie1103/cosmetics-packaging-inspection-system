@@ -78,7 +78,7 @@ public partial class MainWindow : Window
     {
         var dialog = new OpenFileDialog
         {
-            Title = "选择模板管理软件导出的 result.json",
+            Title = "选择模板包中的 result.json（同目录需包含 roi.png）",
             Filter = "模板结果 (result.json)|result.json|JSON 文件 (*.json)|*.json",
             Multiselect = false
         };
@@ -91,9 +91,9 @@ public partial class MainWindow : Window
         {
             _template = _templateLoader.LoadFromJson(jsonPath);
             TemplatePathText.Text = _template.Directory;
-            ResultSubtitle.Text = $"模板已载入 · {_template.Data.Lines.Count} 行标准文字";
+            ResultSubtitle.Text = $"模板包已载入 · {_template.Data.Lines.Count} 行标准文字";
             ResetDetectionResult();
-            StatusText.Text = $"模板已载入：{_template.DisplayName}";
+            StatusText.Text = $"模板包已载入：{_template.DisplayName} · 标准文字 {_template.Data.Lines.Count} 行 · 已读取 roi.png";
             UpdateActionState();
         }
         catch (Exception ex)
@@ -144,10 +144,13 @@ public partial class MainWindow : Window
     {
         if (_template is null || string.IsNullOrWhiteSpace(_sourceImagePath) || _ocrService is null || _busy) return;
         var sw = Stopwatch.StartNew();
-        SetBusy(true, "正在定位印刷模板...");
+        var sourcePath = _sourceImagePath;
+        AppLogger.Info($"Inspection start. template='{_template.JsonPath}', roi='{_template.RoiImagePath}', source='{sourcePath}', workingSet={Environment.WorkingSet / 1024 / 1024} MB");
+        SetBusy(true, "步骤 1/4 · 正在定位印刷模板...");
         try
         {
-            _currentLocalization = await _localizationService.LocateAsync(_template.RoiImagePath, _sourceImagePath);
+            _currentLocalization = await _localizationService.LocateAsync(_template.RoiImagePath, sourcePath);
+            AppLogger.Info($"Inspection localization returned. success={_currentLocalization.Success}, workingSet={Environment.WorkingSet / 1024 / 1024} MB");
             if (!_currentLocalization.Success || _currentLocalization.AlignedPngBytes is not { Length: > 0 })
             {
                 sw.Stop();
@@ -158,7 +161,7 @@ public partial class MainWindow : Window
 
             ImageViewer.SetLocalization(_currentLocalization.SourceQuad);
             LocalizationText.Text = $"{_currentLocalization.Method} · {_currentLocalization.Confidence:P1}";
-            SetBusy(true, "定位完成，正在运行 PP-OCRv6...");
+            SetBusy(true, "步骤 2/4 · 定位完成，正在运行 PP-OCRv6...");
 
             var aligned = new RenderedImage
             {
@@ -167,8 +170,11 @@ public partial class MainWindow : Window
                 PixelHeight = _currentLocalization.AlignedHeight
             };
             var ocr = await _ocrService.RecognizeAsync(aligned);
-            if (ocr.Lines.Count == 0) throw new InvalidOperationException("定位区域内没有识别到文字。请检查定位区域和图像清晰度。");
+            AppLogger.Info($"Inspection OCR returned. lines={ocr.Lines.Count}, image={ocr.ImageWidth}x{ocr.ImageHeight}, workingSet={Environment.WorkingSet / 1024 / 1024} MB");
+            if (ocr.Lines.Count == 0)
+                throw new InvalidOperationException("定位区域内没有识别到文字。请检查模板定位是否正确、实拍图是否清晰。 ");
 
+            SetBusy(true, "步骤 3/4 · 正在逐行比对标准文字...");
             var templateSize = ImageSourceHelper.GetPixelSize(_template.RoiImagePath);
             var comparisons = _comparisonService.Compare(
                 _template.Data.Lines, templateSize.Width, templateSize.Height,
@@ -185,8 +191,8 @@ public partial class MainWindow : Window
                 Timestamp = DateTime.Now,
                 TemplateDirectory = _template.Directory,
                 TemplateName = _template.DisplayName,
-                SourceImagePath = _sourceImagePath,
-                SourceImageName = Path.GetFileName(_sourceImagePath),
+                SourceImagePath = sourcePath,
+                SourceImageName = Path.GetFileName(sourcePath),
                 Result = overallOk ? "OK" : "NG",
                 LocalizationMethod = _currentLocalization.Method,
                 LocalizationConfidence = _currentLocalization.Confidence,
@@ -199,7 +205,10 @@ public partial class MainWindow : Window
                 Comparisons = comparisons
             };
 
+            SetBusy(true, "步骤 4/4 · 正在保存检测历史...");
             _currentHistoryDirectory = await _historyService.SaveAsync(_currentRecord, _currentLocalization);
+            AppLogger.Info($"Inspection history saved. dir='{_currentHistoryDirectory}', workingSet={Environment.WorkingSet / 1024 / 1024} MB");
+
             ComparisonList.ItemsSource = comparisons;
             LineCountText.Text = $"{comparisons.Count} 行";
             MatchSummaryText.Text = $"{matched}/{_template.Data.Lines.Count} 通过";
@@ -217,13 +226,20 @@ public partial class MainWindow : Window
             }
 
             StatusText.Text = $"检测完成 · 历史记录已保存到 {_currentHistoryDirectory}";
+            AppLogger.Info($"Inspection complete. result={_currentRecord.Result}, elapsed={sw.Elapsed.TotalSeconds:F2}s");
         }
         catch (Exception ex)
         {
             sw.Stop();
             AppLogger.Error("Inspection failed.", ex);
             ShowNg("检测失败", ex.Message);
-            MessageBox.Show(this, ex.Message, "检测失败", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(this,
+                $"检测没有完成。
+
+{ex.Message}
+
+已记录日志：{AppPaths.LogsDirectory}",
+                "检测失败", MessageBoxButton.OK, MessageBoxImage.Error);
         }
         finally
         {
@@ -359,7 +375,7 @@ public partial class MainWindow : Window
         {
             StatusText.Text = message;
             StatusRightText.Text = "处理中...";
-            StatusDot.Fill = new SolidColorBrush(Color.FromRgb(37, 99, 235));
+            StatusDot.Fill = new SolidColorBrush(Color.FromRgb(8, 145, 178));
         }
         else
         {
@@ -382,7 +398,7 @@ public partial class MainWindow : Window
         _currentHistoryDirectory = null;
         ComparisonList.ItemsSource = null;
         ImageViewer.ClearOverlays();
-        ResultText.Text = "WAITING";
+        ResultText.Text = "WAIT";
         ResultText.Foreground = (Brush)FindResource("MutedForegroundBrush");
         ResultBadge.Background = (Brush)FindResource("SubtleBrush");
         LocalizationText.Text = "—";
