@@ -15,7 +15,9 @@ public sealed class InspectionRecord
     public int TemplateLineCount { get; set; }
     public int MatchedLineCount { get; set; }
     public string PreviewImage { get; set; } = "source_preview.jpg";
+    public string AnnotatedSourceImage { get; set; } = "source_annotated.jpg";
     public string AlignedImage { get; set; } = "aligned.png";
+    public string AnnotatedAlignedImage { get; set; } = "aligned_annotated.png";
     public string ReportPdf { get; set; } = string.Empty;
     public int SourceWidth { get; set; }
     public int SourceHeight { get; set; }
@@ -24,5 +26,5 @@ public sealed class InspectionRecord
 
     public bool IsOk => string.Equals(Result, "OK", StringComparison.OrdinalIgnoreCase);
     public string TimestampText => Timestamp.ToString("yyyy-MM-dd HH:mm:ss");
-    public string Summary => $"{MatchedLineCount}/{TemplateLineCount} 行通过";
+    public string Summary => $"{MatchedLineCount}/{TemplateLineCount} 项通过";
 }

@@ -1,3 +1,14 @@
+# Packaging Print Inspector Changelog
+
+## v0.2.0
+- Added PDF Template Manager JSON v2.0 multi-region compatibility.
+- `visual_template` remains the localization template; `reference_text` key/value lines are converted to expected values.
+- Added logical-field comparison support for manually merged multi-line fields.
+- Treats trailing decorative separators as OCR-equivalent for fixed labels (e.g. `箱数` vs `箱数/`).
+- Generates annotated source/aligned history images with blue localization boundaries and red NG boxes.
+- PDF reports now embed annotated localization/NG views instead of raw `aligned.png`.
+- Report statistics now count all required fixed/logical/reference items consistently.
+
 ## v0.1.5
 
 - Fixed C# compile failure caused by an accidentally multi-line interpolated string in the inspection failure dialog.

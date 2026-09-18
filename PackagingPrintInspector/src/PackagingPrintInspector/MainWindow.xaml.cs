@@ -94,9 +94,9 @@ public partial class MainWindow : Window
             _template = _templateLoader.LoadFromJson(jsonPath);
             _preferences.RememberTemplateFile(jsonPath);
             TemplatePathText.Text = _template.Directory;
-            ResultSubtitle.Text = $"模板包已载入 · {_template.Data.Lines.Count} 行标准文字";
+            ResultSubtitle.Text = $"模板包已载入 · {_template.VisualLinesForComparison.Count} 行固定文字 + {_template.LogicalFieldExpectations.Count} 个逻辑字段 + {_template.ReferenceExpectations.Count} 项参考值";
             ResetDetectionResult();
-            StatusText.Text = $"模板包已载入：{_template.DisplayName} · 标准文字 {_template.Data.Lines.Count} 行 · 已读取 roi.png";
+            StatusText.Text = $"模板包已载入：{_template.DisplayName} · 固定文字 {_template.VisualLinesForComparison.Count} 行 · 逻辑字段 {_template.LogicalFieldExpectations.Count} 个 · 参考值 {_template.ReferenceExpectations.Count} 项 · 已读取视觉定位图";
             UpdateActionState();
         }
         catch (Exception ex)
@@ -182,7 +182,8 @@ public partial class MainWindow : Window
             SetBusy(true, "步骤 3/4 · 正在逐行比对标准文字...");
             var templateSize = ImageSourceHelper.GetPixelSize(_template.RoiImagePath);
             var comparisons = _comparisonService.Compare(
-                _template.Data.Lines, templateSize.Width, templateSize.Height,
+                _template.VisualLinesForComparison, _template.LogicalFieldExpectations, _template.ReferenceExpectations,
+                templateSize.Width, templateSize.Height,
                 ocr.Lines, ocr.ImageWidth, ocr.ImageHeight,
                 _currentLocalization);
 
@@ -190,6 +191,7 @@ public partial class MainWindow : Window
             var required = comparisons.Where(x => x.TemplateText != "（模板无此文字）").ToList();
             var matched = required.Count(x => x.IsMatch);
             var overallOk = comparisons.Count > 0 && comparisons.All(x => x.IsMatch);
+            var requiredCount = _template.RequiredComparisonCount;
 
             _currentRecord = new InspectionRecord
             {
@@ -202,7 +204,7 @@ public partial class MainWindow : Window
                 LocalizationMethod = _currentLocalization.Method,
                 LocalizationConfidence = _currentLocalization.Confidence,
                 ElapsedSeconds = sw.Elapsed.TotalSeconds,
-                TemplateLineCount = _template.Data.Lines.Count,
+                TemplateLineCount = requiredCount,
                 MatchedLineCount = matched,
                 SourceWidth = _currentLocalization.SourceWidth,
                 SourceHeight = _currentLocalization.SourceHeight,
@@ -215,17 +217,17 @@ public partial class MainWindow : Window
             AppLogger.Info($"Inspection history saved. dir='{_currentHistoryDirectory}', workingSet={Environment.WorkingSet / 1024 / 1024} MB");
 
             ComparisonList.ItemsSource = comparisons;
-            LineCountText.Text = $"{comparisons.Count} 行";
-            MatchSummaryText.Text = $"{matched}/{_template.Data.Lines.Count} 通过";
+            LineCountText.Text = $"{comparisons.Count} 项";
+            MatchSummaryText.Text = $"{matched}/{requiredCount} 通过";
             ImageViewer.SetIssues(comparisons);
             ReportButton.IsEnabled = true;
 
             if (overallOk)
-                ShowOk($"全部 {_template.Data.Lines.Count} 行文字通过比对", $"检测耗时 {sw.Elapsed.TotalSeconds:F2} s");
+                ShowOk($"全部 {requiredCount} 项标准内容通过比对", $"检测耗时 {sw.Elapsed.TotalSeconds:F2} s");
             else
             {
                 var failed = comparisons.Count(x => !x.IsMatch);
-                ShowNg($"发现 {failed} 项差异", $"{matched}/{_template.Data.Lines.Count} 行标准文字通过 · {sw.Elapsed.TotalSeconds:F2} s");
+                ShowNg($"发现 {failed} 项差异", $"{matched}/{requiredCount} 项标准内容通过 · {sw.Elapsed.TotalSeconds:F2} s");
                 var firstFail = comparisons.FirstOrDefault(x => !x.IsMatch);
                 if (firstFail is not null) ComparisonList.SelectedItem = firstFail;
             }
@@ -262,7 +264,7 @@ public partial class MainWindow : Window
             LocalizationMethod = string.IsNullOrWhiteSpace(_currentLocalization.Method) ? "定位失败" : _currentLocalization.Method,
             LocalizationConfidence = _currentLocalization.Confidence,
             ElapsedSeconds = elapsed.TotalSeconds,
-            TemplateLineCount = _template.Data.Lines.Count,
+            TemplateLineCount = _template.RequiredComparisonCount,
             MatchedLineCount = 0,
             SourceWidth = _currentLocalization.SourceWidth,
             SourceHeight = _currentLocalization.SourceHeight,
@@ -286,8 +288,15 @@ public partial class MainWindow : Window
                 InitialDirectory = AppPaths.ReportsDirectory
             };
             if (dialog.ShowDialog(this) != true) return;
-            var aligned = Path.Combine(_currentHistoryDirectory, _currentRecord.AlignedImage);
-            var path = _reportService.Generate(_currentRecord, File.Exists(aligned) ? aligned : null, dialog.FileName);
+            var annotatedSource = Path.Combine(_currentHistoryDirectory, _currentRecord.AnnotatedSourceImage);
+            var annotatedAligned = Path.Combine(_currentHistoryDirectory, _currentRecord.AnnotatedAlignedImage);
+            var sourceFallback = Path.Combine(_currentHistoryDirectory, _currentRecord.PreviewImage);
+            var alignedFallback = Path.Combine(_currentHistoryDirectory, _currentRecord.AlignedImage);
+            var path = _reportService.Generate(
+                _currentRecord,
+                File.Exists(annotatedSource) ? annotatedSource : (File.Exists(sourceFallback) ? sourceFallback : null),
+                File.Exists(annotatedAligned) ? annotatedAligned : (File.Exists(alignedFallback) ? alignedFallback : null),
+                dialog.FileName);
             _currentRecord.ReportPdf = path;
             _historyService.UpdateRecord(_currentRecord, _currentHistoryDirectory);
             StatusText.Text = $"PDF 报告已导出：{path}";
@@ -404,7 +413,7 @@ public partial class MainWindow : Window
         ResultBadge.Background = (Brush)FindResource("SubtleBrush");
         LocalizationText.Text = "—";
         MatchSummaryText.Text = "—";
-        LineCountText.Text = "0 行";
+        LineCountText.Text = "0 项";
         ReportButton.IsEnabled = false;
     }
 

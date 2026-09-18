@@ -193,8 +193,8 @@
                     <ProgressBar x:Name="BusyProgress" Grid.Row="2" Height="5" Margin="0,12,0,0" IsIndeterminate="True" Visibility="Collapsed" Foreground="{DynamicResource AccentBrush}"/>
 
                     <DockPanel Grid.Row="3" Margin="0,14,0,0">
-                        <TextBlock Text="逐行比对明细" FontWeight="SemiBold"/>
-                        <TextBlock x:Name="LineCountText" DockPanel.Dock="Right" Text="0 行" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="13"/>
+                        <TextBlock Text="逐项比对明细" FontWeight="SemiBold"/>
+                        <TextBlock x:Name="LineCountText" DockPanel.Dock="Right" Text="0 项" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="13"/>
                     </DockPanel>
 
                     <ListBox x:Name="ComparisonList" Grid.Row="4" Margin="0,9,0,0" BorderThickness="0" Background="Transparent"

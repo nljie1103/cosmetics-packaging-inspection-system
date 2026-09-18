@@ -9,6 +9,11 @@ public sealed class OcrLine
     public double Confidence { get; set; }
     public List<double[]> Polygon { get; set; } = [];
     public string Image { get; set; } = string.Empty;
+    public int RegionIndex { get; set; } = 1;
+    public string RegionName { get; set; } = string.Empty;
+    public string RegionRole { get; set; } = string.Empty;
+    public string LogicalFieldId { get; set; } = string.Empty;
+    public string LogicalFieldText { get; set; } = string.Empty;
 
     [JsonIgnore]
     public byte[]? ImagePngBytes { get; set; }

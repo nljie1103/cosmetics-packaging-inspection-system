@@ -15,7 +15,7 @@ public partial class App : Application
         AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
         TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
         base.OnStartup(e);
-        AppLogger.Info("Packaging Print Inspector v0.1.6 started.");
+        AppLogger.Info("Packaging Print Inspector v0.2.0 started.");
     }
 
     private static void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)
