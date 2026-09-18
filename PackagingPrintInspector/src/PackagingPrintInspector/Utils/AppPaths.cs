@@ -34,6 +34,12 @@ public static class AppPaths
         Path.Combine(ProjectRoot, "reports"),
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), "PackagingPrintInspector", "reports"));
 
+    public static string PreferencesDirectory => Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "PackagingPrintInspector");
+
+    public static string PreferencesFile => Path.Combine(PreferencesDirectory, "preferences.json");
+
     public static IEnumerable<string> GetCandidateModelRoots(string? userSelectedRoot = null)
     {
         var roots = new List<string>();

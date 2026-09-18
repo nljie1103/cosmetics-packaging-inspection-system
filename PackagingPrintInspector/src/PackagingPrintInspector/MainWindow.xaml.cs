@@ -17,6 +17,7 @@ public partial class MainWindow : Window
     private readonly HistoryService _historyService = new();
     private readonly PdfReportService _reportService = new();
     private readonly OcrModelResolver _modelResolver = new();
+    private readonly UserPreferencesService _preferences = new();
 
     private LoadedTemplate? _template;
     private string? _sourceImagePath;
@@ -80,7 +81,8 @@ public partial class MainWindow : Window
         {
             Title = "选择模板包中的 result.json（同目录需包含 roi.png）",
             Filter = "模板结果 (result.json)|result.json|JSON 文件 (*.json)|*.json",
-            Multiselect = false
+            Multiselect = false,
+            InitialDirectory = _preferences.LastTemplateDirectory ?? Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments)
         };
         if (dialog.ShowDialog(this) == true) LoadTemplate(dialog.FileName);
     }
@@ -90,6 +92,7 @@ public partial class MainWindow : Window
         try
         {
             _template = _templateLoader.LoadFromJson(jsonPath);
+            _preferences.RememberTemplateFile(jsonPath);
             TemplatePathText.Text = _template.Directory;
             ResultSubtitle.Text = $"模板包已载入 · {_template.Data.Lines.Count} 行标准文字";
             ResetDetectionResult();
@@ -109,7 +112,8 @@ public partial class MainWindow : Window
         {
             Title = "选择实拍包装图像",
             Filter = "图像文件|*.bmp;*.png;*.jpg;*.jpeg;*.tif;*.tiff|所有文件|*.*",
-            Multiselect = false
+            Multiselect = false,
+            InitialDirectory = _preferences.LastImageDirectory ?? Environment.GetFolderPath(Environment.SpecialFolder.MyPictures)
         };
         if (dialog.ShowDialog(this) == true) LoadSourceImage(dialog.FileName);
     }
@@ -127,6 +131,7 @@ public partial class MainWindow : Window
             var preview = ImageSourceHelper.LoadPreview(path, 2400);
             ImageViewer.SetImage(preview, size.Width, size.Height);
             _sourceImagePath = Path.GetFullPath(path);
+            _preferences.RememberImageFile(_sourceImagePath);
             ImagePathText.Text = _sourceImagePath;
             EmptyState.Visibility = Visibility.Collapsed;
             ResetDetectionResult();
