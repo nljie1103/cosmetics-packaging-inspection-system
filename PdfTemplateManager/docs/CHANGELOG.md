@@ -1,3 +1,8 @@
+## v0.3.1
+
+- Fixed intermittent first-render/small-text blur by enabling PerMonitorV2 DPI awareness, layout rounding, device-pixel snapping, Display text formatting, ClearType rendering, and fixed text hinting.
+- Standardized UI font to Microsoft YaHei UI for deterministic Chinese glyph rendering.
+
 ## v0.3.0
 
 - Added multi-ROI template authoring: normal drag creates Region 1 (visual template), Ctrl+drag appends reference-text regions.

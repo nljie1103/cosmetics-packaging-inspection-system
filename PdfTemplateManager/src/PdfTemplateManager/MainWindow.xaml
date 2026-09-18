@@ -16,7 +16,13 @@
         PreviewDragOver="Window_PreviewDragOver"
         PreviewDragLeave="Window_PreviewDragLeave"
         Drop="Window_Drop"
-        Closing="Window_OnClosing">
+        Closing="Window_OnClosing"
+        FontFamily="Microsoft YaHei UI"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        TextOptions.TextFormattingMode="Display"
+        TextOptions.TextRenderingMode="ClearType"
+        TextOptions.TextHintingMode="Fixed">
     <Window.Resources>
         <utils:ByteArrayToBitmapConverter x:Key="ByteArrayToBitmapConverter"/>
         <Style x:Key="ToolbarIconStyle" TargetType="Path">
