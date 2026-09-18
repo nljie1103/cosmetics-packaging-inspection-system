@@ -1,5 +1,5 @@
 ﻿#define MyAppName "PDF Template Manager"
-#define MyAppVersion "0.4.3"
+#define MyAppVersion "0.4.4"
 #define MyAppPublisher "Course Project"
 #define MyAppExeName "PdfTemplateManager.exe"
 
@@ -28,7 +28,9 @@ RestartApplications=no
 UsePreviousAppDir=yes
 
 [Languages]
-Name: "chinesesimp"; MessagesFile: "compiler:Languages\ChineseSimplified.isl"
+#if Defined(ChineseLanguageFile)
+Name: "chinesesimp"; MessagesFile: "{#ChineseLanguageFile}"
+#endif
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [Tasks]

@@ -11,7 +11,7 @@ $PublishDir = Join-Path $ProjectRoot "publish"
 $ReleaseRoot = Join-Path $ProjectRoot "release"
 $PortableDir = Join-Path $ReleaseRoot "portable"
 $InstallerDir = Join-Path $ReleaseRoot "installer"
-$Version = "0.4.3"
+$Version = "0.4.4"
 $ExeName = "PackagingPrintInspector.exe"
 $PortableZip = Join-Path $PortableDir "PackagingPrintInspector-v$Version-win-x64-portable.zip"
 
@@ -110,6 +110,51 @@ function Find-Iscc {
     return $null
 }
 
+function Prepare-InnoLanguage([string]$IsccPath) {
+    # Inno Setup 6 installs only its built-in English message file by default on some distributions.
+    # Prefer a compiler-provided Simplified Chinese translation when available. Otherwise cache the
+    # maintained translation inside this project. Failure to obtain it must never block installer creation;
+    # the .iss script will simply build an English-only installer.
+    try {
+        if (-not [string]::IsNullOrWhiteSpace($IsccPath)) {
+            $compilerDir = Split-Path -Parent $IsccPath
+            $compilerChinese = Join-Path $compilerDir "Languages\ChineseSimplified.isl"
+            if (Test-Path -LiteralPath $compilerChinese -PathType Leaf) {
+                Write-Step "Using Inno Setup Simplified Chinese language file: $compilerChinese"
+                return $compilerChinese
+            }
+        }
+
+        $languageDir = Join-Path $ProjectRoot "installer\languages"
+        $cachedChinese = Join-Path $languageDir "ChineseSimplified.isl"
+        if (Test-Path -LiteralPath $cachedChinese -PathType Leaf) {
+            if ((Get-Item -LiteralPath $cachedChinese).Length -gt 5000) {
+                Write-Step "Using cached Simplified Chinese installer language file: $cachedChinese"
+                return $cachedChinese
+            }
+            Remove-Item -LiteralPath $cachedChinese -Force -ErrorAction SilentlyContinue
+        }
+
+        if ($SkipPrerequisites) { return $null }
+
+        Write-Step "Inno Setup Chinese language file is not installed; downloading a project-local copy..."
+        New-Item -ItemType Directory -Force -Path $languageDir | Out-Null
+        [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+        $languageUrl = "https://raw.githubusercontent.com/kira-96/Inno-Setup-Chinese-Simplified-Translation/main/ChineseSimplified.isl"
+        Invoke-WebRequest -UseBasicParsing -Uri $languageUrl -OutFile $cachedChinese
+        if ((Get-Item -LiteralPath $cachedChinese).Length -le 5000) {
+            Remove-Item -LiteralPath $cachedChinese -Force -ErrorAction SilentlyContinue
+            Write-Warning "The downloaded Chinese language file looked invalid. Installer will fall back to English."
+            return $null
+        }
+        Write-Step "Simplified Chinese installer language file cached: $cachedChinese"
+        return $cachedChinese
+    } catch {
+        Write-Warning "Could not prepare Simplified Chinese installer language: $($_.Exception.Message). Installer will fall back to English."
+        return $null
+    }
+}
+
 function Prepare-VcRuntime {
     $dependencyDir = Join-Path $ProjectRoot "installer\dependencies"
     $target = Join-Path $dependencyDir "VC_redist.x64.exe"
@@ -195,7 +240,16 @@ if (-not $SkipInstaller) {
     } else {
         Write-Step "Building Windows installer with Inno Setup..."
         New-Item -ItemType Directory -Force -Path $InstallerDir | Out-Null
-        & $iscc (Join-Path $ProjectRoot "installer\PackagingPrintInspector.iss")
+        $issFile = Join-Path $ProjectRoot "installer\PackagingPrintInspector.iss"
+        $chineseLanguageFile = Prepare-InnoLanguage $iscc
+        if ($null -ne $chineseLanguageFile) {
+            # ISCC -d emulates a public #define. Keep the quotes inside the argument so ISPP gets a string value.
+            $languageDefine = '-dChineseLanguageFile="' + $chineseLanguageFile + '"'
+            & $iscc $languageDefine $issFile
+        } else {
+            Write-Step "Simplified Chinese installer language unavailable; building with built-in English messages."
+            & $iscc $issFile
+        }
         if ($LASTEXITCODE -ne 0) { Fail "Inno Setup compilation failed." }
         if (-not (Test-Path -LiteralPath $installerPath)) { Fail "Installer compiler finished but the expected setup file was not found: $installerPath" }
     }

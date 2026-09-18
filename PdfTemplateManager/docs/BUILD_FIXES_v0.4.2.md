@@ -1,4 +1,4 @@
-# v0.4.3 Build fixes
+# v0.4.4 Build fixes
 
 - Fixed model discovery so the release script only accepts a real immediate Det/Rec bundle instead of recursively treating a parent source-code folder as a model root.
 - The build now resolves Det and Rec directories separately and publishes only those two model folders.
