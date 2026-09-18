@@ -205,16 +205,16 @@
                                     <Grid>
                                         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
                                         <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                        <TextBlock Text="{Binding TemplateText}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding TemplateText, Mode=OneWay}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                                         <Border Grid.Column="1" Padding="8,3" CornerRadius="10">
-                                            <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="{DynamicResource DangerSoftBrush}"/><Style.Triggers><DataTrigger Binding="{Binding IsMatch}" Value="True"><Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}"/></DataTrigger></Style.Triggers></Style></Border.Style>
-                                            <TextBlock Text="{Binding Status}" FontWeight="Bold" FontSize="12">
-                                                <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/><Style.Triggers><DataTrigger Binding="{Binding IsMatch}" Value="True"><Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                                            <Border.Style><Style TargetType="Border"><Setter Property="Background" Value="{DynamicResource DangerSoftBrush}"/><Style.Triggers><DataTrigger Binding="{Binding IsMatch, Mode=OneWay}" Value="True"><Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}"/></DataTrigger></Style.Triggers></Style></Border.Style>
+                                            <TextBlock Text="{Binding Status, Mode=OneWay}" FontWeight="Bold" FontSize="12">
+                                                <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/><Style.Triggers><DataTrigger Binding="{Binding IsMatch, Mode=OneWay}" Value="True"><Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
                                             </TextBlock>
                                         </Border>
-                                        <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Margin="0,6,0,0" Text="{Binding ActualText}" Foreground="{DynamicResource MutedForegroundBrush}" TextWrapping="Wrap"/>
+                                        <TextBlock Grid.Row="1" Grid.ColumnSpan="2" Margin="0,6,0,0" Text="{Binding ActualText, Mode=OneWay}" Foreground="{DynamicResource MutedForegroundBrush}" TextWrapping="Wrap"/>
                                         <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Margin="0,5,0,0" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="12">
-                                            <Run Text="相似度 "/><Run Text="{Binding SimilarityText}"/><Run Text=" · OCR "/><Run Text="{Binding ActualConfidence, StringFormat={}{0:P1}}"/>
+                                            <Run Text="相似度 "/><Run Text="{Binding SimilarityText, Mode=OneWay}"/><Run Text=" · OCR "/><Run Text="{Binding ActualConfidence, Mode=OneWay, StringFormat={}{0:P1}}"/>
                                         </TextBlock>
                                     </Grid>
                                 </Border>

@@ -30,19 +30,19 @@
                                 <Grid>
                                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                                     <StackPanel>
-                                        <TextBlock Text="{Binding ImageName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                                        <TextBlock Text="{Binding TimestampText}" Margin="0,4,0,0" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="12"/>
-                                        <TextBlock Text="{Binding TemplateName}" Margin="0,2,0,0" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="12" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding ImageName, Mode=OneWay}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding TimestampText, Mode=OneWay}" Margin="0,4,0,0" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="12"/>
+                                        <TextBlock Text="{Binding TemplateName, Mode=OneWay}" Margin="0,2,0,0" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="12" TextTrimming="CharacterEllipsis"/>
                                     </StackPanel>
                                     <Border Grid.Column="1" Padding="8,4" CornerRadius="10" VerticalAlignment="Top" Margin="8,0,0,0">
                                         <Border.Style>
                                             <Style TargetType="Border">
                                                 <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}"/>
-                                                <Style.Triggers><DataTrigger Binding="{Binding Result}" Value="OK"><Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}"/></DataTrigger></Style.Triggers>
+                                                <Style.Triggers><DataTrigger Binding="{Binding Result, Mode=OneWay}" Value="OK"><Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}"/></DataTrigger></Style.Triggers>
                                             </Style>
                                         </Border.Style>
-                                        <TextBlock Text="{Binding Result}" FontWeight="Bold">
-                                            <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/><Style.Triggers><DataTrigger Binding="{Binding Result}" Value="OK"><Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                                        <TextBlock Text="{Binding Result, Mode=OneWay}" FontWeight="Bold">
+                                            <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/><Style.Triggers><DataTrigger Binding="{Binding Result, Mode=OneWay}" Value="OK"><Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
                                         </TextBlock>
                                     </Border>
                                 </Grid>
@@ -78,11 +78,11 @@
                     <ListView x:Name="ComparisonList" Grid.Row="1" Margin="0,10,0,0" BorderThickness="0">
                         <ListView.View>
                             <GridView>
-                                <GridViewColumn Header="序号" DisplayMemberBinding="{Binding Index}" Width="60"/>
-                                <GridViewColumn Header="模板文字" DisplayMemberBinding="{Binding TemplateText}" Width="260"/>
-                                <GridViewColumn Header="实拍识别" DisplayMemberBinding="{Binding ActualText}" Width="260"/>
-                                <GridViewColumn Header="相似度" DisplayMemberBinding="{Binding SimilarityText}" Width="100"/>
-                                <GridViewColumn Header="结果" DisplayMemberBinding="{Binding Status}" Width="80"/>
+                                <GridViewColumn Header="序号" DisplayMemberBinding="{Binding Index, Mode=OneWay}" Width="60"/>
+                                <GridViewColumn Header="模板文字" DisplayMemberBinding="{Binding TemplateText, Mode=OneWay}" Width="260"/>
+                                <GridViewColumn Header="实拍识别" DisplayMemberBinding="{Binding ActualText, Mode=OneWay}" Width="260"/>
+                                <GridViewColumn Header="相似度" DisplayMemberBinding="{Binding SimilarityText, Mode=OneWay}" Width="100"/>
+                                <GridViewColumn Header="结果" DisplayMemberBinding="{Binding Status, Mode=OneWay}" Width="80"/>
                             </GridView>
                         </ListView.View>
                     </ListView>
