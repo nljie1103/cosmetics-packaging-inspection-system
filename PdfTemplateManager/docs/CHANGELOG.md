@@ -1,3 +1,15 @@
+# v0.2.0
+
+- Added Chrome-style multi-PDF workspace tabs. Each PDF keeps its own page, ROI, DPI, zoom, OCR result, cache, and template-save state while switching tabs.
+- Open dialog now supports selecting multiple PDFs at once. Duplicate paths switch to the existing tab instead of opening a second copy.
+- Added drag-and-drop for one or many PDF files anywhere in the application window, with a drop overlay.
+- Added per-tab close buttons and warning when closing a tab that has OCR results not yet saved as a template.
+- Added unsaved-result warning when exiting the application.
+- Added explanatory tooltip for the page counter / previous / next controls.
+- Fixed the empty-state primary button text contrast and updated it to “选择一个或多个 PDF”.
+- Replaced the application icon with the project-specific PDF + OCR/template icon.
+- Multi-document state restoration now restores each tab's ROI, OCR list, DPI and zoom when switching back.
+
 # v0.1.7
 
 - Saved OCR line screenshots now use the actual recognized text as the PNG filename instead of `line_001.png`, `line_002.png`, etc.

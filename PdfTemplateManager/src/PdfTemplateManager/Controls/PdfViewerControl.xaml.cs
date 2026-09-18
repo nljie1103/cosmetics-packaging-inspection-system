@@ -34,7 +34,7 @@ public partial class PdfViewerControl : UserControl
     public int ImagePixelHeight { get; private set; }
     public double Zoom => _zoom;
 
-    public void SetImage(BitmapSource source)
+    public void SetImage(BitmapSource source, bool autoFit = true)
     {
         PdfImage.Source = source;
         ImagePixelWidth = source.PixelWidth;
@@ -47,7 +47,8 @@ public partial class PdfViewerControl : UserControl
         PdfImage.Height = DocumentHost.Height;
         ClearSelection();
         ClearHighlight();
-        Dispatcher.BeginInvoke(new Action(FitToView), System.Windows.Threading.DispatcherPriority.Loaded);
+        if (autoFit)
+            Dispatcher.BeginInvoke(new Action(FitToView), System.Windows.Threading.DispatcherPriority.Loaded);
     }
 
     public void ClearImage()
@@ -64,6 +65,31 @@ public partial class PdfViewerControl : UserControl
     public void ZoomIn() => SetZoom(_zoom * 1.20, null);
     public void ZoomOut() => SetZoom(_zoom / 1.20, null);
     public void ResetZoom() => SetZoom(1.0, null);
+    public void RestoreZoom(double zoom) => SetZoom(Math.Clamp(zoom, MinZoom, MaxZoom), null);
+
+    public void RestoreSelection(SelectionRegion? selection, bool notify = false)
+    {
+        _selecting = false;
+        if (selection is null || ImagePixelWidth <= 0 || ImagePixelHeight <= 0)
+        {
+            RoiRectangle.Visibility = Visibility.Collapsed;
+            if (notify) SelectionChanged?.Invoke(null);
+            return;
+        }
+
+        var x = Math.Clamp(selection.NormalizedX, 0, 1) * ImagePixelWidth;
+        var y = Math.Clamp(selection.NormalizedY, 0, 1) * ImagePixelHeight;
+        var width = Math.Clamp(selection.NormalizedWidth, 0, 1 - Math.Clamp(selection.NormalizedX, 0, 1)) * ImagePixelWidth;
+        var height = Math.Clamp(selection.NormalizedHeight, 0, 1 - Math.Clamp(selection.NormalizedY, 0, 1)) * ImagePixelHeight;
+
+        Canvas.SetLeft(RoiRectangle, x);
+        Canvas.SetTop(RoiRectangle, y);
+        RoiRectangle.Width = width;
+        RoiRectangle.Height = height;
+        RoiRectangle.Visibility = width >= 2 && height >= 2 ? Visibility.Visible : Visibility.Collapsed;
+
+        if (notify) SelectionChanged?.Invoke(GetSelection());
+    }
 
     public void FitToView()
     {
