@@ -60,7 +60,7 @@ public sealed class PdfReportService
                 var w = bitmap.Width * scale;
                 var h = bitmap.Height * scale;
                 DrawText(canvas, "定位并校正后的印刷区域", Margin, y + 12, headingFont, headingPaint); y += 22;
-                canvas.DrawBitmap(bitmap, new SKRect(Margin, y, Margin + w, y + h));
+                canvas.DrawBitmap(bitmap, new SKRect(Margin, y, Margin + w, y + h), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.None), null);
                 y += h + 20;
             }
         }
