@@ -35,7 +35,7 @@ public sealed class HistoryService
             {
                 var scale = Math.Min(1.0, 2400.0 / Math.Max(source.Width, source.Height));
                 using var preview = new Mat();
-                if (scale < 0.999) Cv2.Resize(source, preview, Size.Zero, scale, scale, InterpolationFlags.Area); else source.CopyTo(preview);
+                if (scale < 0.999) Cv2.Resize(source, preview, new OpenCvSharp.Size(), scale, scale, InterpolationFlags.Area); else source.CopyTo(preview);
                 Cv2.ImWrite(Path.Combine(dir, record.PreviewImage), preview, [new ImageEncodingParam(ImwriteFlags.JpegQuality, 88)]);
             }
         }

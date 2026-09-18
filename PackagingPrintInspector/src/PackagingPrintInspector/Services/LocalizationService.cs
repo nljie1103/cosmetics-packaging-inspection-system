@@ -89,7 +89,7 @@ public sealed class LocalizationService
     {
         var scale = Math.Min(1.0, 2600.0 / Math.Max(source.Width, source.Height));
         using var work = new Mat();
-        if (scale < 0.999) Cv2.Resize(source, work, Size.Zero, scale, scale, InterpolationFlags.Area);
+        if (scale < 0.999) Cv2.Resize(source, work, new OpenCvSharp.Size(), scale, scale, InterpolationFlags.Area);
         else source.CopyTo(work);
 
         using var blur = new Mat();
@@ -136,8 +136,8 @@ public sealed class LocalizationService
         var templateScale = Math.Min(1.0, 1600.0 / Math.Max(template.Width, template.Height));
         using var sourceSmall = new Mat();
         using var templateSmall = new Mat();
-        if (sourceScale < 0.999) Cv2.Resize(source, sourceSmall, Size.Zero, sourceScale, sourceScale, InterpolationFlags.Area); else source.CopyTo(sourceSmall);
-        if (templateScale < 0.999) Cv2.Resize(template, templateSmall, Size.Zero, templateScale, templateScale, InterpolationFlags.Area); else template.CopyTo(templateSmall);
+        if (sourceScale < 0.999) Cv2.Resize(source, sourceSmall, new OpenCvSharp.Size(), sourceScale, sourceScale, InterpolationFlags.Area); else source.CopyTo(sourceSmall);
+        if (templateScale < 0.999) Cv2.Resize(template, templateSmall, new OpenCvSharp.Size(), templateScale, templateScale, InterpolationFlags.Area); else template.CopyTo(templateSmall);
 
         token.ThrowIfCancellationRequested();
         using var orb = ORB.Create(3500, 1.2f, 8, 31, 0, 2, ORBScoreType.Harris, 31, 12);
@@ -159,7 +159,9 @@ public sealed class LocalizationService
         var srcPts = good.Select(m => kpTemplate[m.QueryIdx].Pt).ToArray();
         var dstPts = good.Select(m => kpSource[m.TrainIdx].Pt).ToArray();
         using var inlierMask = new Mat();
-        using var homography = Cv2.FindHomography(srcPts, dstPts, HomographyMethods.Ransac, 4.0, inlierMask);
+        using var srcInput = InputArray.Create(srcPts);
+        using var dstInput = InputArray.Create(dstPts);
+        using var homography = Cv2.FindHomography(srcInput, dstInput, HomographyMethods.Ransac, 4.0, inlierMask);
         if (homography.Empty()) return null;
 
         var templateCorners = new[]
@@ -178,7 +180,8 @@ public sealed class LocalizationService
         var inliers = 0;
         if (!inlierMask.Empty())
         {
-            for (var i = 0; i < inlierMask.Rows; i++) if (inlierMask.At<byte>(i, 0) != 0) inliers++;
+            var maskRows = inlierMask.Rows;
+            for (var i = 0; i < maskRows; i++) if (inlierMask.At<byte>(i, 0) != 0) inliers++;
         }
         var inlierRatio = inliers / (double)Math.Max(1, good.Count);
         var countScore = Math.Clamp(good.Count / 45.0, 0, 1);
