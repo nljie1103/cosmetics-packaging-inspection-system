@@ -1,4 +1,4 @@
-﻿using PdfTemplateManager.Utils;
+using PdfTemplateManager.Utils;
 
 namespace PdfTemplateManager.Services;
 

@@ -1,4 +1,4 @@
-﻿# Static validation v0.3.2
+# Static validation v0.3.2
 
 - All XAML files parse as XML.
 - PDF tab container and tab text both expose the complete file name through hover tooltip.

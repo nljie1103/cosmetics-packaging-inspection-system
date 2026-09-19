@@ -1,4 +1,4 @@
-﻿using SkiaSharp;
+using SkiaSharp;
 using PackagingPrintInspector.Models;
 using PackagingPrintInspector.Utils;
 

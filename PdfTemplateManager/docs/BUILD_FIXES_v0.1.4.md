@@ -1,4 +1,4 @@
-﻿# Build fixes v0.1.4
+# Build fixes v0.1.4
 
 Observed on .NET SDK 10.0.401:
 

@@ -1,4 +1,4 @@
-﻿# v0.1.6 runtime fix
+# v0.1.6 runtime fix
 
 This release fixes a runtime WPF binding failure that could produce an unlimited chain of error dialogs after an inspection completed.
 

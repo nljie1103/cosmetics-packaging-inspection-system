@@ -1,4 +1,4 @@
-﻿# Static validation v0.4.4
+# Static validation v0.4.4
 
 - No developer-specific absolute model path remains in C#, BAT, PowerShell, csproj or installer source.
 - “模型目录” uses `OpenFolderDialog` instead of asking for an arbitrary ONNX file.

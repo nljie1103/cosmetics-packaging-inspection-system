@@ -1,4 +1,4 @@
-﻿# RESOURCE_INVENTORY
+# RESOURCE_INVENTORY
 
 ## 本次开发环境实际可见资源
 

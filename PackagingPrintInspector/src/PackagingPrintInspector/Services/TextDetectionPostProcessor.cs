@@ -1,4 +1,4 @@
-﻿using Clipper2Lib;
+using Clipper2Lib;
 using OpenCvSharp;
 
 namespace PackagingPrintInspector.Services;

@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+using System.Drawing;
 using PdfTemplateManager.Models;
 
 namespace PdfTemplateManager.Utils;

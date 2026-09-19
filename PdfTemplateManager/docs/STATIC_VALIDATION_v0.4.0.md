@@ -1,4 +1,4 @@
-﻿# Static validation v0.4.4
+# Static validation v0.4.4
 
 - No developer-specific absolute model path remains in C#, BAT, PowerShell, csproj or installer source.
 - Model selection is persisted in `%LOCALAPPDATA%\PdfTemplateManager\preferences.json`.

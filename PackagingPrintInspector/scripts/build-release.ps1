@@ -11,7 +11,7 @@ $PublishDir = Join-Path $ProjectRoot "publish"
 $ReleaseRoot = Join-Path $ProjectRoot "release"
 $PortableDir = Join-Path $ReleaseRoot "portable"
 $InstallerDir = Join-Path $ReleaseRoot "installer"
-$Version = "0.4.5"
+$Version = "0.4.6"
 $ExeName = "PackagingPrintInspector.exe"
 $PortableZip = Join-Path $PortableDir "PackagingPrintInspector-v$Version-win-x64-portable.zip"
 
@@ -70,17 +70,29 @@ function Find-ModelBundle([string]$ExplicitRoot) {
         } catch { }
     }
 
+    # Explicit override and environment variable always win.
     Add-Candidate $ExplicitRoot
     Add-Candidate $env:COSMETICS_OCR_MODELS
-    Add-Candidate (Join-Path $ProjectRoot "Models")
-    Add-Candidate (Join-Path $ProjectRoot "模型")
 
+    # App-local development/published convention.
+    Add-Candidate (Join-Path $ProjectRoot "Models")
+    Add-Candidate (Join-Path $ProjectRoot "paddle-models-onnx")
+
+    # Walk upward. At every level, test conventional ASCII names and every
+    # immediate child directory. Resolve-ModelBundle is intentionally strict:
+    # a candidate is accepted only when Det + Rec model folders are immediate
+    # children and each contains inference.onnx. This finds a workspace-level
+    # shared model directory regardless of its localized folder name, without
+    # recursively misclassifying historical project folders.
     $current = New-Object System.IO.DirectoryInfo($ProjectRoot)
     for ($level = 0; $level -lt 8 -and $null -ne $current; $level++) {
-        # Only inspect known model-folder names. Do not recursively classify arbitrary project folders as model roots.
-        Add-Candidate (Join-Path $current.FullName "模型")
         Add-Candidate (Join-Path $current.FullName "Models")
         Add-Candidate (Join-Path $current.FullName "paddle-models-onnx")
+        try {
+            foreach ($child in (Get-ChildItem -LiteralPath $current.FullName -Directory -ErrorAction Stop)) {
+                Add-Candidate $child.FullName
+            }
+        } catch { }
         $current = $current.Parent
     }
 
@@ -189,7 +201,7 @@ if (-not ($sdkLines | Where-Object { $_ -match '^10\.' })) { Fail ".NET 10 SDK i
 
 $modelBundle = Find-ModelBundle $ModelRoot
 if ($null -eq $modelBundle) {
-    Fail "A complete PP-OCRv6 Det + Rec bundle was not found. Expected two immediate model folders containing inference.onnx. Keep the shared '模型' folder at the workspace root, set COSMETICS_OCR_MODELS, or pass -ModelRoot."
+    Fail "A complete PP-OCRv6 Det + Rec bundle was not found. Expected two immediate model folders containing inference.onnx. Keep the shared model bundle at the workspace root, set COSMETICS_OCR_MODELS, or pass -ModelRoot."
 }
 Write-Step "Model bundle : $($modelBundle.Root)"
 Write-Step "Det model    : $($modelBundle.DetDir)"

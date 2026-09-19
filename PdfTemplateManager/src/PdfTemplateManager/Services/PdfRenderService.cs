@@ -1,4 +1,4 @@
-﻿using System.Drawing;
+using System.Drawing;
 using PDFtoImage;
 using PdfTemplateManager.Models;
 using SkiaSharp;

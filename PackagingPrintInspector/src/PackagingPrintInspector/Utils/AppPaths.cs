@@ -1,4 +1,4 @@
-﻿namespace PackagingPrintInspector.Utils;
+namespace PackagingPrintInspector.Utils;
 
 public static class AppPaths
 {

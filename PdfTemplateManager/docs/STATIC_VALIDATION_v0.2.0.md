@@ -1,4 +1,4 @@
-﻿# Static validation v0.2.0
+# Static validation v0.2.0
 
 Performed in the build sandbox (no Windows/.NET SDK available here):
 

@@ -1,4 +1,4 @@
-# PdfTemplateManager v0.4.5
+# PdfTemplateManager v0.4.6
 
 ## OCR 标准文字校对
 

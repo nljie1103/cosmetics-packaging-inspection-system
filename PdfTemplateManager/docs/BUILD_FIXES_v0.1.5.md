@@ -1,4 +1,4 @@
-﻿# Runtime/UI fixes v0.1.5
+# Runtime/UI fixes v0.1.5
 
 This release addresses the first real Windows UI smoke-test findings from v0.1.4.
 
