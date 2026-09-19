@@ -50,7 +50,7 @@ PdfTemplateManager/
 
 ## 模型与干净工作区
 
-两个软件共用一套 **PP-OCRv6 Det + Rec ONNX**。v0.4.8 不再绑定任何固定盘符、Windows 用户名或旧课堂路径。
+两个软件共用一套 **PP-OCRv6 Det + Rec ONNX**。v0.4.9 不再绑定任何固定盘符、Windows 用户名或旧课堂路径。
 
 推荐工作区：
 
@@ -59,8 +59,8 @@ PdfTemplateManager/
 ├─ 模型/
 │  ├─ det-medium/
 │  └─ rec-medium/
-├─ PDF印刷模板管理软件/PdfTemplateManager-v0.4.8/
-└─ 实时印刷质量检测软件/PackagingPrintInspector-v0.4.8/
+├─ PDF印刷模板管理软件/PdfTemplateManager-v0.4.9/
+└─ 实时印刷质量检测软件/PackagingPrintInspector-v0.4.9/
 ```
 
 `模型` 只是推荐名称；构建脚本依据 Det + Rec 结构自动发现。也可通过 `-ModelRoot` 或环境变量 `COSMETICS_OCR_MODELS` 指定。
@@ -172,7 +172,7 @@ build-release.bat
 
 ```text
 publish\PdfTemplateManager.exe
-release\installer\PdfTemplateManager-Setup-v0.4.8-x64.exe
+release\installer\PdfTemplateManager-Setup-v0.4.9-x64.exe
 ```
 
 详见 `BUILD_AND_RELEASE.md`。

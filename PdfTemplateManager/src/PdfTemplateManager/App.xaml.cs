@@ -15,7 +15,7 @@ public partial class App : Application
         AppDomain.CurrentDomain.UnhandledException += OnDomainUnhandledException;
         TaskScheduler.UnobservedTaskException += OnUnobservedTaskException;
         base.OnStartup(e);
-        AppLogger.Info("PDF Template Manager v0.4.8 started.");
+        AppLogger.Info("PDF Template Manager v0.4.9 started.");
     }
 
     private static void OnUnobservedTaskException(object? sender, UnobservedTaskExceptionEventArgs e)

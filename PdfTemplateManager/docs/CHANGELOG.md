@@ -1,14 +1,20 @@
-## v0.4.8
+## v0.4.9
+- OCR is now a per-tab background task: the running PDF tab is locked, but the top tab strip stays usable.
+- Other PDF tabs remain interactive while OCR is running; additional OCR jobs can be queued safely.
+- Tab headers show processing/error badges, and busy tabs cannot be closed accidentally.
+- Shared ONNX inference is serialized with an OCR gate to avoid excessive memory use and session replacement races.
+
+## v0.4.9
 
 - Fixed the standard-text correction dialog being clipped at the bottom on small windows/high DPI.
 - Correction and logical-field dialogs are now resizable, scrollable, and keep action buttons visible.
 
-## v0.4.8
+## v0.4.9
 
 - Fixed read-only EffectiveText WPF binding crash.
 - Prevented recursive global error dialogs.
 
-## v0.4.8
+## v0.4.9
 
 - 新增 OCR 标准文字校对：保留原始 OCR 文本，同时保存人工确认的 `standardText`，检测软件优先使用经校对标准。
 - OCR 截图裁剪增加安全边距，降低字符边缘被截断导致的 `兔/免`、`0/O`、漏首字等不稳定识别。

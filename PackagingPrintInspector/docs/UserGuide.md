@@ -111,8 +111,8 @@
 会生成：
 
 - `publish\`：完整可运行目录；
-- `release\portable\PackagingPrintInspector-v0.4.8-win-x64-portable.zip`：发给别人解压即用；
-- `release\installer\PackagingPrintInspector-Setup-v0.4.8-x64.exe`：Windows 安装程序。
+- `release\portable\PackagingPrintInspector-v0.4.9-win-x64-portable.zip`：发给别人解压即用；
+- `release\installer\PackagingPrintInspector-Setup-v0.4.9-x64.exe`：Windows 安装程序。
 
 目标电脑不需要安装 .NET，也不需要单独准备模型。不能只从 `publish` 中拿一个 EXE 单独发送。
 

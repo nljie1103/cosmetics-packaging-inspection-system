@@ -1,4 +1,4 @@
-# Packaging Print Inspector v0.4.8
+# Packaging Print Inspector v0.4.9
 
 包装印刷质量检测软件，与 PDF Template Manager 配套使用。
 
@@ -17,7 +17,7 @@
 - .NET 10 WPF / win-x64 self-contained；
 - portable ZIP + Inno Setup 安装程序。
 
-## v0.4.8 路径与模型系统
+## v0.4.9 路径与模型系统
 
 代码不再包含开发者电脑的绝对模型路径。两个软件开发阶段只需共享一套 Det + Rec 模型。
 
@@ -45,8 +45,8 @@ build-release.bat
 
 ```text
 publish\PackagingPrintInspector.exe
-release\portable\PackagingPrintInspector-v0.4.8-win-x64-portable.zip
-release\installer\PackagingPrintInspector-Setup-v0.4.8-x64.exe
+release\portable\PackagingPrintInspector-v0.4.9-win-x64-portable.zip
+release\installer\PackagingPrintInspector-Setup-v0.4.9-x64.exe
 ```
 
 目标电脑使用安装版时无需安装 .NET Runtime，也无需单独准备 OCR 模型。

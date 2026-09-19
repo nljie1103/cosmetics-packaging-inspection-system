@@ -27,7 +27,8 @@ public partial class MainWindow : Window
     private LocalizationResult? _currentLocalization;
     private InspectionRecord? _currentRecord;
     private string? _currentHistoryDirectory;
-    private bool _busy;
+    private readonly SemaphoreSlim _inspectionGate = new(1, 1);
+    private readonly Dictionary<Guid, CancellationTokenSource> _tabInspectionOperations = [];
 
     private readonly ObservableCollection<InspectionWorkspaceTab> _tabs = [];
     private InspectionWorkspaceTab? _activeTab;
@@ -47,7 +48,14 @@ public partial class MainWindow : Window
         _preferredModelRoot = _preferences.PreferredModelRoot;
 
         Loaded += async (_, _) => await InitializeOcrAsync();
-        Closed += (_, _) => _ocrService?.Dispose();
+        Closing += (_, _) =>
+        {
+            foreach (var cts in _tabInspectionOperations.Values) cts.Cancel();
+        };
+        Closed += (_, _) =>
+        {
+            if (_tabInspectionOperations.Count == 0) _ocrService?.Dispose();
+        };
     }
 
     private async Task InitializeOcrAsync()
@@ -93,6 +101,7 @@ public partial class MainWindow : Window
 
     private void SelectTemplate_Click(object sender, RoutedEventArgs e)
     {
+        if (_activeTab?.IsBusy == true) return;
         var dialog = new OpenFileDialog
         {
             Title = "选择模板包中的 result.json（同目录需包含 roi.png）",
@@ -105,6 +114,7 @@ public partial class MainWindow : Window
 
     private void LoadTemplate(string jsonPath)
     {
+        if (_activeTab?.IsBusy == true) return;
         try
         {
             _template = _templateLoader.LoadFromJson(jsonPath);
@@ -125,6 +135,7 @@ public partial class MainWindow : Window
 
     private void SelectImage_Click(object sender, RoutedEventArgs e)
     {
+        if (_activeTab?.IsBusy == true) return;
         var dialog = new OpenFileDialog
         {
             Title = "选择一个或多个实拍包装图像",
@@ -138,6 +149,7 @@ public partial class MainWindow : Window
 
     private void LoadSourceImage(string path)
     {
+        if (_activeTab?.IsBusy == true) return;
         try
         {
             if (!File.Exists(path)) throw new FileNotFoundException("图像不存在。", path);
@@ -166,138 +178,209 @@ public partial class MainWindow : Window
 
     private async void Detect_Click(object sender, RoutedEventArgs e)
     {
-        if (_template is null || string.IsNullOrWhiteSpace(_sourceImagePath) || _ocrService is null || _busy) return;
-        var sw = Stopwatch.StartNew();
+        if (_template is null || string.IsNullOrWhiteSpace(_sourceImagePath) || _ocrService is null || _activeTab is null) return;
+        if (_activeTab.IsBusy) return;
+
+        var tab = _activeTab;
+        var template = _template;
         var sourcePath = _sourceImagePath;
-        AppLogger.Info($"Inspection start. template='{_template.JsonPath}', roi='{_template.RoiImagePath}', source='{sourcePath}', workingSet={Environment.WorkingSet / 1024 / 1024} MB");
-        SetBusy(true, "步骤 1/4 · 正在定位印刷模板...");
+        var ocrService = _ocrService;
+        tab.Localization = null;
+        tab.Record = null;
+        tab.HistoryDirectory = null;
+        if (ReferenceEquals(tab, _activeTab))
+            ResetDetectionResult(false);
+
+        var cts = new CancellationTokenSource();
+        _tabInspectionOperations[tab.Id] = cts;
+        tab.HasBackgroundError = false;
+        tab.BackgroundErrorMessage = string.Empty;
+        SetTabBusy(tab, true, "等待检测资源…");
+
+        var gateEntered = false;
         try
         {
-            _currentLocalization = await _localizationService.LocateAsync(_template.RoiImagePath, sourcePath);
-            AppLogger.Info($"Inspection localization returned. success={_currentLocalization.Success}, workingSet={Environment.WorkingSet / 1024 / 1024} MB");
-            if (!_currentLocalization.Success || _currentLocalization.AlignedPngBytes is not { Length: > 0 })
+            await _inspectionGate.WaitAsync(cts.Token);
+            gateEntered = true;
+            await RunInspectionForTabAsync(tab, template, sourcePath, ocrService, cts.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            if (ReferenceEquals(tab, _activeTab))
             {
-                sw.Stop();
-                await SaveLocalizationFailureAsync(sw.Elapsed);
-                ShowNg("模板定位失败", _currentLocalization.Message);
-                return;
+                StatusText.Text = "检测已取消";
+                StatusRightText.Text = "Ready";
             }
-
-            ImageViewer.SetLocalization(_currentLocalization.SourceQuad);
-            LocalizationText.Text = $"{_currentLocalization.Method} · {_currentLocalization.Confidence:P1}";
-            SetBusy(true, "步骤 2/4 · 定位完成，正在运行 PP-OCRv6...");
-
-            var aligned = new RenderedImage
-            {
-                PngBytes = _currentLocalization.AlignedPngBytes,
-                PixelWidth = _currentLocalization.AlignedWidth,
-                PixelHeight = _currentLocalization.AlignedHeight
-            };
-            var ocr = await _ocrService.RecognizeAsync(aligned);
-            AppLogger.Info($"Inspection OCR returned. lines={ocr.Lines.Count}, image={ocr.ImageWidth}x{ocr.ImageHeight}, workingSet={Environment.WorkingSet / 1024 / 1024} MB");
-            if (ocr.Lines.Count == 0)
-                throw new InvalidOperationException("定位区域内没有识别到文字。请检查模板定位是否正确、实拍图是否清晰。 ");
-
-            var templateSize = ImageSourceHelper.GetPixelSize(_template.RoiImagePath);
-            SetBusy(true, "步骤 3/4 · 正在按模板坐标复核 OCR 并逐项比对...");
-            var guidedLines = await _ocrService.RecognizeGuidedAsync(
-                aligned, _template.VisualLines, templateSize.Width, templateSize.Height);
-            AppLogger.Info($"Template-guided OCR returned. lines={guidedLines.Count}");
-
-            var comparisons = _comparisonService.Compare(
-                _template.VisualLinesForComparison, _template.LogicalFieldExpectations, _template.ReferenceExpectations,
-                templateSize.Width, templateSize.Height,
-                ocr.Lines, ocr.ImageWidth, ocr.ImageHeight,
-                _currentLocalization, guidedLines);
-
-            sw.Stop();
-            var required = comparisons.Where(x => x.TemplateText != "（模板无此文字）").ToList();
-            var matched = required.Count(x => x.IsMatch);
-            var overallOk = comparisons.Count > 0 && comparisons.All(x => x.IsMatch);
-            var requiredCount = _template.RequiredComparisonCount;
-
-            _currentRecord = new InspectionRecord
-            {
-                Timestamp = DateTime.Now,
-                TemplateDirectory = _template.Directory,
-                TemplateName = _template.DisplayName,
-                SourceImagePath = sourcePath,
-                SourceImageName = Path.GetFileName(sourcePath),
-                Result = overallOk ? "OK" : "NG",
-                LocalizationMethod = _currentLocalization.Method,
-                LocalizationConfidence = _currentLocalization.Confidence,
-                ElapsedSeconds = sw.Elapsed.TotalSeconds,
-                TemplateLineCount = requiredCount,
-                MatchedLineCount = matched,
-                SourceWidth = _currentLocalization.SourceWidth,
-                SourceHeight = _currentLocalization.SourceHeight,
-                LocalizationQuad = _currentLocalization.SourceQuad.Select(p => p.ToArray()).ToList(),
-                Comparisons = comparisons
-            };
-
-            SetBusy(true, "步骤 4/4 · 正在保存检测历史...");
-            _currentHistoryDirectory = await _historyService.SaveAsync(_currentRecord, _currentLocalization);
-            SyncActiveTabState();
-            AppLogger.Info($"Inspection history saved. dir='{_currentHistoryDirectory}', workingSet={Environment.WorkingSet / 1024 / 1024} MB");
-
-            ComparisonList.ItemsSource = comparisons;
-            LineCountText.Text = $"{comparisons.Count} 项";
-            MatchSummaryText.Text = $"{matched}/{requiredCount} 通过";
-            ImageViewer.SetIssues(comparisons);
-            ReportButton.IsEnabled = true;
-
-            if (overallOk)
-                ShowOk($"全部 {requiredCount} 项标准内容通过比对", $"检测耗时 {sw.Elapsed.TotalSeconds:F2} s");
-            else
-            {
-                var failed = comparisons.Count(x => !x.IsMatch);
-                ShowNg($"发现 {failed} 项差异", $"{matched}/{requiredCount} 项标准内容通过 · {sw.Elapsed.TotalSeconds:F2} s");
-                var firstFail = comparisons.FirstOrDefault(x => !x.IsMatch);
-                if (firstFail is not null) ComparisonList.SelectedItem = firstFail;
-            }
-
-            StatusText.Text = $"检测完成 · 历史记录已保存到 {_currentHistoryDirectory}";
-            AppLogger.Info($"Inspection complete. result={_currentRecord.Result}, elapsed={sw.Elapsed.TotalSeconds:F2}s");
         }
         catch (Exception ex)
         {
-            sw.Stop();
-            AppLogger.Error("Inspection failed.", ex);
-            ShowNg("检测失败", ex.Message);
-            MessageBox.Show(this,
-                $"检测没有完成。\n\n{ex.Message}\n\n已记录日志：{AppPaths.LogsDirectory}",
-                "检测失败", MessageBoxButton.OK, MessageBoxImage.Error);
+            AppLogger.Error($"Inspection failed for tab '{tab.FullDisplayName}'.", ex);
+            tab.HasBackgroundError = true;
+            tab.BackgroundErrorMessage = ex.Message;
+            if (ReferenceEquals(tab, _activeTab))
+            {
+                ShowNg("检测失败", ex.Message);
+                MessageBox.Show(this,
+                    $"检测没有完成。\n\n{ex.Message}\n\n已记录日志：{AppPaths.LogsDirectory}",
+                    "检测失败", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
         finally
         {
-            SetBusy(false, null);
+            if (gateEntered) _inspectionGate.Release();
+            _tabInspectionOperations.Remove(tab.Id);
+            cts.Dispose();
+            SetTabBusy(tab, false, string.Empty);
+            if (ReferenceEquals(tab, _activeTab))
+            {
+                RenderActiveTabResult();
+                UpdateActionState();
+            }
         }
     }
 
-    private async Task SaveLocalizationFailureAsync(TimeSpan elapsed)
+    private async Task RunInspectionForTabAsync(
+        InspectionWorkspaceTab tab,
+        LoadedTemplate template,
+        string sourcePath,
+        PaddleOcrService ocrService,
+        CancellationToken token)
     {
-        if (_template is null || _sourceImagePath is null || _currentLocalization is null) return;
-        _currentRecord = new InspectionRecord
+        var sw = Stopwatch.StartNew();
+        AppLogger.Info($"Inspection start. tab={tab.Id}, template='{template.JsonPath}', roi='{template.RoiImagePath}', source='{sourcePath}', workingSet={Environment.WorkingSet / 1024 / 1024} MB");
+
+        SetTabBusy(tab, true, "步骤 1/4 · 正在定位印刷模板...");
+        var localization = await _localizationService.LocateAsync(template.RoiImagePath, sourcePath, token);
+        tab.Localization = localization;
+        AppLogger.Info($"Inspection localization returned. tab={tab.Id}, success={localization.Success}, workingSet={Environment.WorkingSet / 1024 / 1024} MB");
+
+        if (!localization.Success || localization.AlignedPngBytes is not { Length: > 0 })
+        {
+            sw.Stop();
+            var failureRecord = CreateLocalizationFailureRecord(template, sourcePath, localization, sw.Elapsed);
+            SetTabBusy(tab, true, "定位失败 · 正在保存检测历史...");
+            var historyDirectory = await _historyService.SaveAsync(failureRecord, localization);
+            tab.Record = failureRecord;
+            tab.HistoryDirectory = historyDirectory;
+            if (ReferenceEquals(tab, _activeTab))
+            {
+                _currentLocalization = localization;
+                _currentRecord = failureRecord;
+                _currentHistoryDirectory = historyDirectory;
+                RenderActiveTabResult();
+                ShowNg("模板定位失败", localization.Message);
+                StatusText.Text = $"检测完成 · 定位失败 · 历史记录已保存到 {historyDirectory}";
+            }
+            return;
+        }
+
+        if (ReferenceEquals(tab, _activeTab))
+        {
+            _currentLocalization = localization;
+            ImageViewer.SetLocalization(localization.SourceQuad);
+            LocalizationText.Text = $"{localization.Method} · {localization.Confidence:P1}";
+        }
+
+        SetTabBusy(tab, true, "步骤 2/4 · 定位完成，正在运行 PP-OCRv6...");
+        var aligned = new RenderedImage
+        {
+            PngBytes = localization.AlignedPngBytes,
+            PixelWidth = localization.AlignedWidth,
+            PixelHeight = localization.AlignedHeight
+        };
+        var ocr = await ocrService.RecognizeAsync(aligned, token);
+        AppLogger.Info($"Inspection OCR returned. tab={tab.Id}, lines={ocr.Lines.Count}, image={ocr.ImageWidth}x{ocr.ImageHeight}, workingSet={Environment.WorkingSet / 1024 / 1024} MB");
+        if (ocr.Lines.Count == 0)
+            throw new InvalidOperationException("定位区域内没有识别到文字。请检查模板定位是否正确、实拍图是否清晰。 ");
+
+        var templateSize = ImageSourceHelper.GetPixelSize(template.RoiImagePath);
+        SetTabBusy(tab, true, "步骤 3/4 · 正在按模板坐标复核 OCR 并逐项比对...");
+        var guidedLines = await ocrService.RecognizeGuidedAsync(
+            aligned, template.VisualLines, templateSize.Width, templateSize.Height, token);
+        AppLogger.Info($"Template-guided OCR returned. tab={tab.Id}, lines={guidedLines.Count}");
+
+        var comparisons = _comparisonService.Compare(
+            template.VisualLinesForComparison, template.LogicalFieldExpectations, template.ReferenceExpectations,
+            templateSize.Width, templateSize.Height,
+            ocr.Lines, ocr.ImageWidth, ocr.ImageHeight,
+            localization, guidedLines);
+
+        sw.Stop();
+        var required = comparisons.Where(x => x.TemplateText != "（模板无此文字）").ToList();
+        var matched = required.Count(x => x.IsMatch);
+        var overallOk = comparisons.Count > 0 && comparisons.All(x => x.IsMatch);
+        var requiredCount = template.RequiredComparisonCount;
+
+        var record = new InspectionRecord
         {
             Timestamp = DateTime.Now,
-            TemplateDirectory = _template.Directory,
-            TemplateName = _template.DisplayName,
-            SourceImagePath = _sourceImagePath,
-            SourceImageName = Path.GetFileName(_sourceImagePath),
+            TemplateDirectory = template.Directory,
+            TemplateName = template.DisplayName,
+            SourceImagePath = sourcePath,
+            SourceImageName = Path.GetFileName(sourcePath),
+            Result = overallOk ? "OK" : "NG",
+            LocalizationMethod = localization.Method,
+            LocalizationConfidence = localization.Confidence,
+            ElapsedSeconds = sw.Elapsed.TotalSeconds,
+            TemplateLineCount = requiredCount,
+            MatchedLineCount = matched,
+            SourceWidth = localization.SourceWidth,
+            SourceHeight = localization.SourceHeight,
+            LocalizationQuad = localization.SourceQuad.Select(p => p.ToArray()).ToList(),
+            Comparisons = comparisons
+        };
+
+        SetTabBusy(tab, true, "步骤 4/4 · 正在保存检测历史...");
+        var savedDirectory = await _historyService.SaveAsync(record, localization);
+        tab.Localization = localization;
+        tab.Record = record;
+        tab.HistoryDirectory = savedDirectory;
+        AppLogger.Info($"Inspection history saved. tab={tab.Id}, dir='{savedDirectory}', workingSet={Environment.WorkingSet / 1024 / 1024} MB");
+
+        if (ReferenceEquals(tab, _activeTab))
+        {
+            _currentLocalization = localization;
+            _currentRecord = record;
+            _currentHistoryDirectory = savedDirectory;
+            RenderActiveTabResult();
+            StatusText.Text = $"检测完成 · 历史记录已保存到 {savedDirectory}";
+        }
+
+        AppLogger.Info($"Inspection complete. tab={tab.Id}, result={record.Result}, elapsed={sw.Elapsed.TotalSeconds:F2}s");
+    }
+
+    private static InspectionRecord CreateLocalizationFailureRecord(
+        LoadedTemplate template,
+        string sourcePath,
+        LocalizationResult localization,
+        TimeSpan elapsed)
+        => new()
+        {
+            Timestamp = DateTime.Now,
+            TemplateDirectory = template.Directory,
+            TemplateName = template.DisplayName,
+            SourceImagePath = sourcePath,
+            SourceImageName = Path.GetFileName(sourcePath),
             Result = "NG",
-            LocalizationMethod = string.IsNullOrWhiteSpace(_currentLocalization.Method) ? "定位失败" : _currentLocalization.Method,
-            LocalizationConfidence = _currentLocalization.Confidence,
+            LocalizationMethod = string.IsNullOrWhiteSpace(localization.Method) ? "定位失败" : localization.Method,
+            LocalizationConfidence = localization.Confidence,
             ElapsedSeconds = elapsed.TotalSeconds,
-            TemplateLineCount = _template.RequiredComparisonCount,
+            TemplateLineCount = template.RequiredComparisonCount,
             MatchedLineCount = 0,
-            SourceWidth = _currentLocalization.SourceWidth,
-            SourceHeight = _currentLocalization.SourceHeight,
-            LocalizationQuad = _currentLocalization.SourceQuad.Select(p => p.ToArray()).ToList(),
+            SourceWidth = localization.SourceWidth,
+            SourceHeight = localization.SourceHeight,
+            LocalizationQuad = localization.SourceQuad.Select(p => p.ToArray()).ToList(),
             Comparisons = []
         };
-        _currentHistoryDirectory = await _historyService.SaveAsync(_currentRecord, _currentLocalization);
-        SyncActiveTabState();
-        ReportButton.IsEnabled = true;
+
+    private void SetTabBusy(InspectionWorkspaceTab tab, bool busy, string message)
+    {
+        tab.IsBusy = busy;
+        tab.BusyMessage = busy ? message : string.Empty;
+        UpdateActionState();
+        if (!ReferenceEquals(tab, _activeTab)) return;
+        RefreshActiveTabBusyUi();
+        if (busy) StatusText.Text = message;
     }
 
     private void ExportReport_Click(object sender, RoutedEventArgs e)
@@ -343,6 +426,12 @@ public partial class MainWindow : Window
 
     private async void ModelFolder_Click(object sender, RoutedEventArgs e)
     {
+        if (_tabs.Any(tab => tab.IsBusy))
+        {
+            MessageBox.Show(this, "当前仍有检测任务在后台运行或排队。为避免运行中的 ONNX 会话被替换，请等待这些任务完成后再切换模型目录。",
+                "暂不能切换模型", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
         var dialog = new OpenFolderDialog
         {
             Title = "选择同时包含 PP-OCRv6 Det + Rec 的模型根目录",
@@ -491,7 +580,6 @@ public partial class MainWindow : Window
 
     private void NewInspectionTab_Click(object sender, RoutedEventArgs e)
     {
-        if (_busy) return;
         var tab = new InspectionWorkspaceTab();
         _tabs.Add(tab);
         SelectInspectionTab(tab);
@@ -500,7 +588,13 @@ public partial class MainWindow : Window
 
     private void CloseInspectionTab_Click(object sender, RoutedEventArgs e)
     {
-        if (_busy || sender is not FrameworkElement { Tag: InspectionWorkspaceTab tab }) return;
+        if (sender is not FrameworkElement { Tag: InspectionWorkspaceTab tab }) return;
+        if (tab.IsBusy)
+        {
+            MessageBox.Show(this, "该检测标签正在后台运行或排队。请等待任务完成后再关闭。\n\n顶部其他标签仍可正常切换和操作。",
+                "检测任务处理中", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
         var index = _tabs.IndexOf(tab);
         var wasActive = ReferenceEquals(tab, _activeTab);
         _tabs.Remove(tab);
@@ -517,7 +611,7 @@ public partial class MainWindow : Window
 
     private void InspectionTabs_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
     {
-        if (_suppressTabSelectionEvent || _busy) return;
+        if (_suppressTabSelectionEvent) return;
         if (InspectionTabs.SelectedItem is InspectionWorkspaceTab tab && !ReferenceEquals(tab, _activeTab))
             ActivateInspectionTab(tab);
     }
@@ -567,8 +661,14 @@ public partial class MainWindow : Window
         }
 
         RenderActiveTabResult();
+        RefreshActiveTabBusyUi();
         UpdateActionState();
-        StatusText.Text = $"已切换检测任务：{tab.FullDisplayName}";
+        if (tab.IsBusy)
+            StatusText.Text = tab.BusyMessage;
+        else if (tab.HasBackgroundError)
+            StatusText.Text = $"上次后台检测失败：{tab.BackgroundErrorMessage}";
+        else
+            StatusText.Text = $"已切换检测任务：{tab.FullDisplayName}";
     }
 
     private void RenderActiveTabResult()
@@ -626,6 +726,11 @@ public partial class MainWindow : Window
 
     private void ApplyTemplateToActiveTab(LoadedTemplate template)
     {
+        if (_activeTab?.IsBusy == true)
+        {
+            StatusText.Text = "当前检测标签正在后台处理，不能修改其模板；请切换到其他标签或新建检测任务。";
+            return;
+        }
         _template = template;
         if (_activeTab is not null) _activeTab.Template = template;
         TemplatePathText.Text = template.Directory;
@@ -653,7 +758,7 @@ public partial class MainWindow : Window
             var existing = _tabs.FirstOrDefault(x => string.Equals(x.SourceImagePath, image, StringComparison.OrdinalIgnoreCase));
             if (existing is not null)
             {
-                if (forcedTemplate is not null) existing.Template = forcedTemplate;
+                if (forcedTemplate is not null && !existing.IsBusy) existing.Template = forcedTemplate;
                 firstOpened ??= existing;
                 continue;
             }
@@ -685,29 +790,41 @@ public partial class MainWindow : Window
         }
     }
 
-    private void SetBusy(bool busy, string? message)
+    private void RefreshActiveTabBusyUi()
     {
-        _busy = busy;
-        BusyProgress.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
-        if (!string.IsNullOrWhiteSpace(message))
+        var activeBusy = _activeTab?.IsBusy == true;
+        BusyProgress.Visibility = activeBusy ? Visibility.Visible : Visibility.Collapsed;
+        if (activeBusy)
         {
-            StatusText.Text = message;
             StatusRightText.Text = "处理中...";
             StatusDot.Fill = new SolidColorBrush(Color.FromRgb(8, 145, 178));
+        }
+        else if (_currentRecord is not null)
+        {
+            StatusRightText.Text = _currentRecord.Result;
+            StatusDot.Fill = new SolidColorBrush(string.Equals(_currentRecord.Result, "OK", StringComparison.OrdinalIgnoreCase)
+                ? Color.FromRgb(22, 163, 74)
+                : Color.FromRgb(220, 38, 38));
         }
         else
         {
             StatusRightText.Text = "Ready";
             StatusDot.Fill = new SolidColorBrush(Color.FromRgb(22, 163, 74));
         }
-        InspectionTabs.IsEnabled = !busy;
+
+        // Background work is per tab: never lock the tab strip globally.
+        InspectionTabs.IsEnabled = true;
         UpdateActionState();
     }
 
     private void UpdateActionState()
     {
-        DetectButton.IsEnabled = !_busy && _template is not null && !string.IsNullOrWhiteSpace(_sourceImagePath) && _ocrService is not null;
-        ReportButton.IsEnabled = !_busy && _currentRecord is not null && !string.IsNullOrWhiteSpace(_currentHistoryDirectory);
+        var activeBusy = _activeTab?.IsBusy == true;
+        DetectButton.IsEnabled = !activeBusy && _template is not null && !string.IsNullOrWhiteSpace(_sourceImagePath) && _ocrService is not null;
+        ReportButton.IsEnabled = !activeBusy && _currentRecord is not null && !string.IsNullOrWhiteSpace(_currentHistoryDirectory);
+        SelectTemplateButton.IsEnabled = !activeBusy;
+        SelectImageButton.IsEnabled = !activeBusy;
+        ModelFolderButton.IsEnabled = !_tabs.Any(tab => tab.IsBusy);
     }
 
     private void ResetDetectionResult(bool clearActiveTabState = true)
@@ -730,6 +847,7 @@ public partial class MainWindow : Window
         MatchSummaryText.Text = "—";
         LineCountText.Text = "0 项";
         ReportButton.IsEnabled = false;
+        UpdateActionState();
     }
 
     private void ShowOk(string title, string detail)

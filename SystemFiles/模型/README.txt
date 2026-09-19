@@ -1,7 +1,9 @@
-共享开发模型目录
+把共享 PP-OCRv6 ONNX 模型放在本目录：
 
-请放置：
-模型\det-medium\inference.onnx
-模型\rec-medium\inference.onnx
+模型\
+├─ det-medium\
+│  └─ inference.onnx
+└─ rec-medium\
+   └─ inference.onnx
 
-两个软件的 build-release.bat 会从工作区向上自动发现该模型包，并在发布时复制到各自的 publish\Models 中。
+构建脚本也兼容其它文件夹名称，只要某个直接子目录包含 Det inference.onnx，另一个直接子目录包含 Rec inference.onnx。

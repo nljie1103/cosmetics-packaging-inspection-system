@@ -10,6 +10,10 @@ public sealed class PdfWorkspaceTab : INotifyPropertyChanged
     private int _dpi = 600;
     private double _zoom = 1.0;
     private bool _templateSaved;
+    private bool _isBusy;
+    private string _busyMessage = string.Empty;
+    private bool _hasBackgroundError;
+    private string _backgroundErrorMessage = string.Empty;
 
     public required PdfDocumentInfo Document { get; init; }
     public Guid Id { get; } = Guid.NewGuid();
@@ -75,6 +79,30 @@ public sealed class PdfWorkspaceTab : INotifyPropertyChanged
     {
         get => _templateSaved;
         set => SetField(ref _templateSaved, value);
+    }
+
+    public bool IsBusy
+    {
+        get => _isBusy;
+        set => SetField(ref _isBusy, value);
+    }
+
+    public string BusyMessage
+    {
+        get => _busyMessage;
+        set => SetField(ref _busyMessage, value ?? string.Empty);
+    }
+
+    public bool HasBackgroundError
+    {
+        get => _hasBackgroundError;
+        set => SetField(ref _hasBackgroundError, value);
+    }
+
+    public string BackgroundErrorMessage
+    {
+        get => _backgroundErrorMessage;
+        set => SetField(ref _backgroundErrorMessage, value ?? string.Empty);
     }
 
     public event PropertyChangedEventHandler? PropertyChanged;

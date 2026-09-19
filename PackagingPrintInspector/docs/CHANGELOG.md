@@ -1,8 +1,14 @@
-## v0.4.8
+## v0.4.9
+- Inspection runs as a per-tab background task; users can switch to another task tab while detection continues.
+- Multiple requested detections are queued through one inspection gate, avoiding concurrent full-resolution OpenCV/ONNX memory spikes while keeping the UI productive.
+- Busy tabs show a processing badge and cannot be closed or have their template/image changed mid-run.
+- Completed background tabs update their OK/NG badge even when they are not the active tab.
+
+## v0.4.9
 
 - Alignment release; retains v0.4.6 inspection behavior and safety fixes.
 
-## v0.4.8
+## v0.4.9
 
 - 左侧“检测任务”工作流区域改为独立纵向滚动，小屏幕和缩小窗口时不再裁掉下方按钮。
 - 检测时新增“模板坐标引导 OCR”：定位校正后，按模板已知文字坐标再次裁图识别，降低自由检测框裁切造成的假 NG。

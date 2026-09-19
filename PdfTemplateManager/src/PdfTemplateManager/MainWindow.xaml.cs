@@ -33,6 +33,9 @@ public partial class MainWindow : Window
     private bool _restoringWorkspace;
     private bool _suppressTabSelectionEvent;
     private CancellationTokenSource? _operationCts;
+    private readonly SemaphoreSlim _ocrGate = new(1, 1);
+    private readonly Dictionary<Guid, CancellationTokenSource> _tabOcrOperations = [];
+    private string _globalBusyMessage = string.Empty;
 
     public MainWindow()
     {
@@ -196,12 +199,21 @@ public partial class MainWindow : Window
         {
             await RenderCurrentPageAsync(token, restoreWorkspace: true);
         }, successStatus);
+        ApplyBusyUi();
+        if (tab.IsBusy) SetStatus(tab.BusyMessage, false);
+        else if (tab.HasBackgroundError) SetStatus($"后台 OCR 失败：{tab.BackgroundErrorMessage}", true);
     }
 
     private async void CloseTab_Click(object sender, RoutedEventArgs e)
     {
         if (_busy || sender is not Button { Tag: PdfWorkspaceTab tab }) return;
         e.Handled = true;
+        if (tab.IsBusy)
+        {
+            MessageBox.Show(this, "该 PDF 标签页正在后台处理。请等待任务完成后再关闭。\n\n你可以直接切换到其他标签页继续工作。",
+                "任务处理中", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
 
         if (tab.HasOcrResult && !tab.TemplateSaved)
         {
@@ -277,7 +289,7 @@ public partial class MainWindow : Window
 
     private async void PreviousPage_Click(object sender, RoutedEventArgs e)
     {
-        if (_busy || _document is null || _pageIndex <= 0) return;
+        if (_busy || _activeTab?.IsBusy == true || _document is null || _pageIndex <= 0) return;
         _pageIndex--;
         if (_activeTab is not null) _activeTab.PageIndex = _pageIndex;
         ResetPageState();
@@ -286,7 +298,7 @@ public partial class MainWindow : Window
 
     private async void NextPage_Click(object sender, RoutedEventArgs e)
     {
-        if (_busy || _document is null || _pageIndex >= _document.PageCount - 1) return;
+        if (_busy || _activeTab?.IsBusy == true || _document is null || _pageIndex >= _document.PageCount - 1) return;
         _pageIndex++;
         if (_activeTab is not null) _activeTab.PageIndex = _pageIndex;
         ResetPageState();
@@ -300,13 +312,14 @@ public partial class MainWindow : Window
 
     private void ClearSelection_Click(object sender, RoutedEventArgs e)
     {
-        if (_busy) return;
+        if (_busy || _activeTab?.IsBusy == true) return;
         PdfViewer.ClearSelections();
         PdfViewer.ClearHighlight();
     }
 
     private void PdfViewer_OnSelectionsChanged(IReadOnlyList<SelectionRegion> selections)
     {
+        if (_activeTab?.IsBusy == true && !_restoringWorkspace) return;
         _selections = selections.Where(x => x.IsValid).ToList();
         _selection = _selections.FirstOrDefault();
         if (_restoringWorkspace) return;
@@ -334,8 +347,9 @@ public partial class MainWindow : Window
         };
         OcrTimeText.Text = string.Empty;
         SaveTemplateButton.IsEnabled = false;
-        ExportButton.IsEnabled = !_busy && _document is not null && _selections.Count > 0;
-        OcrButton.IsEnabled = !_busy && _document is not null && _selections.Count > 0;
+        var interactionBusy = _busy || _activeTab?.IsBusy == true;
+        ExportButton.IsEnabled = !interactionBusy && _document is not null && _selections.Count > 0;
+        OcrButton.IsEnabled = !interactionBusy && _document is not null && _selections.Count > 0;
 
         UpdateRoiInfo();
     }
@@ -429,7 +443,13 @@ public partial class MainWindow : Window
 
     private async void Ocr_Click(object sender, RoutedEventArgs e)
     {
-        if (!TryValidateRegion(out var dpi)) return;
+        if (!TryValidateRegion(out var dpi) || _activeTab is null || _document is null) return;
+        if (_activeTab.IsBusy) return;
+
+        var sourceTab = _activeTab;
+        var sourceDocument = _document;
+        var sourcePageIndex = _pageIndex;
+        var sourceSelections = _selections.ToList();
 
         if (_modelBundle is null)
         {
@@ -437,12 +457,23 @@ public partial class MainWindow : Window
             if (!resolved) return;
         }
 
-        await RunBusyAsync($"正在识别 {_selections.Count} 个区域…", async token =>
+        var cts = new CancellationTokenSource();
+        _tabOcrOperations[sourceTab.Id] = cts;
+        sourceTab.HasBackgroundError = false;
+        sourceTab.BackgroundErrorMessage = string.Empty;
+        SetTabBusy(sourceTab, true, "等待 OCR 资源…");
+
+        var gateEntered = false;
+        try
         {
+            await _ocrGate.WaitAsync(cts.Token);
+            gateEntered = true;
+            SetTabBusy(sourceTab, true, $"正在识别 {sourceSelections.Count} 个区域…");
+
             if (_ocrService is null)
             {
                 var bundle = _modelBundle ?? throw new InvalidOperationException("OCR 模型尚未配置。");
-                _ocrService = await Task.Run(() => new PaddleOcrService(bundle), token);
+                _ocrService = await Task.Run(() => new PaddleOcrService(bundle), cts.Token);
                 AppLogger.Info(_ocrService.GetMetadataSummary());
             }
 
@@ -453,14 +484,16 @@ public partial class MainWindow : Window
             var primaryWidth = 0;
             var primaryHeight = 0;
 
-            for (var regionIndex = 0; regionIndex < _selections.Count; regionIndex++)
+            for (var regionIndex = 0; regionIndex < sourceSelections.Count; regionIndex++)
             {
-                token.ThrowIfCancellationRequested();
-                var selection = _selections[regionIndex];
+                cts.Token.ThrowIfCancellationRequested();
+                var selection = sourceSelections[regionIndex];
                 var role = regionIndex == 0 ? TemplateRegionRoles.VisualTemplate : TemplateRegionRoles.ReferenceText;
                 var name = regionIndex == 0 ? "标签主体" : $"参考文字 {regionIndex}";
-                var image = await RenderSelectionAsync(selection, dpi, token);
-                var result = await _ocrService.RecognizeAsync(image, token);
+                SetTabBusy(sourceTab, true, $"OCR {regionIndex + 1}/{sourceSelections.Count} · {name}");
+
+                var image = await RenderSelectionAsync(sourceDocument, sourcePageIndex, selection, dpi, cts.Token);
+                var result = await _ocrService.RecognizeAsync(image, cts.Token);
                 totalElapsed += result.Elapsed;
                 if (regionIndex == 0)
                 {
@@ -492,7 +525,6 @@ public partial class MainWindow : Window
                 });
             }
 
-            _logicalFields.Clear();
             var combined = new OcrResult
             {
                 ImageWidth = primaryWidth,
@@ -503,29 +535,59 @@ public partial class MainWindow : Window
                 LogicalFields = []
             };
 
-            _ocrResult = combined;
-            if (_activeTab is not null)
-            {
-                _activeTab.OcrResult = combined;
-                _activeTab.LogicalFields = [];
-                _activeTab.TemplateSaved = false;
-            }
+            sourceTab.OcrResult = combined;
+            sourceTab.LogicalFields = [];
+            sourceTab.TemplateSaved = false;
 
-            await Dispatcher.InvokeAsync(() =>
+            if (ReferenceEquals(sourceTab, _activeTab))
             {
-                OcrList.ItemsSource = combined.Lines;
-                OcrCountText.Text = $"{combined.Lines.Count} 行";
-                OcrSummaryText.Text = combined.Lines.Count == 0
-                    ? "未检测到文字，请检查 ROI 或模型"
-                    : $"PP-OCRv6 完成：{regionResults.Count} 个区域 · {combined.Lines.Count} 行；可 Ctrl 多选行合并为逻辑字段";
-                OcrTimeText.Text = $"{combined.Elapsed.TotalSeconds:F2} s";
-                CopyAllButton.IsEnabled = combined.Lines.Count > 0;
-                SaveTemplateButton.IsEnabled = combined.Lines.Count > 0;
-                MergeFieldButton.IsEnabled = false;
-                UnmergeFieldButton.IsEnabled = false;
-                SetStatus(combined.Lines.Count == 0 ? "OCR 完成：0 行" : $"OCR 完成：{combined.Lines.Count} 行 / {regionResults.Count} 区域");
-            });
-        });
+                _ocrResult = combined;
+                _logicalFields.Clear();
+                RestoreOcrUiFromCurrentState();
+                SetStatus(combined.Lines.Count == 0
+                    ? "OCR 完成：0 行"
+                    : $"OCR 完成：{combined.Lines.Count} 行 / {regionResults.Count} 区域");
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            if (ReferenceEquals(sourceTab, _activeTab)) SetStatus("OCR 已取消", false);
+        }
+        catch (Exception ex)
+        {
+            AppLogger.Error($"Background OCR failed for '{sourceTab.DisplayName}'.", ex);
+            sourceTab.HasBackgroundError = true;
+            sourceTab.BackgroundErrorMessage = ex.Message;
+            if (ReferenceEquals(sourceTab, _activeTab))
+            {
+                SetStatus("OCR 失败", true);
+                MessageBox.Show(this,
+                    $"OCR 没有完成。\n\n{ex.Message}\n\n详细信息已写入 logs 目录。",
+                    "OCR 失败", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+        finally
+        {
+            if (gateEntered) _ocrGate.Release();
+            _tabOcrOperations.Remove(sourceTab.Id);
+            cts.Dispose();
+            SetTabBusy(sourceTab, false, string.Empty);
+            if (ReferenceEquals(sourceTab, _activeTab))
+            {
+                RestoreOcrUiFromCurrentState();
+                UpdatePageUi();
+            }
+        }
+    }
+
+    private void SetTabBusy(PdfWorkspaceTab tab, bool busy, string message)
+    {
+        tab.IsBusy = busy;
+        tab.BusyMessage = busy ? message : string.Empty;
+        ModelFolderButton.IsEnabled = !_busy && !_tabs.Any(item => item.IsBusy);
+        if (!ReferenceEquals(tab, _activeTab)) return;
+        ApplyBusyUi();
+        if (busy) SetStatus(message, false);
     }
 
     private async void SaveTemplate_Click(object sender, RoutedEventArgs e)
@@ -607,6 +669,12 @@ public partial class MainWindow : Window
     private async void ChooseModelFolder_Click(object sender, RoutedEventArgs e)
     {
         if (_busy) return;
+        if (_tabs.Any(tab => tab.IsBusy))
+        {
+            MessageBox.Show(this, "当前仍有 OCR 任务在后台运行或排队。为避免运行中的 ONNX 会话被替换，请等待这些任务完成后再切换模型目录。",
+                "暂不能切换模型", MessageBoxButton.OK, MessageBoxImage.Information);
+            return;
+        }
         var dialog = new OpenFolderDialog
         {
             Title = "选择同时包含 PP-OCRv6 Det + Rec 的模型根目录",
@@ -654,8 +722,14 @@ public partial class MainWindow : Window
     private Task<RenderedImage> RenderSelectionAsync(SelectionRegion selection, int dpi, CancellationToken token)
     {
         var document = _document ?? throw new InvalidOperationException("请先打开 PDF。");
-        var bounds = CoordinateTransform.ToPdfBounds(selection, document.PageSizes[_pageIndex]);
-        return _pdfRenderService.RenderRegionAsync(document.Path, _pageIndex, bounds, dpi, token);
+        return RenderSelectionAsync(document, _pageIndex, selection, dpi, token);
+    }
+
+    private Task<RenderedImage> RenderSelectionAsync(PdfDocumentInfo document, int pageIndex, SelectionRegion selection, int dpi, CancellationToken token)
+    {
+        var safePageIndex = Math.Clamp(pageIndex, 0, Math.Max(0, document.PageSizes.Count - 1));
+        var bounds = CoordinateTransform.ToPdfBounds(selection, document.PageSizes[safePageIndex]);
+        return _pdfRenderService.RenderRegionAsync(document.Path, safePageIndex, bounds, dpi, token);
     }
 
     private bool TryValidateRegion(out int dpi)
@@ -717,8 +791,9 @@ public partial class MainWindow : Window
         else
             PdfViewer.ClearHighlight();
 
-        MergeFieldButton.IsEnabled = !_busy && selected.Count >= 2;
-        UnmergeFieldButton.IsEnabled = !_busy && selected.Any(x => !string.IsNullOrWhiteSpace(x.LogicalFieldId));
+        var activeBusy = _busy || _activeTab?.IsBusy == true;
+        MergeFieldButton.IsEnabled = !activeBusy && selected.Count >= 2;
+        UnmergeFieldButton.IsEnabled = !activeBusy && selected.Any(x => !string.IsNullOrWhiteSpace(x.LogicalFieldId));
     }
 
     private void MergeField_Click(object sender, RoutedEventArgs e)
@@ -941,8 +1016,9 @@ public partial class MainWindow : Window
             OcrCountText.Text = $"{_ocrResult.Lines.Count} 行";
             OcrSummaryText.Text = $"PP-OCRv6 结果已恢复 · {_selections.Count} 个区域 · {_logicalFields.Count} 个逻辑字段";
             OcrTimeText.Text = $"{_ocrResult.Elapsed.TotalSeconds:F2} s";
-            CopyAllButton.IsEnabled = !_busy;
-            SaveTemplateButton.IsEnabled = !_busy;
+            var activeBusy = _busy || _activeTab?.IsBusy == true;
+            CopyAllButton.IsEnabled = !activeBusy;
+            SaveTemplateButton.IsEnabled = !activeBusy;
         }
         else
         {
@@ -958,8 +1034,9 @@ public partial class MainWindow : Window
 
         MergeFieldButton.IsEnabled = false;
         UnmergeFieldButton.IsEnabled = false;
-        ExportButton.IsEnabled = !_busy && _document is not null && _selections.Count > 0;
-        OcrButton.IsEnabled = !_busy && _document is not null && _selections.Count > 0;
+        var interactionBusy = _busy || _activeTab?.IsBusy == true;
+        ExportButton.IsEnabled = !interactionBusy && _document is not null && _selections.Count > 0;
+        OcrButton.IsEnabled = !interactionBusy && _document is not null && _selections.Count > 0;
     }
 
     private void UpdatePageUi()
@@ -968,8 +1045,9 @@ public partial class MainWindow : Window
         var page = count == 0 ? 0 : _pageIndex + 1;
         PageCounterText.Text = $"{page} / {count}";
         PageStatusText.Text = $"Page {page}/{count}";
-        PreviousPageButton.IsEnabled = !_busy && _document is not null && _pageIndex > 0;
-        NextPageButton.IsEnabled = !_busy && _document is not null && _pageIndex < count - 1;
+        var interactionBusy = _busy || _activeTab?.IsBusy == true;
+        PreviousPageButton.IsEnabled = !interactionBusy && _document is not null && _pageIndex > 0;
+        NextPageButton.IsEnabled = !interactionBusy && _document is not null && _pageIndex < count - 1;
     }
 
     private void UpdateTabCount()
@@ -1054,29 +1132,35 @@ public partial class MainWindow : Window
             _busy = false;
             SetBusyUi(false, string.Empty);
             UpdatePageUi();
-            ExportButton.IsEnabled = _document is not null && _selections.Count > 0;
-            OcrButton.IsEnabled = _document is not null && _selections.Count > 0;
-            CopyAllButton.IsEnabled = _ocrResult is { Lines.Count: > 0 };
-            MergeFieldButton.IsEnabled = OcrList.SelectedItems.Count >= 2;
-            UnmergeFieldButton.IsEnabled = OcrList.SelectedItems.Cast<OcrLine>().Any(x => !string.IsNullOrWhiteSpace(x.LogicalFieldId));
-            SaveTemplateButton.IsEnabled = _ocrResult is { Lines.Count: > 0 };
         }
     }
 
     private void SetBusyUi(bool busy, string message)
     {
-        BusyOverlay.Visibility = busy ? Visibility.Visible : Visibility.Collapsed;
-        BusyText.Text = message;
-        PdfViewer.IsEnabled = !busy;
-        ToolbarGrid.IsEnabled = !busy;
-        PdfTabs.IsEnabled = !busy;
-        OpenPdfButton.IsEnabled = !busy;
-        ExportButton.IsEnabled = !busy && _document is not null && _selections.Count > 0;
-        OcrButton.IsEnabled = !busy && _document is not null && _selections.Count > 0;
-        CopyAllButton.IsEnabled = !busy && _ocrResult is { Lines.Count: > 0 };
-        MergeFieldButton.IsEnabled = !busy && OcrList.SelectedItems.Count >= 2;
-        UnmergeFieldButton.IsEnabled = !busy && OcrList.SelectedItems.Cast<OcrLine>().Any(x => !string.IsNullOrWhiteSpace(x.LogicalFieldId));
-        SaveTemplateButton.IsEnabled = !busy && _ocrResult is { Lines.Count: > 0 };
+        _globalBusyMessage = busy ? message : string.Empty;
+        ApplyBusyUi();
+    }
+
+    private void ApplyBusyUi()
+    {
+        var tabBusy = _activeTab?.IsBusy == true;
+        var effectiveBusy = _busy || tabBusy;
+        BusyOverlay.Visibility = effectiveBusy ? Visibility.Visible : Visibility.Collapsed;
+        BusyText.Text = _busy ? _globalBusyMessage : (_activeTab?.BusyMessage ?? string.Empty);
+        PdfViewer.IsEnabled = !effectiveBusy;
+        ToolbarGrid.IsEnabled = !effectiveBusy;
+
+        // A background OCR job only locks its own tab. The top tab strip remains usable,
+        // so the user can continue preparing or reviewing another PDF while OCR runs.
+        PdfTabs.IsEnabled = !_busy;
+        OpenPdfButton.IsEnabled = !_busy;
+        ModelFolderButton.IsEnabled = !_busy && !_tabs.Any(tab => tab.IsBusy);
+        ExportButton.IsEnabled = !effectiveBusy && _document is not null && _selections.Count > 0;
+        OcrButton.IsEnabled = !effectiveBusy && _document is not null && _selections.Count > 0;
+        CopyAllButton.IsEnabled = !effectiveBusy && _ocrResult is { Lines.Count: > 0 };
+        MergeFieldButton.IsEnabled = !effectiveBusy && OcrList.SelectedItems.Count >= 2;
+        UnmergeFieldButton.IsEnabled = !effectiveBusy && OcrList.SelectedItems.Cast<OcrLine>().Any(x => !string.IsNullOrWhiteSpace(x.LogicalFieldId));
+        SaveTemplateButton.IsEnabled = !effectiveBusy && _ocrResult is { Lines.Count: > 0 };
     }
 
     private void SetStatus(string text, bool error = false)
@@ -1174,7 +1258,8 @@ public partial class MainWindow : Window
 
             _operationCts?.Cancel();
             _operationCts?.Dispose();
-            _ocrService?.Dispose();
+            foreach (var cts in _tabOcrOperations.Values) cts.Cancel();
+            if (_tabOcrOperations.Count == 0) _ocrService?.Dispose();
         }
         catch
         {

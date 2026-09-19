@@ -52,7 +52,7 @@
                             <TextBlock x:Name="ModelBadgeText" Text="正在检查 PP-OCRv6..." Foreground="White" FontWeight="SemiBold" FontSize="13"/>
                         </StackPanel>
                     </Border>
-                    <Button Style="{StaticResource SecondaryButtonStyle}" Content="模型目录" Click="ModelFolder_Click"/>
+                    <Button x:Name="ModelFolderButton" Style="{StaticResource SecondaryButtonStyle}" Content="模型目录" Click="ModelFolder_Click"/>
                 </StackPanel>
             </Grid>
         </Border>
@@ -94,6 +94,8 @@
                                         <ColumnDefinition Width="*"/>
                                         <ColumnDefinition Width="Auto"/>
                                         <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
                                     <Border Width="20" Height="20" CornerRadius="6" Background="{DynamicResource AccentSoftBrush}" VerticalAlignment="Center">
                                         <TextBlock Text="QC" FontSize="9" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -101,10 +103,18 @@
                                     <TextBlock Grid.Column="1" Text="{Binding ShortName}" Margin="8,0" VerticalAlignment="Center"
                                                FontSize="13.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"
                                                ToolTip="{Binding FullDisplayName}" ToolTipService.ShowDuration="30000"/>
-                                    <Border x:Name="TaskResultBadge" Grid.Column="2" Padding="6,2" Margin="2,0,3,0" CornerRadius="8" Visibility="Collapsed">
+                                    <Border x:Name="TaskBusyBadge" Grid.Column="2" Padding="6,2" Margin="2,0,3,0" CornerRadius="8"
+                                            Background="{DynamicResource AccentSoftBrush}" Visibility="Collapsed" ToolTip="{Binding BusyMessage}">
+                                        <TextBlock Text="处理中" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                                    </Border>
+                                    <Border x:Name="TaskResultBadge" Grid.Column="3" Padding="6,2" Margin="2,0,3,0" CornerRadius="8" Visibility="Collapsed">
                                         <TextBlock x:Name="TaskResultText" Text="{Binding Result}" FontSize="10" FontWeight="Bold"/>
                                     </Border>
-                                    <Button Grid.Column="3" Width="28" Height="28" Padding="0" Style="{StaticResource GhostButtonStyle}"
+                                    <Border x:Name="TaskErrorBadge" Grid.Column="4" Padding="6,2" Margin="2,0,3,0" CornerRadius="8"
+                                            Background="{DynamicResource DangerSoftBrush}" Visibility="Collapsed" ToolTip="{Binding BackgroundErrorMessage}">
+                                        <TextBlock Text="错误" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource DangerBrush}"/>
+                                    </Border>
+                                    <Button x:Name="CloseInspectionTaskButton" Grid.Column="5" Width="28" Height="28" Padding="0" Style="{StaticResource GhostButtonStyle}"
                                             Click="CloseInspectionTab_Click" Tag="{Binding}" ToolTip="关闭此检测任务">
                                         <TextBlock Text="×" FontSize="17" VerticalAlignment="Center"/>
                                     </Button>
@@ -124,6 +134,14 @@
                                     <Setter TargetName="TaskResultBadge" Property="Visibility" Value="Visible"/>
                                     <Setter TargetName="TaskResultBadge" Property="Background" Value="{DynamicResource DangerSoftBrush}"/>
                                     <Setter TargetName="TaskResultText" Property="Foreground" Value="{DynamicResource DangerBrush}"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding IsBusy}" Value="True">
+                                    <Setter TargetName="TaskBusyBadge" Property="Visibility" Value="Visible"/>
+                                    <Setter TargetName="TaskResultBadge" Property="Visibility" Value="Collapsed"/>
+                                    <Setter TargetName="CloseInspectionTaskButton" Property="IsEnabled" Value="False"/>
+                                </DataTrigger>
+                                <DataTrigger Binding="{Binding HasBackgroundError}" Value="True">
+                                    <Setter TargetName="TaskErrorBadge" Property="Visibility" Value="Visible"/>
                                 </DataTrigger>
                             </DataTemplate.Triggers>
                         </DataTemplate>
@@ -172,7 +190,7 @@
                                 </DockPanel>
                                 <TextBlock Text="result.json 提供经校对的标准文字和坐标；roi.png 提供视觉定位模板。两者属于同一个模板包。"
                                            Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="12"/>
-                                <Button Style="{StaticResource PrimaryButtonStyle}" Margin="0,10,0,0" Click="SelectTemplate_Click">
+                                <Button x:Name="SelectTemplateButton" Style="{StaticResource PrimaryButtonStyle}" Margin="0,10,0,0" Click="SelectTemplate_Click">
                                     <StackPanel Orientation="Horizontal"><TextBlock Text="▣" Margin="0,0,8,0"/><TextBlock Text="选择模板包"/></StackPanel>
                                 </Button>
                                 <TextBlock x:Name="TemplatePathText" Text="未选择" Margin="0,8,0,0" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" FontSize="12" Foreground="{DynamicResource MutedForegroundBrush}" ToolTip="{Binding RelativeSource={RelativeSource Self}, Path=Text}"/>
@@ -189,7 +207,7 @@
                                 </DockPanel>
                                 <TextBlock Text="支持 BMP / PNG / JPG / TIFF，也可以直接把图片拖进窗口。"
                                            Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="12"/>
-                                <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,10,0,0" Click="SelectImage_Click">
+                                <Button x:Name="SelectImageButton" Style="{StaticResource SecondaryButtonStyle}" Margin="0,10,0,0" Click="SelectImage_Click">
                                     <StackPanel Orientation="Horizontal"><TextBlock Text="▧" Margin="0,0,8,0"/><TextBlock Text="选择实拍图"/></StackPanel>
                                 </Button>
                                 <TextBlock x:Name="ImagePathText" Text="未选择" Margin="0,8,0,0" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" FontSize="12" Foreground="{DynamicResource MutedForegroundBrush}" ToolTip="{Binding RelativeSource={RelativeSource Self}, Path=Text}"/>
