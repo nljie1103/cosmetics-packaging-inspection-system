@@ -1,5 +1,5 @@
 #define MyAppName "Packaging Print Inspector"
-#define MyAppVersion "0.4.6"
+#define MyAppVersion "0.4.7"
 #define MyAppPublisher "Course Project"
 #define MyAppExeName "PackagingPrintInspector.exe"
 

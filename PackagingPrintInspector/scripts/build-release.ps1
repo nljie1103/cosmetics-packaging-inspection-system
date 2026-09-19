@@ -11,7 +11,7 @@ $PublishDir = Join-Path $ProjectRoot "publish"
 $ReleaseRoot = Join-Path $ProjectRoot "release"
 $PortableDir = Join-Path $ReleaseRoot "portable"
 $InstallerDir = Join-Path $ReleaseRoot "installer"
-$Version = "0.4.6"
+$Version = "0.4.7"
 $ExeName = "PackagingPrintInspector.exe"
 $PortableZip = Join-Path $PortableDir "PackagingPrintInspector-v$Version-win-x64-portable.zip"
 

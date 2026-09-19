@@ -1,4 +1,9 @@
-## v0.4.6
+## v0.4.7
+
+- Fixed read-only EffectiveText WPF binding crash.
+- Prevented recursive global error dialogs.
+
+## v0.4.7
 
 - 新增 OCR 标准文字校对：保留原始 OCR 文本，同时保存人工确认的 `standardText`，检测软件优先使用经校对标准。
 - OCR 截图裁剪增加安全边距，降低字符边缘被截断导致的 `兔/免`、`0/O`、漏首字等不稳定识别。

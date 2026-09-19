@@ -367,7 +367,7 @@
                                             </StackPanel>
                                             <TextBlock Margin="0,5,0,0" TextWrapping="Wrap">
                                                 <Run Text="标准：" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="12"/>
-                                                <Run Text="{Binding EffectiveText}" FontSize="16" FontWeight="SemiBold"/>
+                                                <Run Text="{Binding EffectiveText, Mode=OneWay}" FontSize="16" FontWeight="SemiBold"/>
                                             </TextBlock>
                                             <TextBlock Margin="0,3,0,0" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource MutedForegroundBrush}">
                                                 <Run Text="OCR 原文："/><Run Text="{Binding Text}"/>

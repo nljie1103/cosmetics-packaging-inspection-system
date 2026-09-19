@@ -1,7 +1,7 @@
-Shared development model folder.
+共享开发模型目录
 
-Put both model folders here:
-  det-medium\inference.onnx
-  rec-medium\inference.onnx
+请放置：
+模型\det-medium\inference.onnx
+模型\rec-medium\inference.onnx
 
-The release scripts discover this bundle structurally, so the workspace may be moved or renamed.
+两个软件的 build-release.bat 会从工作区向上自动发现该模型包，并在发布时复制到各自的 publish\Models 中。
