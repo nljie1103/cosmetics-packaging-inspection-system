@@ -1,4 +1,4 @@
-Packaging Print Inspector v0.4.7
+Packaging Print Inspector v0.4.8
 
 1. 本项目与 PDF Template Manager 共用一套 PP-OCRv6 Det + Rec 模型。
 2. 源码中不再依赖固定盘符、Windows 用户名或旧课堂目录。

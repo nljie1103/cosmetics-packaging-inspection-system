@@ -9,8 +9,8 @@ Recommended clean workspace layout:
   Models-or-shared-model-folder\
     det-medium\inference.onnx
     rec-medium\inference.onnx
-  PDF-template-manager\PdfTemplateManager-v0.4.7\
-  print-inspector\PackagingPrintInspector-v0.4.7\
+  PDF-template-manager\PdfTemplateManager-v0.4.8\
+  print-inspector\PackagingPrintInspector-v0.4.8\
 
 The shared model folder name is NOT hard-coded. build-release.bat discovers a nearby
 folder that structurally contains both Det and Rec ONNX models. You can also pass:

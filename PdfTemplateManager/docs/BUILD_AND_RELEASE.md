@@ -1,4 +1,4 @@
-# PDF Template Manager v0.4.7 · Build & Release
+# PDF Template Manager v0.4.8 · Build & Release
 
 ## 1. 开发机要求
 
@@ -21,8 +21,8 @@ setup-build-tools.bat
 ├─ 模型/
 │  ├─ det-medium/
 │  └─ rec-medium/
-├─ PDF印刷模板管理软件/PdfTemplateManager-v0.4.7/
-└─ 实时印刷质量检测软件/PackagingPrintInspector-v0.4.7/
+├─ PDF印刷模板管理软件/PdfTemplateManager-v0.4.8/
+└─ 实时印刷质量检测软件/PackagingPrintInspector-v0.4.8/
 ```
 
 `build-release.bat` 会按模型结构自动发现共享模型，不依赖“模型”这个中文名称。
@@ -64,9 +64,9 @@ publish/
 
 release/
 ├─ portable/
-│  └─ PdfTemplateManager-v0.4.7-win-x64-portable.zip
+│  └─ PdfTemplateManager-v0.4.8-win-x64-portable.zip
 └─ installer/
-   └─ PdfTemplateManager-Setup-v0.4.7-x64.exe
+   └─ PdfTemplateManager-Setup-v0.4.8-x64.exe
 ```
 
 `publish` 是完整运行目录，不能只取其中一个 EXE 发给别人。

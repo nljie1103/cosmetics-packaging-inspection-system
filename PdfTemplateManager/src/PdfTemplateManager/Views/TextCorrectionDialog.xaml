@@ -2,35 +2,86 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="校对标准文字"
-        Width="520" Height="300"
-        ResizeMode="NoResize"
+        Width="560" Height="380"
+        MinWidth="420" MinHeight="300"
+        ResizeMode="CanResizeWithGrip"
         WindowStartupLocation="CenterOwner"
         Background="{DynamicResource BackgroundBrush}"
         ShowInTaskbar="False">
-    <Grid Margin="22">
+    <Grid Margin="18">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
-        <TextBlock Text="校对标准文字" Style="{StaticResource SectionTitleStyle}"/>
-        <TextBlock Grid.Row="1"
-                   Text="OCR 原文会永久保留用于追溯；检测软件比较的是下面经确认的“标准文字”。"
-                   Style="{StaticResource MutedTextStyle}" TextWrapping="Wrap" Margin="0,7,0,14"/>
-        <TextBlock Grid.Row="2" Text="OCR 原文" FontWeight="SemiBold" Margin="0,0,0,5"/>
-        <Border Grid.Row="3" Padding="10" CornerRadius="7" Background="{DynamicResource SubtleBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
-            <TextBlock x:Name="RawTextBlock" TextWrapping="Wrap"/>
+
+        <!-- The editor area scrolls when the dialog is short or Windows display scaling is large. -->
+        <ScrollViewer Grid.Row="0"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Disabled"
+                      CanContentScroll="True">
+            <Grid Margin="2,2,8,4">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock Text="校对标准文字" Style="{StaticResource SectionTitleStyle}"/>
+                <TextBlock Grid.Row="1"
+                           Text="OCR 原文会永久保留用于追溯；检测软件比较的是下面经确认的“标准文字”。"
+                           Style="{StaticResource MutedTextStyle}"
+                           TextWrapping="Wrap"
+                           Margin="0,7,0,14"/>
+
+                <TextBlock Grid.Row="2" Text="OCR 原文" FontWeight="SemiBold" Margin="0,0,0,5"/>
+                <Border Grid.Row="3"
+                        Padding="10"
+                        CornerRadius="7"
+                        Background="{DynamicResource SubtleBrush}"
+                        BorderBrush="{DynamicResource BorderBrush}"
+                        BorderThickness="1">
+                    <TextBlock x:Name="RawTextBlock" TextWrapping="Wrap"/>
+                </Border>
+
+                <TextBlock Grid.Row="4" Text="标准文字" FontWeight="SemiBold" Margin="0,14,0,6"/>
+                <TextBox Grid.Row="5"
+                         x:Name="StandardTextBox"
+                         MinHeight="52"
+                         MaxHeight="180"
+                         AcceptsReturn="True"
+                         TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto"
+                         VerticalContentAlignment="Center"
+                         Style="{StaticResource ModernTextBoxStyle}"/>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- Keep actions outside the scroll area so they remain visible at small window sizes. -->
+        <Border Grid.Row="1"
+                Margin="0,12,0,0"
+                Padding="0,10,0,0"
+                BorderBrush="{DynamicResource BorderBrush}"
+                BorderThickness="0,1,0,0">
+            <WrapPanel HorizontalAlignment="Right" VerticalAlignment="Center">
+                <Button Content="恢复 OCR 原文"
+                        Style="{StaticResource GhostButtonStyle}"
+                        MinWidth="118"
+                        Margin="0,0,8,6"
+                        Click="Restore_Click"/>
+                <Button Content="取消"
+                        Style="{StaticResource SecondaryButtonStyle}"
+                        MinWidth="86"
+                        Margin="0,0,8,6"
+                        Click="Cancel_Click"/>
+                <Button Content="保存校对"
+                        Style="{StaticResource PrimaryButtonStyle}"
+                        MinWidth="104"
+                        Margin="0,0,0,6"
+                        Click="Ok_Click"/>
+            </WrapPanel>
         </Border>
-        <TextBlock Grid.Row="4" Text="标准文字" FontWeight="SemiBold" Margin="0,14,0,6"/>
-        <TextBox Grid.Row="5" x:Name="StandardTextBox" Height="44" VerticalAlignment="Top" Style="{StaticResource ModernTextBoxStyle}"/>
-        <StackPanel Grid.Row="6" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,18,0,0">
-            <Button Content="恢复 OCR 原文" Style="{StaticResource GhostButtonStyle}" Width="118" Click="Restore_Click"/>
-            <Button Content="取消" Style="{StaticResource SecondaryButtonStyle}" Width="86" Margin="8,0,0,0" Click="Cancel_Click"/>
-            <Button Content="保存校对" Style="{StaticResource PrimaryButtonStyle}" Width="104" Margin="8,0,0,0" Click="Ok_Click"/>
-        </StackPanel>
     </Grid>
 </Window>

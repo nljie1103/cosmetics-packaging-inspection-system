@@ -1,4 +1,4 @@
-# Runtime fixes v0.4.7
+# Runtime fixes v0.4.8
 
 - Fixed the OCR result list binding for the read-only `OcrLine.EffectiveText` property by explicitly using `Mode=OneWay`.
 - Hardened the WPF dispatcher exception handler so binding exceptions cannot recursively open unlimited modal error dialogs.

@@ -1,8 +1,8 @@
-## v0.4.7
+## v0.4.8
 
 - Alignment release; retains v0.4.6 inspection behavior and safety fixes.
 
-## v0.4.7
+## v0.4.8
 
 - 左侧“检测任务”工作流区域改为独立纵向滚动，小屏幕和缩小窗口时不再裁掉下方按钮。
 - 检测时新增“模板坐标引导 OCR”：定位校正后，按模板已知文字坐标再次裁图识别，降低自由检测框裁切造成的假 NG。

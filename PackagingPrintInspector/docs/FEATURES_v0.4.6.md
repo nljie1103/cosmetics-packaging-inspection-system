@@ -1,4 +1,4 @@
-# PackagingPrintInspector v0.4.7
+# PackagingPrintInspector v0.4.8
 
 ## 小屏幕布局
 

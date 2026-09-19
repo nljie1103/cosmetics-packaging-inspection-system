@@ -1,6 +1,6 @@
 # Current static validation
 
-Current release: **v0.4.7**.
+Current release: **v0.4.8**.
 
 - No developer-specific absolute path is present in runtime/build code.
 - Shared model discovery is structural and independent of drive letter, user name, or folder language.
