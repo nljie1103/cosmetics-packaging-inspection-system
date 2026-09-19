@@ -1,4 +1,4 @@
-﻿PDF Template Manager v0.4.4
+PDF Template Manager v0.4.5
 
 1. 将本项目放入整理好的“化妆品外包装印刷质量检测软件系统”工作区中。
 2. 工作区只需要保留一份共享 PP-OCRv6 Det + Rec 模型；项目不再依赖任何固定盘符、用户名或旧绝对路径。

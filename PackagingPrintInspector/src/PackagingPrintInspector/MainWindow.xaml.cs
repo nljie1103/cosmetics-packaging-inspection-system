@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Input;
@@ -198,13 +198,17 @@ public partial class MainWindow : Window
             if (ocr.Lines.Count == 0)
                 throw new InvalidOperationException("定位区域内没有识别到文字。请检查模板定位是否正确、实拍图是否清晰。 ");
 
-            SetBusy(true, "步骤 3/4 · 正在逐行比对标准文字...");
             var templateSize = ImageSourceHelper.GetPixelSize(_template.RoiImagePath);
+            SetBusy(true, "步骤 3/4 · 正在按模板坐标复核 OCR 并逐项比对...");
+            var guidedLines = await _ocrService.RecognizeGuidedAsync(
+                aligned, _template.VisualLines, templateSize.Width, templateSize.Height);
+            AppLogger.Info($"Template-guided OCR returned. lines={guidedLines.Count}");
+
             var comparisons = _comparisonService.Compare(
                 _template.VisualLinesForComparison, _template.LogicalFieldExpectations, _template.ReferenceExpectations,
                 templateSize.Width, templateSize.Height,
                 ocr.Lines, ocr.ImageWidth, ocr.ImageHeight,
-                _currentLocalization);
+                _currentLocalization, guidedLines);
 
             sw.Stop();
             var required = comparisons.Where(x => x.TemplateText != "（模板无此文字）").ToList();

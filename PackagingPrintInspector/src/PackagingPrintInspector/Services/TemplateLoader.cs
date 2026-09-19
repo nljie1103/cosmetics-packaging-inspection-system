@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using PackagingPrintInspector.Models;
 
 namespace PackagingPrintInspector.Services;
@@ -65,7 +65,7 @@ public sealed class TemplateLoader
         var notes = new List<string>();
         foreach (var line in referenceLines)
         {
-            var text = line.Text?.Trim() ?? string.Empty;
+            var text = line.EffectiveText?.Trim() ?? string.Empty;
             if (string.IsNullOrWhiteSpace(text)) continue;
 
             var colon = FindColon(text);

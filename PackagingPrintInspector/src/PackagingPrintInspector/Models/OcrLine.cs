@@ -1,4 +1,4 @@
-﻿using System.Text.Json.Serialization;
+using System.Text.Json.Serialization;
 
 namespace PackagingPrintInspector.Models;
 
@@ -6,6 +6,7 @@ public sealed class OcrLine
 {
     public int Index { get; set; }
     public string Text { get; set; } = string.Empty;
+    public string StandardText { get; set; } = string.Empty;
     public double Confidence { get; set; }
     public List<double[]> Polygon { get; set; } = [];
     public string Image { get; set; } = string.Empty;
@@ -20,6 +21,9 @@ public sealed class OcrLine
 
     public string PolygonCoordinateSystem { get; set; } = "ROI pixels, origin at ROI top-left";
     public List<NormalizedPoint> PageNormalizedPolygon { get; set; } = [];
+
+    [JsonIgnore]
+    public string EffectiveText => string.IsNullOrWhiteSpace(StandardText) ? Text : StandardText.Trim();
 
     [JsonIgnore]
     public PixelBoundingBox BoundingBox

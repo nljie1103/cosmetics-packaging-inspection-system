@@ -1,4 +1,4 @@
-﻿using System.Text.Json.Serialization;
+using System.Text.Json.Serialization;
 
 namespace PdfTemplateManager.Models;
 
@@ -6,6 +6,8 @@ public sealed class OcrLine
 {
     public int Index { get; set; }
     public string Text { get; set; } = string.Empty;
+    // Human-verified standard text. When blank, consumers fall back to raw OCR Text.
+    public string StandardText { get; set; } = string.Empty;
     public double Confidence { get; set; }
     public List<double[]> Polygon { get; set; } = [];
     public string Image { get; set; } = string.Empty;
@@ -43,6 +45,12 @@ public sealed class OcrLine
     }
 
     public List<NormalizedPoint> PageNormalizedPolygon { get; set; } = [];
+
+    [JsonIgnore]
+    public string EffectiveText => string.IsNullOrWhiteSpace(StandardText) ? Text : StandardText.Trim();
+
+    [JsonIgnore]
+    public bool IsTextCorrected => !string.IsNullOrWhiteSpace(StandardText) && !string.Equals(StandardText.Trim(), Text.Trim(), StringComparison.Ordinal);
 
     [JsonIgnore]
     public string RegionBadgeText => $"区域 {RegionIndex} · {(RegionRole == TemplateRegionRoles.VisualTemplate ? "定位模板" : "参考文字")}";

@@ -1,9 +1,9 @@
-﻿<Window x:Class="PackagingPrintInspector.MainWindow"
+<Window x:Class="PackagingPrintInspector.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:PackagingPrintInspector.Controls"
         Title="Packaging Print Inspector"
-        Width="1560" Height="920" MinWidth="1220" MinHeight="740"
+        Width="1560" Height="920" MinWidth="1220" MinHeight="600"
         WindowStartupLocation="CenterScreen"
         Background="{DynamicResource BackgroundBrush}"
         Foreground="{DynamicResource ForegroundBrush}"
@@ -149,68 +149,62 @@
                 <ColumnDefinition Width="390"/>
             </Grid.ColumnDefinitions>
 
-            <!-- Left: workflow controls, visually different from template authoring software -->
-            <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="16">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-
-                    <StackPanel>
-                        <TextBlock Text="检测任务" Style="{StaticResource SectionTitleStyle}"/>
-                        <TextBlock Text="先载入模板包，再载入实拍图。模板包由第一个软件导出，至少包含 result.json 与 roi.png。"
-                                   Margin="0,5,0,0" TextWrapping="Wrap" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="13"/>
-                    </StackPanel>
-
-                    <Border Grid.Row="1" Margin="0,16,0,0" Padding="12" CornerRadius="10" Background="{DynamicResource SubtleBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+            <!-- Left: workflow controls. Entire panel scrolls on small screens/windows. -->
+            <Border Grid.Column="0" Style="{StaticResource CardStyle}" Padding="0" ClipToBounds="True">
+                <ScrollViewer VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled"
+                              PanningMode="VerticalFirst"
+                              CanContentScroll="False">
+                    <StackPanel Margin="16">
                         <StackPanel>
-                            <DockPanel>
-                                <Border Width="26" Height="26" CornerRadius="13" Background="{DynamicResource PrimaryBrush}" Margin="0,0,9,0">
-                                    <TextBlock Text="1" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13"/>
-                                </Border>
-                                <TextBlock Text="标准模板包" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                            </DockPanel>
-                            <TextBlock Text="result.json 提供标准文字和坐标；roi.png 提供视觉定位模板。两者属于同一个模板包。"
-                                       Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="12"/>
-                            <Button Style="{StaticResource PrimaryButtonStyle}" Margin="0,10,0,0" Click="SelectTemplate_Click">
-                                <StackPanel Orientation="Horizontal"><TextBlock Text="▣" Margin="0,0,8,0"/><TextBlock Text="选择模板包"/></StackPanel>
-                            </Button>
-                            <TextBlock x:Name="TemplatePathText" Text="未选择" Margin="0,8,0,0" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" FontSize="12" Foreground="{DynamicResource MutedForegroundBrush}" ToolTip="{Binding RelativeSource={RelativeSource Self}, Path=Text}"/>
+                            <TextBlock Text="检测任务" Style="{StaticResource SectionTitleStyle}"/>
+                            <TextBlock Text="先载入模板包，再载入实拍图。模板包由第一个软件导出，至少包含 result.json 与 roi.png。"
+                                       Margin="0,5,0,0" TextWrapping="Wrap" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="13"/>
                         </StackPanel>
-                    </Border>
 
-                    <Border Grid.Row="2" Margin="0,12,0,0" Padding="12" CornerRadius="10" Background="{DynamicResource SubtleBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
-                        <StackPanel>
-                            <DockPanel>
-                                <Border Width="26" Height="26" CornerRadius="13" Background="{DynamicResource AccentBrush}" Margin="0,0,9,0">
-                                    <TextBlock Text="2" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13"/>
-                                </Border>
-                                <TextBlock Text="实拍图像" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                            </DockPanel>
-                            <TextBlock Text="支持 BMP / PNG / JPG / TIFF，也可以直接把图片拖进窗口。"
-                                       Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="12"/>
-                            <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,10,0,0" Click="SelectImage_Click">
-                                <StackPanel Orientation="Horizontal"><TextBlock Text="▧" Margin="0,0,8,0"/><TextBlock Text="选择实拍图"/></StackPanel>
-                            </Button>
-                            <TextBlock x:Name="ImagePathText" Text="未选择" Margin="0,8,0,0" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" FontSize="12" Foreground="{DynamicResource MutedForegroundBrush}" ToolTip="{Binding RelativeSource={RelativeSource Self}, Path=Text}"/>
-                        </StackPanel>
-                    </Border>
+                        <Border Margin="0,16,0,0" Padding="12" CornerRadius="10" Background="{DynamicResource SubtleBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                            <StackPanel>
+                                <DockPanel>
+                                    <Border Width="26" Height="26" CornerRadius="13" Background="{DynamicResource PrimaryBrush}" Margin="0,0,9,0">
+                                        <TextBlock Text="1" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13"/>
+                                    </Border>
+                                    <TextBlock Text="标准模板包" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <TextBlock Text="result.json 提供经校对的标准文字和坐标；roi.png 提供视觉定位模板。两者属于同一个模板包。"
+                                           Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="12"/>
+                                <Button Style="{StaticResource PrimaryButtonStyle}" Margin="0,10,0,0" Click="SelectTemplate_Click">
+                                    <StackPanel Orientation="Horizontal"><TextBlock Text="▣" Margin="0,0,8,0"/><TextBlock Text="选择模板包"/></StackPanel>
+                                </Button>
+                                <TextBlock x:Name="TemplatePathText" Text="未选择" Margin="0,8,0,0" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" FontSize="12" Foreground="{DynamicResource MutedForegroundBrush}" ToolTip="{Binding RelativeSource={RelativeSource Self}, Path=Text}"/>
+                            </StackPanel>
+                        </Border>
 
-                    <Button x:Name="DetectButton" Grid.Row="3" Style="{StaticResource AccentButtonStyle}" Height="50" Margin="0,16,0,0" IsEnabled="False" Click="Detect_Click">
-                        <StackPanel Orientation="Horizontal"><TextBlock Text="◎" FontSize="18" Margin="0,0,8,0"/><TextBlock Text="开始自动检测" FontSize="16"/></StackPanel>
-                    </Button>
+                        <Border Margin="0,12,0,0" Padding="12" CornerRadius="10" Background="{DynamicResource SubtleBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                            <StackPanel>
+                                <DockPanel>
+                                    <Border Width="26" Height="26" CornerRadius="13" Background="{DynamicResource AccentBrush}" Margin="0,0,9,0">
+                                        <TextBlock Text="2" Foreground="White" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="13"/>
+                                    </Border>
+                                    <TextBlock Text="实拍图像" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <TextBlock Text="支持 BMP / PNG / JPG / TIFF，也可以直接把图片拖进窗口。"
+                                           Margin="0,8,0,0" TextWrapping="Wrap" Foreground="{DynamicResource MutedForegroundBrush}" FontSize="12"/>
+                                <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,10,0,0" Click="SelectImage_Click">
+                                    <StackPanel Orientation="Horizontal"><TextBlock Text="▧" Margin="0,0,8,0"/><TextBlock Text="选择实拍图"/></StackPanel>
+                                </Button>
+                                <TextBlock x:Name="ImagePathText" Text="未选择" Margin="0,8,0,0" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" FontSize="12" Foreground="{DynamicResource MutedForegroundBrush}" ToolTip="{Binding RelativeSource={RelativeSource Self}, Path=Text}"/>
+                            </StackPanel>
+                        </Border>
 
-                    <StackPanel Grid.Row="5">
-                        <Separator Margin="0,12,0,12" Background="{DynamicResource BorderBrush}"/>
+                        <Button x:Name="DetectButton" Style="{StaticResource AccentButtonStyle}" Height="50" Margin="0,16,0,0" IsEnabled="False" Click="Detect_Click">
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="◎" FontSize="18" Margin="0,0,8,0"/><TextBlock Text="开始自动检测" FontSize="16"/></StackPanel>
+                        </Button>
+
+                        <Separator Margin="0,16,0,12" Background="{DynamicResource BorderBrush}"/>
                         <Button x:Name="ReportButton" Style="{StaticResource SecondaryButtonStyle}" IsEnabled="False" Click="ExportReport_Click" Content="导出 PDF 检测报告"/>
-                        <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,8,0,0" Click="History_Click" Content="浏览检测历史"/>
+                        <Button Style="{StaticResource SecondaryButtonStyle}" Margin="0,8,0,4" Click="History_Click" Content="浏览检测历史"/>
                     </StackPanel>
-                </Grid>
+                </ScrollViewer>
             </Border>
 
             <!-- Center: image inspection canvas -->

@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Text;
 using PackagingPrintInspector.Models;
 
@@ -17,40 +17,57 @@ public sealed class LineComparisonService
         IReadOnlyList<OcrLine> actualLines,
         int actualWidth,
         int actualHeight,
-        LocalizationResult localization)
+        LocalizationResult localization,
+        IReadOnlyList<OcrLine>? guidedLines = null)
     {
         var remaining = new HashSet<int>(Enumerable.Range(0, actualLines.Count));
+        var guidedByTemplateIndex = (guidedLines ?? [])
+            .GroupBy(x => x.Index)
+            .ToDictionary(g => g.Key, g => g.OrderByDescending(x => x.Confidence).First());
         var result = new List<LineComparison>();
 
-        // 1) Compare the visual-template lines. These are the labels/text physically present in roi.png.
+        // 1) Compare visual-template text. Prefer template-guided recognition at the known
+        // coordinate; this avoids a second free-form detector clipping characters such as
+        // "箱数/" into "数" after perspective rectification.
         foreach (var template in templateLines.OrderBy(x => x.Index))
         {
-            var bestIndex = -1;
-            var bestScore = double.NegativeInfinity;
+            var expectedText = template.EffectiveText;
+            OcrLine? matched = null;
             var bestSimilarity = 0.0;
             var bestGeometry = 0.0;
 
-            foreach (var i in remaining)
+            if (guidedByTemplateIndex.TryGetValue(template.Index, out var guided))
             {
-                var actual = actualLines[i];
-                var similarity = TextSimilarity(template.Text, actual.Text);
-                var geometry = GeometrySimilarity(template, templateWidth, templateHeight, actual, actualWidth, actualHeight);
-                var combined = 0.72 * similarity + 0.28 * geometry;
-                if (combined <= bestScore) continue;
-                bestScore = combined;
-                bestIndex = i;
-                bestSimilarity = similarity;
-                bestGeometry = geometry;
+                matched = guided;
+                bestSimilarity = TextSimilarity(expectedText, guided.Text);
+                bestGeometry = 1.0;
+                ConsumeNearestFreeObservation(template, templateWidth, templateHeight, actualLines, actualWidth, actualHeight, remaining);
+            }
+            else
+            {
+                var bestIndex = -1;
+                var bestScore = double.NegativeInfinity;
+                foreach (var i in remaining)
+                {
+                    var actual = actualLines[i];
+                    var similarity = TextSimilarity(expectedText, actual.Text);
+                    var geometry = GeometrySimilarity(template, templateWidth, templateHeight, actual, actualWidth, actualHeight);
+                    var combined = 0.72 * similarity + 0.28 * geometry;
+                    if (combined <= bestScore) continue;
+                    bestScore = combined;
+                    bestIndex = i;
+                    bestSimilarity = similarity;
+                    bestGeometry = geometry;
+                }
+
+                if (bestIndex >= 0 && bestScore >= 0.42)
+                {
+                    matched = actualLines[bestIndex];
+                    remaining.Remove(bestIndex);
+                }
             }
 
-            OcrLine? matched = null;
-            if (bestIndex >= 0 && bestScore >= 0.42)
-            {
-                matched = actualLines[bestIndex];
-                remaining.Remove(bestIndex);
-            }
-
-            var normalizedTemplate = NormalizeText(template.Text);
+            var normalizedTemplate = NormalizeText(expectedText);
             var normalizedActual = NormalizeText(matched?.Text ?? string.Empty);
             var exact = normalizedTemplate.Length > 0 && AreEquivalentFixedLabels(normalizedTemplate, normalizedActual);
             var threshold = normalizedTemplate.Length <= 4 ? 0.995 : SimilarityThreshold;
@@ -59,14 +76,14 @@ public sealed class LineComparisonService
             result.Add(new LineComparison
             {
                 Index = result.Count + 1,
-                TemplateText = template.Text,
+                TemplateText = expectedText,
                 ActualText = matched?.Text ?? "（未识别）",
                 Similarity = matched is null ? 0 : (exact ? 1.0 : bestSimilarity),
                 GeometryScore = matched is null ? 0 : bestGeometry,
                 TemplateConfidence = template.Confidence,
                 ActualConfidence = matched?.Confidence ?? 0,
                 IsMatch = isMatch,
-                ComparisonKind = "visual_text",
+                ComparisonKind = guidedByTemplateIndex.ContainsKey(template.Index) ? "visual_text_guided" : "visual_text",
                 ActualPolygonAligned = matched?.Polygon.Select(p => p.ToArray()).ToList() ?? [],
                 ActualPolygonOnSource = matched is null ? [] : LocalizationService.MapAlignedPolygonToSource(matched.Polygon, localization)
             });
@@ -77,8 +94,16 @@ public sealed class LineComparisonService
         foreach (var field in logicalFields)
         {
             var sourcePoints = field.SourceLines.SelectMany(x => x.Polygon).Where(p => p.Length >= 2).ToList();
+            var guidedSelected = field.SourceLines
+                .Select(line => guidedByTemplateIndex.TryGetValue(line.Index, out var guided) ? guided : null)
+                .Where(line => line is not null)
+                .Cast<OcrLine>()
+                .OrderBy(x => x.CenterY)
+                .ThenBy(x => x.CenterX)
+                .ToList();
+
             var selectedIndexes = new List<int>();
-            if (sourcePoints.Count > 0 && templateWidth > 0 && templateHeight > 0)
+            if (guidedSelected.Count == 0 && sourcePoints.Count > 0 && templateWidth > 0 && templateHeight > 0)
             {
                 var minX = sourcePoints.Min(p => p[0]) / templateWidth;
                 var maxX = sourcePoints.Max(p => p[0]) / templateWidth;
@@ -99,7 +124,7 @@ public sealed class LineComparisonService
 
             // Fallback: use the closest N OCR lines to the logical-field center if the region gate
             // was too strict because of slight rectification differences.
-            if (selectedIndexes.Count == 0 && field.SourceLines.Count > 0)
+            if (guidedSelected.Count == 0 && selectedIndexes.Count == 0 && field.SourceLines.Count > 0)
             {
                 var cx = field.SourceLines.Average(x => x.CenterX) / Math.Max(1, templateWidth);
                 var cy = field.SourceLines.Average(x => x.CenterY) / Math.Max(1, templateHeight);
@@ -118,13 +143,24 @@ public sealed class LineComparisonService
                     .ToList();
             }
 
-            var selected = selectedIndexes
-                .Distinct()
-                .Select(i => actualLines[i])
-                .OrderBy(x => x.CenterY)
-                .ThenBy(x => x.CenterX)
-                .ToList();
-            foreach (var i in selectedIndexes) remaining.Remove(i);
+            var selected = guidedSelected.Count > 0
+                ? guidedSelected
+                : selectedIndexes
+                    .Distinct()
+                    .Select(i => actualLines[i])
+                    .OrderBy(x => x.CenterY)
+                    .ThenBy(x => x.CenterX)
+                    .ToList();
+
+            if (guidedSelected.Count > 0)
+            {
+                foreach (var sourceLine in field.SourceLines)
+                    ConsumeNearestFreeObservation(sourceLine, templateWidth, templateHeight, actualLines, actualWidth, actualHeight, remaining);
+            }
+            else
+            {
+                foreach (var i in selectedIndexes) remaining.Remove(i);
+            }
 
             var actualText = selected.Count == 0 ? "（未识别）" : string.Concat(selected.Select(x => x.Text));
             var similarity = selected.Count == 0 ? 0 : TextSimilarity(field.Text, actualText);
@@ -264,6 +300,23 @@ public sealed class LineComparisonService
 
     private static string TrimTerminalDecorativePunctuation(string value)
         => value.TrimEnd('/', ':', ';', ',', '.', '·', '-', '_');
+
+    private static void ConsumeNearestFreeObservation(
+        OcrLine template, int templateWidth, int templateHeight,
+        IReadOnlyList<OcrLine> actualLines, int actualWidth, int actualHeight, HashSet<int> remaining)
+    {
+        if (remaining.Count == 0) return;
+        var nearest = remaining
+            .Select(i => new
+            {
+                Index = i,
+                Geometry = GeometrySimilarity(template, templateWidth, templateHeight, actualLines[i], actualWidth, actualHeight)
+            })
+            .OrderByDescending(x => x.Geometry)
+            .FirstOrDefault();
+        if (nearest is not null && nearest.Geometry >= 0.55)
+            remaining.Remove(nearest.Index);
+    }
 
     private static double GeometrySimilarity(OcrLine a, int aw, int ah, OcrLine b, int bw, int bh)
     {

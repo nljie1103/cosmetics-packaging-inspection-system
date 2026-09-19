@@ -1,8 +1,8 @@
-﻿namespace PdfTemplateManager.Models;
+namespace PdfTemplateManager.Models;
 
 public sealed class TemplateData
 {
-    public string Version { get; set; } = "2.0";
+    public string Version { get; set; } = "2.1";
     public string SourcePdf { get; set; } = string.Empty;
     public string SourcePdfPath { get; set; } = string.Empty;
     public int Page { get; set; }

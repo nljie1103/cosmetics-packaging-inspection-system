@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
@@ -573,7 +573,7 @@ public partial class MainWindow : Window
             var primary = regionData.First();
             var data = new TemplateData
             {
-                Version = "2.0",
+                Version = "2.1",
                 SourcePdf = Path.GetFileName(_document.Path),
                 SourcePdfPath = _document.Path,
                 Page = _pageIndex + 1,
@@ -734,7 +734,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        var defaultText = string.Concat(selected.Select(x => x.Text.Trim()));
+        var defaultText = string.Concat(selected.Select(x => x.EffectiveText.Trim()));
         var dialog = new LogicalFieldDialog(defaultText) { Owner = this };
         if (dialog.ShowDialog() != true) return;
 
@@ -799,10 +799,25 @@ public partial class MainWindow : Window
         SetStatus("已取消逻辑字段合并");
     }
 
+    private void EditOcrLine_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { DataContext: OcrLine line }) return;
+        var dialog = new TextCorrectionDialog(line.Text, line.EffectiveText) { Owner = this };
+        if (dialog.ShowDialog() != true) return;
+
+        line.StandardText = dialog.StandardText;
+        if (_activeTab is not null) _activeTab.TemplateSaved = false;
+        OcrList.Items.Refresh();
+        SetStatus(line.IsTextCorrected
+            ? $"第 {line.Index:000} 行已校对：{line.Text} → {line.StandardText}"
+            : $"第 {line.Index:000} 行标准文字已恢复 OCR 原文");
+        e.Handled = true;
+    }
+
     private void CopyOcrLine_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is not Button { DataContext: OcrLine line } || string.IsNullOrWhiteSpace(line.Text)) return;
-        CopyTextToClipboard(line.Text, $"已复制第 {line.Index:000} 行");
+        if (sender is not Button { DataContext: OcrLine line } || string.IsNullOrWhiteSpace(line.EffectiveText)) return;
+        CopyTextToClipboard(line.EffectiveText, $"已复制第 {line.Index:000} 行标准文字");
         e.Handled = true;
     }
 
@@ -810,9 +825,9 @@ public partial class MainWindow : Window
     {
         if (_ocrResult is not { Lines.Count: > 0 }) return;
         var text = string.Join(Environment.NewLine,
-            _ocrResult.Lines.Select(line => line.Text).Where(value => !string.IsNullOrWhiteSpace(value)));
+            _ocrResult.Lines.Select(line => line.EffectiveText).Where(value => !string.IsNullOrWhiteSpace(value)));
         if (string.IsNullOrWhiteSpace(text)) return;
-        CopyTextToClipboard(text, $"已复制全部 OCR 文字（{_ocrResult.Lines.Count} 行）");
+        CopyTextToClipboard(text, $"已复制全部标准文字（{_ocrResult.Lines.Count} 行）");
     }
 
     private void CopyTextToClipboard(string text, string successStatus)

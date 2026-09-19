@@ -1,4 +1,4 @@
-﻿using System.Diagnostics;
+using System.Diagnostics;
 using System.Runtime.InteropServices;
 using Microsoft.ML.OnnxRuntime;
 using Microsoft.ML.OnnxRuntime.Tensors;
@@ -98,6 +98,7 @@ public sealed class PaddleOcrService : IDisposable
             lines.Add(new OcrLine
             {
                 Text = text,
+                StandardText = text,
                 Confidence = confidence,
                 Polygon = box.Select(p => new[] { (double)p.X, (double)p.Y }).ToList(),
                 ImagePngBytes = pngBytes
@@ -263,9 +264,11 @@ public sealed class PaddleOcrService : IDisposable
         return map;
     }
 
-    private static Mat CropPerspective(Mat source, Point2f[] unordered)
+    private static Mat CropPerspective(Mat source, Point2f[] unordered, double horizontalPadRatio = 0.12, double verticalPadRatio = 0.06)
     {
-        var p = TextDetectionPostProcessor.OrderQuad(unordered);
+        var p = ExpandQuadForRecognition(
+            TextDetectionPostProcessor.OrderQuad(unordered),
+            source.Width, source.Height, horizontalPadRatio, verticalPadRatio);
         static double Distance(Point2f a, Point2f b) => Math.Sqrt(Math.Pow(a.X - b.X, 2) + Math.Pow(a.Y - b.Y, 2));
 
         var width = Math.Max(Distance(p[0], p[1]), Distance(p[2], p[3]));
@@ -294,6 +297,29 @@ public sealed class PaddleOcrService : IDisposable
         }
 
         return warped;
+    }
+
+    private static Point2f[] ExpandQuadForRecognition(
+        Point2f[] ordered, int sourceWidth, int sourceHeight, double horizontalPadRatio, double verticalPadRatio)
+    {
+        if (ordered.Length < 4 || sourceWidth <= 1 || sourceHeight <= 1) return ordered;
+
+        var cx = ordered.Average(p => (double)p.X);
+        var cy = ordered.Average(p => (double)p.Y);
+        var minX = ordered.Min(p => (double)p.X);
+        var maxX = ordered.Max(p => (double)p.X);
+        var minY = ordered.Min(p => (double)p.Y);
+        var maxY = ordered.Max(p => (double)p.Y);
+        var width = Math.Max(1.0, maxX - minX);
+        var height = Math.Max(1.0, maxY - minY);
+        var padX = Math.Max(6.0, width * horizontalPadRatio);
+        var padY = Math.Max(3.0, height * verticalPadRatio);
+        var scaleX = (width + padX * 2.0) / width;
+        var scaleY = (height + padY * 2.0) / height;
+
+        return ordered.Select(point => new Point2f(
+            (float)Math.Clamp(cx + (point.X - cx) * scaleX, 0, sourceWidth - 1),
+            (float)Math.Clamp(cy + (point.Y - cy) * scaleY, 0, sourceHeight - 1))).ToArray();
     }
 
     private static List<OcrLine> SortReadingOrder(List<OcrLine> source)

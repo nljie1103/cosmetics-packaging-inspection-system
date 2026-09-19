@@ -16,20 +16,21 @@
     <RootNamespace>PdfTemplateManager</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
-    <Version>0.4.4</Version>
-    <AssemblyVersion>0.4.4.0</AssemblyVersion>
-    <FileVersion>0.4.4.0</FileVersion>
+    <Version>0.4.5</Version>
+    <AssemblyVersion>0.4.5.0</AssemblyVersion>
+    <FileVersion>0.4.5.0</FileVersion>
     <Authors>Course Project</Authors>
     <Product>PDF Template Manager</Product>
   </PropertyGroup>
 
   <!-- Explicit WPF item declarations keep XAML code generation deterministic. -->
   <ItemGroup>
-    <None Remove="App.xaml;MainWindow.xaml;Controls\PdfViewerControl.xaml;Views\LogicalFieldDialog.xaml;Styles\*.xaml;Themes\*.xaml" />
+    <None Remove="App.xaml;MainWindow.xaml;Controls\PdfViewerControl.xaml;Views\LogicalFieldDialog.xaml;Views\TextCorrectionDialog.xaml;Styles\*.xaml;Themes\*.xaml" />
     <ApplicationDefinition Include="App.xaml" Generator="MSBuild:Compile" />
     <Page Include="MainWindow.xaml" Generator="MSBuild:Compile" />
     <Page Include="Controls\PdfViewerControl.xaml" Generator="MSBuild:Compile" />
     <Page Include="Views\LogicalFieldDialog.xaml" Generator="MSBuild:Compile" />
+    <Page Include="Views\TextCorrectionDialog.xaml" Generator="MSBuild:Compile" />
     <Page Include="Styles\*.xaml" Generator="MSBuild:Compile" />
     <Page Include="Themes\*.xaml" Generator="MSBuild:Compile" />
   </ItemGroup>
