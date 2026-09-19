@@ -76,11 +76,15 @@
                         MinWidth="86"
                         Margin="0,0,8,6"
                         Click="Cancel_Click"/>
-                <Button Content="保存校对"
-                        Style="{StaticResource PrimaryButtonStyle}"
+                <Button Style="{StaticResource PrimaryButtonStyle}"
+                        Foreground="#FFFFFF"
                         MinWidth="104"
                         Margin="0,0,0,6"
-                        Click="Ok_Click"/>
+                        Click="Ok_Click">
+                    <TextBlock Text="保存校对"
+                               Foreground="#FFFFFF"
+                               FontWeight="SemiBold"/>
+                </Button>
             </WrapPanel>
         </Border>
     </Grid>

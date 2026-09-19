@@ -1,0 +1,12 @@
+PdfTemplateManager v0.5.0 source package
+
+Clean repack.
+- Package root is PdfTemplateManager-v0.5.0\
+- build-release.bat is ASCII/CRLF and has no UTF-8 BOM.
+- Release script discovers a nearby shared PP-OCRv6 Det + Rec model bundle structurally.
+- Text correction dialog includes resizable/scrollable layout and high-contrast white text on the Save Correction button.
+- v0.5.0 keeps tab switching responsive while OCR is running.
+
+Expected shared model structure:
+  <workspace>\模型\det-medium\inference.onnx
+  <workspace>\模型\rec-medium\inference.onnx

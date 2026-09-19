@@ -11,7 +11,7 @@ $PublishDir = Join-Path $ProjectRoot "publish"
 $ReleaseRoot = Join-Path $ProjectRoot "release"
 $PortableDir = Join-Path $ReleaseRoot "portable"
 $InstallerDir = Join-Path $ReleaseRoot "installer"
-$Version = "0.4.9"
+$Version = "0.5.0"
 $ExeName = "PdfTemplateManager.exe"
 $PortableZip = Join-Path $PortableDir "PdfTemplateManager-v$Version-win-x64-portable.zip"
 

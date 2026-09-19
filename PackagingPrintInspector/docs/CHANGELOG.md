@@ -1,3 +1,8 @@
+## v0.5.0
+- 修复 v0.4.9 模板引导 OCR 总是覆盖自由 OCR、导致表格场景批量假 NG 的回归。
+- 改为自由 Det+Rec 主判定，模板引导 OCR 仅在缺失、低质量或明显裁字时保守兜底。
+- 保留后台检测队列和标签页可切换能力。
+
 ## v0.4.9
 - Inspection runs as a per-tab background task; users can switch to another task tab while detection continues.
 - Multiple requested detections are queued through one inspection gate, avoiding concurrent full-resolution OpenCV/ONNX memory spikes while keeping the UI productive.

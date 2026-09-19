@@ -26,45 +26,61 @@ public sealed class LineComparisonService
             .ToDictionary(g => g.Key, g => g.OrderByDescending(x => x.Confidence).First());
         var result = new List<LineComparison>();
 
-        // 1) Compare visual-template text. Prefer template-guided recognition at the known
-        // coordinate; this avoids a second free-form detector clipping characters such as
-        // "箱数/" into "数" after perspective rectification.
+        // 1) Compare visual-template text. Free-form Det+Rec remains the primary observation
+        // because its detector produces tight, text-shaped crops. Template-guided Rec is a
+        // conservative fallback only for missing/clipped observations (for example "箱数/" -> "数").
+        // Never let a worse guided read override a good free-form read.
         foreach (var template in templateLines.OrderBy(x => x.Index))
         {
             var expectedText = template.EffectiveText;
-            OcrLine? matched = null;
-            var bestSimilarity = 0.0;
-            var bestGeometry = 0.0;
+            var free = FindBestFreeObservation(
+                template, expectedText, templateWidth, templateHeight,
+                actualLines, actualWidth, actualHeight, remaining);
 
-            if (guidedByTemplateIndex.TryGetValue(template.Index, out var guided))
+            guidedByTemplateIndex.TryGetValue(template.Index, out var guided);
+            var guidedSimilarity = guided is null ? 0.0 : TextSimilarity(expectedText, guided.Text);
+
+            var useGuided = ShouldUseGuidedFallback(
+                expectedText, free.Line, free.Similarity, free.Geometry, guided, guidedSimilarity);
+
+            OcrLine? matched;
+            double bestSimilarity;
+            double bestGeometry;
+            string comparisonKind;
+
+            if (useGuided && guided is not null)
             {
                 matched = guided;
-                bestSimilarity = TextSimilarity(expectedText, guided.Text);
+                bestSimilarity = guidedSimilarity;
                 bestGeometry = 1.0;
+                comparisonKind = "visual_text_guided_fallback";
+                if (free.Index >= 0)
+                    remaining.Remove(free.Index);
+                else
+                    ConsumeNearestFreeObservation(template, templateWidth, templateHeight, actualLines, actualWidth, actualHeight, remaining);
+            }
+            else if (free.Line is not null)
+            {
+                matched = free.Line;
+                bestSimilarity = free.Similarity;
+                bestGeometry = free.Geometry;
+                comparisonKind = guided is null ? "visual_text" : "visual_text_free_preferred";
+                remaining.Remove(free.Index);
+            }
+            else if (guided is not null)
+            {
+                matched = guided;
+                bestSimilarity = guidedSimilarity;
+                bestGeometry = 1.0;
+                comparisonKind = "visual_text_guided_fallback";
                 ConsumeNearestFreeObservation(template, templateWidth, templateHeight, actualLines, actualWidth, actualHeight, remaining);
             }
             else
             {
-                var bestIndex = -1;
-                var bestScore = double.NegativeInfinity;
-                foreach (var i in remaining)
-                {
-                    var actual = actualLines[i];
-                    var similarity = TextSimilarity(expectedText, actual.Text);
-                    var geometry = GeometrySimilarity(template, templateWidth, templateHeight, actual, actualWidth, actualHeight);
-                    var combined = 0.72 * similarity + 0.28 * geometry;
-                    if (combined <= bestScore) continue;
-                    bestScore = combined;
-                    bestIndex = i;
-                    bestSimilarity = similarity;
-                    bestGeometry = geometry;
-                }
-
-                if (bestIndex >= 0 && bestScore >= 0.42)
-                {
-                    matched = actualLines[bestIndex];
-                    remaining.Remove(bestIndex);
-                }
+                matched = null;
+                bestSimilarity = 0;
+                bestGeometry = 0;
+                comparisonKind = "visual_text";
             }
 
             var normalizedTemplate = NormalizeText(expectedText);
@@ -83,7 +99,7 @@ public sealed class LineComparisonService
                 TemplateConfidence = template.Confidence,
                 ActualConfidence = matched?.Confidence ?? 0,
                 IsMatch = isMatch,
-                ComparisonKind = guidedByTemplateIndex.ContainsKey(template.Index) ? "visual_text_guided" : "visual_text",
+                ComparisonKind = comparisonKind,
                 ActualPolygonAligned = matched?.Polygon.Select(p => p.ToArray()).ToList() ?? [],
                 ActualPolygonOnSource = matched is null ? [] : LocalizationService.MapAlignedPolygonToSource(matched.Polygon, localization)
             });
@@ -94,16 +110,43 @@ public sealed class LineComparisonService
         foreach (var field in logicalFields)
         {
             var sourcePoints = field.SourceLines.SelectMany(x => x.Polygon).Where(p => p.Length >= 2).ToList();
-            var guidedSelected = field.SourceLines
-                .Select(line => guidedByTemplateIndex.TryGetValue(line.Index, out var guided) ? guided : null)
-                .Where(line => line is not null)
-                .Cast<OcrLine>()
+            var hybridSelected = new List<OcrLine>();
+            foreach (var sourceLine in field.SourceLines.OrderBy(x => x.CenterY).ThenBy(x => x.CenterX))
+            {
+                var expectedPart = sourceLine.EffectiveText;
+                var freePart = FindBestFreeObservation(
+                    sourceLine, expectedPart, templateWidth, templateHeight,
+                    actualLines, actualWidth, actualHeight, remaining);
+                guidedByTemplateIndex.TryGetValue(sourceLine.Index, out var guidedPart);
+                var guidedPartSimilarity = guidedPart is null ? 0.0 : TextSimilarity(expectedPart, guidedPart.Text);
+                var useGuidedPart = ShouldUseGuidedFallback(
+                    expectedPart, freePart.Line, freePart.Similarity, freePart.Geometry, guidedPart, guidedPartSimilarity);
+
+                if (useGuidedPart && guidedPart is not null)
+                {
+                    hybridSelected.Add(guidedPart);
+                    if (freePart.Index >= 0) remaining.Remove(freePart.Index);
+                    else ConsumeNearestFreeObservation(sourceLine, templateWidth, templateHeight, actualLines, actualWidth, actualHeight, remaining);
+                }
+                else if (freePart.Line is not null)
+                {
+                    hybridSelected.Add(freePart.Line);
+                    remaining.Remove(freePart.Index);
+                }
+                else if (guidedPart is not null)
+                {
+                    hybridSelected.Add(guidedPart);
+                    ConsumeNearestFreeObservation(sourceLine, templateWidth, templateHeight, actualLines, actualWidth, actualHeight, remaining);
+                }
+            }
+
+            hybridSelected = hybridSelected
                 .OrderBy(x => x.CenterY)
                 .ThenBy(x => x.CenterX)
                 .ToList();
 
             var selectedIndexes = new List<int>();
-            if (guidedSelected.Count == 0 && sourcePoints.Count > 0 && templateWidth > 0 && templateHeight > 0)
+            if (hybridSelected.Count == 0 && sourcePoints.Count > 0 && templateWidth > 0 && templateHeight > 0)
             {
                 var minX = sourcePoints.Min(p => p[0]) / templateWidth;
                 var maxX = sourcePoints.Max(p => p[0]) / templateWidth;
@@ -124,7 +167,7 @@ public sealed class LineComparisonService
 
             // Fallback: use the closest N OCR lines to the logical-field center if the region gate
             // was too strict because of slight rectification differences.
-            if (guidedSelected.Count == 0 && selectedIndexes.Count == 0 && field.SourceLines.Count > 0)
+            if (hybridSelected.Count == 0 && selectedIndexes.Count == 0 && field.SourceLines.Count > 0)
             {
                 var cx = field.SourceLines.Average(x => x.CenterX) / Math.Max(1, templateWidth);
                 var cy = field.SourceLines.Average(x => x.CenterY) / Math.Max(1, templateHeight);
@@ -143,8 +186,8 @@ public sealed class LineComparisonService
                     .ToList();
             }
 
-            var selected = guidedSelected.Count > 0
-                ? guidedSelected
+            var selected = hybridSelected.Count > 0
+                ? hybridSelected
                 : selectedIndexes
                     .Distinct()
                     .Select(i => actualLines[i])
@@ -152,12 +195,7 @@ public sealed class LineComparisonService
                     .ThenBy(x => x.CenterX)
                     .ToList();
 
-            if (guidedSelected.Count > 0)
-            {
-                foreach (var sourceLine in field.SourceLines)
-                    ConsumeNearestFreeObservation(sourceLine, templateWidth, templateHeight, actualLines, actualWidth, actualHeight, remaining);
-            }
-            else
+            if (hybridSelected.Count == 0)
             {
                 foreach (var i in selectedIndexes) remaining.Remove(i);
             }
@@ -300,6 +338,65 @@ public sealed class LineComparisonService
 
     private static string TrimTerminalDecorativePunctuation(string value)
         => value.TrimEnd('/', ':', ';', ',', '.', '·', '-', '_');
+
+    private static FreeObservation FindBestFreeObservation(
+        OcrLine template, string expectedText, int templateWidth, int templateHeight,
+        IReadOnlyList<OcrLine> actualLines, int actualWidth, int actualHeight, HashSet<int> remaining)
+    {
+        var best = new FreeObservation(-1, null, 0, 0, double.NegativeInfinity);
+        foreach (var i in remaining)
+        {
+            var actual = actualLines[i];
+            var similarity = TextSimilarity(expectedText, actual.Text);
+            var geometry = GeometrySimilarity(template, templateWidth, templateHeight, actual, actualWidth, actualHeight);
+            var combined = 0.72 * similarity + 0.28 * geometry;
+            if (combined <= best.Combined) continue;
+            best = new FreeObservation(i, actual, similarity, geometry, combined);
+        }
+
+        return best.Index >= 0 && best.Combined >= 0.42
+            ? best
+            : new FreeObservation(-1, null, 0, 0, double.NegativeInfinity);
+    }
+
+    private static bool ShouldUseGuidedFallback(
+        string expectedText, OcrLine? free, double freeSimilarity, double freeGeometry,
+        OcrLine? guided, double guidedSimilarity)
+    {
+        if (guided is null) return false;
+        if (free is null) return true;
+
+        var expected = NormalizeText(expectedText);
+        var freeText = NormalizeText(free.Text);
+        var guidedText = NormalizeText(guided.Text);
+        if (expected.Length == 0) return false;
+
+        // A good detector-produced observation wins. This is the important guard against
+        // table borders/noisy guided crops turning correct strings into false NG results.
+        if (AreEquivalentFixedLabels(expected, freeText)) return false;
+
+        var guidedEquivalent = AreEquivalentFixedLabels(expected, guidedText);
+        var freeLooksClipped = LooksLikeClippedRecognition(expected, freeText);
+        var freeWeak = free.Confidence < 0.55 || freeGeometry < 0.45;
+
+        if (freeLooksClipped && guidedSimilarity >= freeSimilarity + 0.08 && guided.Confidence >= 0.45)
+            return true;
+
+        if (freeWeak && (guidedEquivalent || guidedSimilarity >= freeSimilarity + 0.15) && guided.Confidence >= 0.50)
+            return true;
+
+        return false;
+    }
+
+    private static bool LooksLikeClippedRecognition(string expected, string actual)
+    {
+        if (string.IsNullOrEmpty(actual) || actual.Length >= expected.Length) return false;
+        if (expected.Contains(actual, StringComparison.Ordinal)) return true;
+        return actual.Length <= Math.Max(1, (int)Math.Floor(expected.Length * 0.60));
+    }
+
+    private readonly record struct FreeObservation(
+        int Index, OcrLine? Line, double Similarity, double Geometry, double Combined);
 
     private static void ConsumeNearestFreeObservation(
         OcrLine template, int templateWidth, int templateHeight,

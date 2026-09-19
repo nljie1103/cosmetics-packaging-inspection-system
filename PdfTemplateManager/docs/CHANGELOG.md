@@ -1,3 +1,7 @@
+## v0.5.0
+- 修复“保存校对”主按钮文字与背景对比度不足，按钮文字固定为白色。
+- 保留 v0.4.9 后台 OCR / 标签页可切换能力。
+
 ## v0.4.9
 - OCR is now a per-tab background task: the running PDF tab is locked, but the top tab strip stays usable.
 - Other PDF tabs remain interactive while OCR is running; additional OCR jobs can be queued safely.
