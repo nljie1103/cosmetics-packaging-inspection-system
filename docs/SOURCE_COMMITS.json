@@ -1,0 +1,2366 @@
+[
+  {
+    "index": 1,
+    "tag": "template-v0.1.0",
+    "date_utc": "2026-09-17 06:30:58Z",
+    "template_version": "v0.1.0",
+    "inspector_version": "未交付",
+    "commit": "7a7cba774a898fa984c8ff3ff113e05f031e3962",
+    "change_count": 51,
+    "added": 51,
+    "modified": 0,
+    "deleted": 0,
+    "source_zips": [
+      "PdfTemplateManager-Source-v0.1.0.zip"
+    ],
+    "tree_files": 51,
+    "changes": {
+      "A": [
+        "PdfTemplateManager/.gitignore",
+        "PdfTemplateManager/Models/README.txt",
+        "PdfTemplateManager/PdfTemplateManager.sln",
+        "PdfTemplateManager/build-release.bat",
+        "PdfTemplateManager/docs/BUILD_AND_RELEASE.md",
+        "PdfTemplateManager/docs/README.md",
+        "PdfTemplateManager/docs/RESOURCE_INVENTORY.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION.md",
+        "PdfTemplateManager/docs/TEST_CHECKLIST.md",
+        "PdfTemplateManager/installer/PdfTemplateManager.iss",
+        "PdfTemplateManager/logs/.gitkeep",
+        "PdfTemplateManager/output/.gitkeep",
+        "PdfTemplateManager/publish/.gitkeep",
+        "PdfTemplateManager/samples/221-2604034-62076-HYNTOOR黑兔底妆提亮液外箱贴标稿2026.7.9.pdf",
+        "PdfTemplateManager/scripts/prepare-models.ps1",
+        "PdfTemplateManager/scripts/verify-environment.ps1",
+        "PdfTemplateManager/src/PdfTemplateManager/App.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/App.xaml.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Controls/PdfViewerControl.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Controls/PdfViewerControl.xaml.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/MainWindow.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/MainWindow.xaml.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/ModelBundle.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/NormalizedPoint.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/OcrLine.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/OcrResult.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/PdfDocumentInfo.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/RenderedImage.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/SelectionRegion.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/TemplateData.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/PdfTemplateManager.csproj",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/AppLogger.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/OcrModelResolver.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/OcrRuntimeConfig.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/PaddleOcrService.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/PdfRenderService.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/TemplateSaveService.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/TextDetectionPostProcessor.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/TextRecognitionDecoder.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Styles/Buttons.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Styles/Cards.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Styles/Inputs.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Styles/Lists.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Styles/Typography.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Themes/LightTheme.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Utils/AppPaths.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Utils/ByteArrayToBitmapConverter.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Utils/CoordinateTransform.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Utils/ImageSourceHelper.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/app.manifest",
+        "PdfTemplateManager/开始使用.txt"
+      ],
+      "M": [],
+      "D": [],
+      "R": []
+    },
+    "new_commit_sha": "4ad3114f0a5109f4ecd22e039716290ba6d90270",
+    "new_tag_sha": "5aec5dc2edbe42eef8f42545e61c4b89ddc0bb1e",
+    "subject": "template-v0.1.0：建立 PDF 预览、ROI 选区及 PaddleOCR 工程",
+    "details": [
+      "创建 PDF 渲染、ROI 选区、OCR 检测识别与模板保存的 WPF 工程",
+      "包括模型解析、OCR 行识别与 PDF 页面预览相关模块"
+    ],
+    "evidence_sections": [],
+    "tree": "e0f58a5e471a3d4b08e2706cc7940ed37074100b"
+  },
+  {
+    "index": 2,
+    "tag": "template-v0.1.1",
+    "date_utc": "2026-09-17 06:39:31Z",
+    "template_version": "v0.1.1",
+    "inspector_version": "未交付",
+    "commit": "1c375fd6f1bfa9194ae54d86f66279052c53cdaf",
+    "change_count": 5,
+    "added": 2,
+    "modified": 3,
+    "deleted": 0,
+    "source_zips": [
+      "PdfTemplateManager-Source-v0.1.1.zip"
+    ],
+    "tree_files": 53,
+    "changes": {
+      "A": [
+        "PdfTemplateManager/docs/CHANGELOG.md",
+        "PdfTemplateManager/download-official-models.bat"
+      ],
+      "M": [
+        "PdfTemplateManager/build-release.bat",
+        "PdfTemplateManager/scripts/prepare-models.ps1",
+        "PdfTemplateManager/src/PdfTemplateManager/PdfTemplateManager.csproj"
+      ],
+      "D": [],
+      "R": []
+    },
+    "new_commit_sha": "96a8ef5d89c2bb1a06397795c30f025a0ad1ba03",
+    "new_tag_sha": "b7cae99aa357b5c0564bfba8213e7250602b45de",
+    "subject": "template-v0.1.1：修复 PowerShell 模型准备脚本中文编码问题",
+    "details": [
+      "本版确有源文件变化；具体变更见对应发行源码及版本技术文档"
+    ],
+    "evidence_sections": [],
+    "tree": "73fa1435b0dc81babfece87a694b08f82aef806e"
+  },
+  {
+    "index": 3,
+    "tag": "template-v0.1.2",
+    "date_utc": "2026-09-17 06:44:04Z",
+    "template_version": "v0.1.2",
+    "inspector_version": "未交付",
+    "commit": "95af2af0d5ce547628f27e6cbcf12303cb4a5aef",
+    "change_count": 5,
+    "added": 0,
+    "modified": 5,
+    "deleted": 0,
+    "source_zips": [
+      "PdfTemplateManager-Source-v0.1.2.zip"
+    ],
+    "tree_files": 53,
+    "changes": {
+      "A": [],
+      "M": [
+        "PdfTemplateManager/build-release.bat",
+        "PdfTemplateManager/docs/CHANGELOG.md",
+        "PdfTemplateManager/src/PdfTemplateManager/Controls/PdfViewerControl.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Controls/PdfViewerControl.xaml.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/PdfTemplateManager.csproj"
+      ],
+      "D": [],
+      "R": []
+    },
+    "new_commit_sha": "ee65b66b8cbd69da06c83d9c0aad5a3e22510227",
+    "new_tag_sha": "d88546bd47f494628e74160ac5b13d7ac015a0cf",
+    "subject": "template-v0.1.2：修复 WPF 中键拖动画布的 XAML 编译错误",
+    "details": [
+      "Fixed WPF XAML build error `MC3072`: `MouseMiddleButtonDown` / `MouseMiddleButtonUp` are not valid WPF XAML events.",
+      "Middle-button panning now uses the supported `MouseDown` / `MouseUp` routed events and filters `MouseButton.Middle` in code-behind.",
+      "Left-button ROI selection and Space+left-button panning behavior are unchanged."
+    ],
+    "evidence_sections": [
+      {
+        "file": "PdfTemplateManager/docs/CHANGELOG.md",
+        "bullet_points": [
+          "Fixed WPF XAML build error `MC3072`: `MouseMiddleButtonDown` / `MouseMiddleButtonUp` are not valid WPF XAML events.",
+          "Middle-button panning now uses the supported `MouseDown` / `MouseUp` routed events and filters `MouseButton.Middle` in code-behind.",
+          "Left-button ROI selection and Space+left-button panning behavior are unchanged.",
+          "Updated assembly/package version and release-builder banner to 0.1.2."
+        ]
+      }
+    ],
+    "tree": "ffa8405164fa543e5b48b6d4babee06e1bb82f8c"
+  },
+  {
+    "index": 4,
+    "tag": "template-v0.1.3",
+    "date_utc": "2026-09-17 06:47:20Z",
+    "template_version": "v0.1.3",
+    "inspector_version": "未交付",
+    "commit": "cb5c4fb73330e6e7e728ce3a23d640992f6327ea",
+    "change_count": 6,
+    "added": 2,
+    "modified": 4,
+    "deleted": 0,
+    "source_zips": [
+      "PdfTemplateManager-Source-v0.1.3.zip"
+    ],
+    "tree_files": 55,
+    "changes": {
+      "A": [
+        "PdfTemplateManager/docs/BUILD_FIXES_v0.1.3.md",
+        "PdfTemplateManager/src/PdfTemplateManager/GlobalUsings.cs"
+      ],
+      "M": [
+        "PdfTemplateManager/build-release.bat",
+        "PdfTemplateManager/src/PdfTemplateManager/PdfTemplateManager.csproj",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/OcrModelResolver.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/PaddleOcrService.cs"
+      ],
+      "D": [],
+      "R": []
+    },
+    "new_commit_sha": "d5747e411b60989a48699cc2daeb96de00194d16",
+    "new_tag_sha": "c573460c06ec1c5808226163bfa0f2696c687baa",
+    "subject": "template-v0.1.3：修复 ONNX Runtime API 与 WPF 编译兼容问题",
+    "details": [
+      "补充 GlobalUsings，适配 WPF XAML 临时编译工程",
+      "修正 ONNX Runtime Dimensions 属性及 YAML 字符串解析兼容性"
+    ],
+    "evidence_sections": [],
+    "tree": "45609d8ec83a641f4ffd1b72f8ebbb8d2b0a106c"
+  },
+  {
+    "index": 5,
+    "tag": "template-v0.1.4",
+    "date_utc": "2026-09-17 06:49:19Z",
+    "template_version": "v0.1.4",
+    "inspector_version": "未交付",
+    "commit": "6a51afe8ba7e46fec576c8b3a0fde8b452fa7b7e",
+    "change_count": 5,
+    "added": 1,
+    "modified": 4,
+    "deleted": 0,
+    "source_zips": [
+      "PdfTemplateManager-Source-v0.1.4.zip"
+    ],
+    "tree_files": 56,
+    "changes": {
+      "A": [
+        "PdfTemplateManager/docs/BUILD_FIXES_v0.1.4.md"
+      ],
+      "M": [
+        "PdfTemplateManager/build-release.bat",
+        "PdfTemplateManager/docs/BUILD_AND_RELEASE.md",
+        "PdfTemplateManager/docs/CHANGELOG.md",
+        "PdfTemplateManager/src/PdfTemplateManager/PdfTemplateManager.csproj"
+      ],
+      "D": [],
+      "R": []
+    },
+    "new_commit_sha": "f7a83820a342c11b36c227f1c7101aa9e719bc29",
+    "new_tag_sha": "76a32fd66fcaac0870794d8fa55bbec1d7ef9d14",
+    "subject": "template-v0.1.4：修复 win-x64 自包含发布 NETSDK1112 错误",
+    "details": [
+      "Fixed self-contained publish failure `NETSDK1112`.",
+      "Restore now explicitly targets `win-x64` and `SelfContained=true` before Release build/publish.",
+      "Build script remains ASCII-only for Windows PowerShell/cmd compatibility."
+    ],
+    "evidence_sections": [
+      {
+        "file": "PdfTemplateManager/docs/CHANGELOG.md",
+        "bullet_points": [
+          "Fixed self-contained publish failure `NETSDK1112`.",
+          "Restore now explicitly targets `win-x64` and `SelfContained=true` before Release build/publish.",
+          "Build script remains ASCII-only for Windows PowerShell/cmd compatibility."
+        ]
+      }
+    ],
+    "tree": "1c422fa89cf798e54c282ea056ecfc1bd46ca565"
+  },
+  {
+    "index": 6,
+    "tag": "template-v0.1.5",
+    "date_utc": "2026-09-17 07:04:21Z",
+    "template_version": "v0.1.5",
+    "inspector_version": "未交付",
+    "commit": "b3c98865bf4de07bd16bc261079a4eba48c32374",
+    "change_count": 10,
+    "added": 3,
+    "modified": 7,
+    "deleted": 0,
+    "source_zips": [
+      "PdfTemplateManager-Source-v0.1.5.zip"
+    ],
+    "tree_files": 59,
+    "changes": {
+      "A": [
+        "PdfTemplateManager/docs/BUILD_FIXES_v0.1.5.md",
+        "PdfTemplateManager/src/PdfTemplateManager/Assets/AppIcon.ico",
+        "PdfTemplateManager/src/PdfTemplateManager/Assets/AppIcon.png"
+      ],
+      "M": [
+        "PdfTemplateManager/build-release.bat",
+        "PdfTemplateManager/docs/CHANGELOG.md",
+        "PdfTemplateManager/installer/PdfTemplateManager.iss",
+        "PdfTemplateManager/src/PdfTemplateManager/MainWindow.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/MainWindow.xaml.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/PdfTemplateManager.csproj",
+        "PdfTemplateManager/src/PdfTemplateManager/Styles/Buttons.xaml"
+      ],
+      "D": [],
+      "R": []
+    },
+    "new_commit_sha": "b90644f7d50351bec39fe7a3521318189f14d263",
+    "new_tag_sha": "25c209044395c248ea69f20fba3891e1d9fb9b7c",
+    "subject": "template-v0.1.5：修复按钮文字不可见并改善 PDF 选区交互",
+    "details": [
+      "Fixed invisible text on primary/custom WPF buttons by propagating Button.Foreground through the custom ContentPresenter template.",
+      "Improved disabled button colors so labels remain readable.",
+      "Fixed stale status text that remained at “正在打开 PDF…” after a successful open/page render."
+    ],
+    "evidence_sections": [
+      {
+        "file": "PdfTemplateManager/docs/CHANGELOG.md",
+        "bullet_points": [
+          "Fixed invisible text on primary/custom WPF buttons by propagating Button.Foreground through the custom ContentPresenter template.",
+          "Improved disabled button colors so labels remain readable.",
+          "Fixed stale status text that remained at “正在打开 PDF…” after a successful open/page render.",
+          "Added clear post-open guidance: drag on the PDF to select an ROI; Export/OCR then become enabled.",
+          "Added tooltips for disabled Export/OCR/Save buttons explaining the prerequisite state."
+        ]
+      }
+    ],
+    "tree": "c1e73dcec4224f75a07cdf1d9028b3b7c6d6eae9"
+  },
+  {
+    "index": 7,
+    "tag": "template-v0.1.6",
+    "date_utc": "2026-09-18 00:17:16Z",
+    "template_version": "v0.1.6",
+    "inspector_version": "未交付",
+    "commit": "824dda0c5ca6fa295da15ee49eef803101d2de95",
+    "change_count": 11,
+    "added": 2,
+    "modified": 9,
+    "deleted": 0,
+    "source_zips": [
+      "PdfTemplateManager-Source-v0.1.6.zip"
+    ],
+    "tree_files": 61,
+    "changes": {
+      "A": [
+        "PdfTemplateManager/docs/BUILD_FIXES_v0.1.6.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION_v0.1.6.md"
+      ],
+      "M": [
+        "PdfTemplateManager/build-release.bat",
+        "PdfTemplateManager/docs/CHANGELOG.md",
+        "PdfTemplateManager/docs/README.md",
+        "PdfTemplateManager/installer/PdfTemplateManager.iss",
+        "PdfTemplateManager/src/PdfTemplateManager/MainWindow.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/MainWindow.xaml.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/PdfTemplateManager.csproj",
+        "PdfTemplateManager/src/PdfTemplateManager/Styles/Inputs.xaml",
+        "PdfTemplateManager/开始使用.txt"
+      ],
+      "D": [],
+      "R": []
+    },
+    "new_commit_sha": "0643a77c86961bcb5e306c252761618fe16b1be4",
+    "new_tag_sha": "cfb206db191145b082c41b4791b372856c7b87bb",
+    "subject": "template-v0.1.6：新增 OCR 逐行及批量复制操作",
+    "details": [
+      "Added a per-line copy button to every OCR result card.",
+      "Added “复制全部” to copy all OCR text in current reading order.",
+      "Renamed “打开输出目录” to “打开模板目录” and clarified that it opens the fixed template-package output folder."
+    ],
+    "evidence_sections": [
+      {
+        "file": "PdfTemplateManager/docs/CHANGELOG.md",
+        "bullet_points": [
+          "Added a per-line copy button to every OCR result card.",
+          "Added “复制全部” to copy all OCR text in current reading order.",
+          "Renamed “打开输出目录” to “打开模板目录” and clarified that it opens the fixed template-package output folder.",
+          "High-resolution ROI export now clearly states it only saves a PNG and offers “打开文件位置” after export.",
+          "Template save confirmation now explicitly shows the template directory and explains `roi.png`, `result.json`, and `lines/`."
+        ]
+      }
+    ],
+    "tree": "5f4fdd21ae256cc79288e2767f92dde44410b8e1"
+  },
+  {
+    "index": 8,
+    "tag": "template-v0.1.7",
+    "date_utc": "2026-09-18 00:19:10Z",
+    "template_version": "v0.1.7",
+    "inspector_version": "未交付",
+    "commit": "c41085723bb6f5c6164a42a224f3ce7d0e89e51b",
+    "change_count": 10,
+    "added": 1,
+    "modified": 9,
+    "deleted": 0,
+    "source_zips": [
+      "PdfTemplateManager-Source-v0.1.7.zip"
+    ],
+    "tree_files": 62,
+    "changes": {
+      "A": [
+        "PdfTemplateManager/docs/STATIC_VALIDATION_v0.1.7.md"
+      ],
+      "M": [
+        "PdfTemplateManager/build-release.bat",
+        "PdfTemplateManager/docs/CHANGELOG.md",
+        "PdfTemplateManager/docs/README.md",
+        "PdfTemplateManager/docs/TEST_CHECKLIST.md",
+        "PdfTemplateManager/installer/PdfTemplateManager.iss",
+        "PdfTemplateManager/src/PdfTemplateManager/PdfTemplateManager.csproj",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/PaddleOcrService.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/TemplateSaveService.cs",
+        "PdfTemplateManager/开始使用.txt"
+      ],
+      "D": [],
+      "R": []
+    },
+    "new_commit_sha": "ac80b375b2f836a713192140b88ae010fd488767",
+    "new_tag_sha": "ad212415184ebb1cfeffb386e1a06eb25d644eea",
+    "subject": "template-v0.1.7：OCR 截图采用识别文本命名并完善模板保存",
+    "details": [
+      "Saved OCR line screenshots now use the actual recognized text as the PNG filename instead of `line_001.png`, `line_002.png`, etc.",
+      "Example: `生产批号.png`, `限用日期.png`, `箱数／.png`, `重量.png`.",
+      "Windows-invalid filename characters are converted to visually equivalent full-width characters, so `箱数/` becomes `箱数／.png` instead of losing the slash."
+    ],
+    "evidence_sections": [
+      {
+        "file": "PdfTemplateManager/docs/CHANGELOG.md",
+        "bullet_points": [
+          "Saved OCR line screenshots now use the actual recognized text as the PNG filename instead of `line_001.png`, `line_002.png`, etc.",
+          "Example: `生产批号.png`, `限用日期.png`, `箱数／.png`, `重量.png`.",
+          "Windows-invalid filename characters are converted to visually equivalent full-width characters, so `箱数/` becomes `箱数／.png` instead of losing the slash.",
+          "Duplicate OCR texts are preserved safely as `供应商.png`, `供应商 (2).png`, etc.",
+          "Reserved Windows device names and excessively long OCR text are handled safely."
+        ]
+      }
+    ],
+    "tree": "83feedef76a1173448e2a4eb528e83e918a4a418"
+  },
+  {
+    "index": 9,
+    "tag": "template-v0.2.0",
+    "date_utc": "2026-09-18 00:52:48Z",
+    "template_version": "v0.2.0",
+    "inspector_version": "未交付",
+    "commit": "5caf3c9a443f5becb004677ae7b1f9be7e942c89",
+    "change_count": 13,
+    "added": 3,
+    "modified": 10,
+    "deleted": 0,
+    "source_zips": [
+      "PdfTemplateManager-Source-v0.2.0.zip"
+    ],
+    "tree_files": 65,
+    "changes": {
+      "A": [
+        "PdfTemplateManager/docs/FEATURES_v0.2.0.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION_v0.2.0.md",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/PdfWorkspaceTab.cs"
+      ],
+      "M": [
+        "PdfTemplateManager/build-release.bat",
+        "PdfTemplateManager/docs/CHANGELOG.md",
+        "PdfTemplateManager/installer/PdfTemplateManager.iss",
+        "PdfTemplateManager/src/PdfTemplateManager/Assets/AppIcon.ico",
+        "PdfTemplateManager/src/PdfTemplateManager/Assets/AppIcon.png",
+        "PdfTemplateManager/src/PdfTemplateManager/Controls/PdfViewerControl.xaml.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/MainWindow.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/MainWindow.xaml.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/PdfTemplateManager.csproj",
+        "PdfTemplateManager/开始使用.txt"
+      ],
+      "D": [],
+      "R": []
+    },
+    "new_commit_sha": "d6aeed6d4b2feed149834997d308a43889169ce5",
+    "new_tag_sha": "cf32dda6e668f64f821d7830b516e2c77df00573",
+    "subject": "template-v0.2.0：新增多 PDF 标签页与独立 OCR 工作区",
+    "details": [
+      "Added Chrome-style multi-PDF workspace tabs. Each PDF keeps its own page, ROI, DPI, zoom, OCR result, cache, and template-save state while switching tabs.",
+      "Open dialog now supports selecting multiple PDFs at once. Duplicate paths switch to the existing tab instead of opening a second copy.",
+      "Added drag-and-drop for one or many PDF files anywhere in the application window, with a drop overlay."
+    ],
+    "evidence_sections": [
+      {
+        "file": "PdfTemplateManager/docs/CHANGELOG.md",
+        "bullet_points": [
+          "Added Chrome-style multi-PDF workspace tabs. Each PDF keeps its own page, ROI, DPI, zoom, OCR result, cache, and template-save state while switching tabs.",
+          "Open dialog now supports selecting multiple PDFs at once. Duplicate paths switch to the existing tab instead of opening a second copy.",
+          "Added drag-and-drop for one or many PDF files anywhere in the application window, with a drop overlay.",
+          "Added per-tab close buttons and warning when closing a tab that has OCR results not yet saved as a template.",
+          "Added unsaved-result warning when exiting the application."
+        ]
+      }
+    ],
+    "tree": "7a72cf3f60ff5b22110302403679dca4e6ef795c"
+  },
+  {
+    "index": 10,
+    "tag": "inspector-v0.1.0",
+    "date_utc": "2026-09-18 01:12:31Z",
+    "template_version": "v0.2.0",
+    "inspector_version": "v0.1.0",
+    "commit": "52872ed1f8a00ab433f08a175d6f407b5881609c",
+    "change_count": 54,
+    "added": 54,
+    "modified": 0,
+    "deleted": 0,
+    "source_zips": [
+      "PackagingPrintInspector-Source-v0.1.0.zip"
+    ],
+    "tree_files": 119,
+    "changes": {
+      "A": [
+        "PackagingPrintInspector/Models/README.txt",
+        "PackagingPrintInspector/PackagingPrintInspector.sln",
+        "PackagingPrintInspector/build-release.bat",
+        "PackagingPrintInspector/docs/README.md",
+        "PackagingPrintInspector/docs/使用指南.md",
+        "PackagingPrintInspector/docs/开发与验收说明.md",
+        "PackagingPrintInspector/history/.gitkeep",
+        "PackagingPrintInspector/installer/PackagingPrintInspector.iss",
+        "PackagingPrintInspector/logs/.gitkeep",
+        "PackagingPrintInspector/publish/.gitkeep",
+        "PackagingPrintInspector/reports/.gitkeep",
+        "PackagingPrintInspector/src/PackagingPrintInspector/App.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/App.xaml.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Assets/AppIcon.ico",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Assets/AppIcon.png",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Controls/ImageViewerControl.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Controls/ImageViewerControl.xaml.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/GlobalUsings.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/HistoryWindow.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/HistoryWindow.xaml.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/MainWindow.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/MainWindow.xaml.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/HistoryEntry.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/InspectionRecord.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/LineComparison.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/LocalizationResult.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/ModelBundle.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/NormalizedPoint.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/OcrLine.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/OcrResult.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/RenderedImage.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/TemplateData.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/PackagingPrintInspector.csproj",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/AppLogger.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/HistoryService.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/LineComparisonService.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/LocalizationService.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/OcrModelResolver.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/OcrRuntimeConfig.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/PaddleOcrService.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/PdfReportService.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/TemplateLoader.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/TextDetectionPostProcessor.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/TextRecognitionDecoder.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Styles/Buttons.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Styles/Cards.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Styles/Inputs.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Styles/Lists.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Styles/Typography.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Themes/LightTheme.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Utils/AppPaths.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Utils/ImageSourceHelper.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/app.manifest",
+        "PackagingPrintInspector/开始使用.txt"
+      ],
+      "M": [],
+      "D": [],
+      "R": []
+    },
+    "new_commit_sha": "d2ab2d62042fdd7cfcdcec52d0b14a1fa71b2220",
+    "new_tag_sha": "6cf4a2b8b12592ef31750c7667125629725aa202",
+    "subject": "inspector-v0.1.0：建立印刷图像检测、模板定位及报告工程",
+    "details": [
+      "建立检测器 WPF 应用、历史记录、PDF 报告与印刷图像定位相关源码",
+      "保留独立于模板管理器的早期版本号和历史交付包"
+    ],
+    "evidence_sections": [],
+    "tree": "e609501dff5e6adaeea3cdbdd1ef592b08e55082"
+  },
+  {
+    "index": 11,
+    "tag": "inspector-v0.1.1",
+    "date_utc": "2026-09-18 01:15:53Z",
+    "template_version": "v0.2.0",
+    "inspector_version": "v0.1.1",
+    "commit": "f3753c5231b2ed42bf316f6d5ab3cb1cfeaf6fd2",
+    "change_count": 7,
+    "added": 1,
+    "modified": 6,
+    "deleted": 0,
+    "source_zips": [
+      "PackagingPrintInspector-Source-v0.1.1.zip"
+    ],
+    "tree_files": 120,
+    "changes": {
+      "A": [
+        "PackagingPrintInspector/docs/BUILD_FIXES_v0.1.1.md"
+      ],
+      "M": [
+        "PackagingPrintInspector/build-release.bat",
+        "PackagingPrintInspector/installer/PackagingPrintInspector.iss",
+        "PackagingPrintInspector/src/PackagingPrintInspector/PackagingPrintInspector.csproj",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/HistoryService.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/LocalizationService.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/PdfReportService.cs"
+      ],
+      "D": [],
+      "R": []
+    },
+    "new_commit_sha": "6f1533dd79c8984b38e9908d36f91eddccef1279",
+    "new_tag_sha": "7df7113a4edd74757ab6fba44ef4e72945f560ca",
+    "subject": "inspector-v0.1.1：修复发布工程与历史记录模块构建问题",
+    "details": [
+      "修订安装器和历史记录相关构建文件",
+      "实际修订细节以同版本 BUILD_FIXES 与源码 Diff 为准"
+    ],
+    "evidence_sections": [],
+    "tree": "78d487c5e4b171085c34189cc43b39964c103621"
+  },
+  {
+    "index": 12,
+    "tag": "inspector-v0.1.2",
+    "date_utc": "2026-09-18 01:18:10Z",
+    "template_version": "v0.2.0",
+    "inspector_version": "v0.1.2",
+    "commit": "559b76f9e431b9cd0277c95e6f2a24435b02ef81",
+    "change_count": 6,
+    "added": 2,
+    "modified": 4,
+    "deleted": 0,
+    "source_zips": [
+      "PackagingPrintInspector-Source-v0.1.2.zip"
+    ],
+    "tree_files": 122,
+    "changes": {
+      "A": [
+        "PackagingPrintInspector/docs/BUILD_FIXES_v0.1.2.md",
+        "PackagingPrintInspector/docs/UserGuide.md"
+      ],
+      "M": [
+        "PackagingPrintInspector/build-release.bat",
+        "PackagingPrintInspector/installer/PackagingPrintInspector.iss",
+        "PackagingPrintInspector/src/PackagingPrintInspector/PackagingPrintInspector.csproj",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/PdfReportService.cs"
+      ],
+      "D": [],
+      "R": []
+    },
+    "new_commit_sha": "b43b55fe3e71e5affacb0f534c9fd0dc3d8d4892",
+    "new_tag_sha": "2eb5dcbfba64102d843abc299c9d0f712f14b882",
+    "subject": "inspector-v0.1.2：修复 PDF 报告和安装包生成问题",
+    "details": [
+      "更新 PDF 报告生成服务与 Windows 安装构建文件",
+      "实际修订细节以同版本 BUILD_FIXES 与源码 Diff 为准"
+    ],
+    "evidence_sections": [],
+    "tree": "6765fc4abacf2a6a3bf97665567a2c8679dc4eba"
+  },
+  {
+    "index": 13,
+    "tag": "inspector-v0.1.3",
+    "date_utc": "2026-09-18 01:30:59Z",
+    "template_version": "v0.2.0",
+    "inspector_version": "v0.1.3",
+    "commit": "bca514086456c9d930f0e1c828dea2392d95d158",
+    "change_count": 18,
+    "added": 2,
+    "modified": 16,
+    "deleted": 0,
+    "source_zips": [
+      "PackagingPrintInspector-Source-v0.1.3.zip"
+    ],
+    "tree_files": 124,
+    "changes": {
+      "A": [
+        "PackagingPrintInspector/docs/BUILD_FIXES_v0.1.3.md",
+        "PackagingPrintInspector/docs/STATIC_VALIDATION_v0.1.3.md"
+      ],
+      "M": [
+        "PackagingPrintInspector/build-release.bat",
+        "PackagingPrintInspector/docs/README.md",
+        "PackagingPrintInspector/docs/UserGuide.md",
+        "PackagingPrintInspector/docs/使用指南.md",
+        "PackagingPrintInspector/installer/PackagingPrintInspector.iss",
+        "PackagingPrintInspector/src/PackagingPrintInspector/App.xaml.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Assets/AppIcon.ico",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Assets/AppIcon.png",
+        "PackagingPrintInspector/src/PackagingPrintInspector/MainWindow.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/MainWindow.xaml.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/PackagingPrintInspector.csproj",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/HistoryService.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/LocalizationService.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Styles/Buttons.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Styles/Typography.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Themes/LightTheme.xaml"
+      ],
+      "D": [],
+      "R": []
+    },
+    "new_commit_sha": "64cb0f1e4fb18d09d07d50ba84bc9a2862c5a4ab",
+    "new_tag_sha": "c146515ac83b1eb8b2e0889e9421265c18af7f45",
+    "subject": "inspector-v0.1.3：完善检测操作指引及编译回归检查",
+    "details": [
+      "新增构建问题说明和静态验收记录",
+      "完善中英文使用指南及应用入口"
+    ],
+    "evidence_sections": [],
+    "tree": "b31fd9620e49662839f926267e59ba8b360d17b1"
+  },
+  {
+    "index": 14,
+    "tag": "inspector-v0.1.4",
+    "date_utc": "2026-09-18 01:32:15Z",
+    "template_version": "v0.2.0",
+    "inspector_version": "v0.1.4",
+    "commit": "2714508aba878a05b6fde0dde2352421877fb21c",
+    "change_count": 7,
+    "added": 2,
+    "modified": 5,
+    "deleted": 0,
+    "source_zips": [
+      "PackagingPrintInspector-Source-v0.1.4.zip"
+    ],
+    "tree_files": 126,
+    "changes": {
+      "A": [
+        "PackagingPrintInspector/docs/CHANGELOG.md",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/UserPreferencesService.cs"
+      ],
+      "M": [
+        "PackagingPrintInspector/build-release.bat",
+        "PackagingPrintInspector/installer/PackagingPrintInspector.iss",
+        "PackagingPrintInspector/src/PackagingPrintInspector/MainWindow.xaml.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/PackagingPrintInspector.csproj",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Utils/AppPaths.cs"
+      ],
+      "D": [],
+      "R": []
+    },
+    "new_commit_sha": "4f86ca01f7190e684ddebe32ff2aba392d081a32",
+    "new_tag_sha": "6a83e764242f5366116608ba1dd8147d7f52cb03",
+    "subject": "inspector-v0.1.4：分别保存模板与待检图像的最近目录",
+    "details": [
+      "Independent persistent last-used folders for template JSON and source image pickers."
+    ],
+    "evidence_sections": [
+      {
+        "file": "PackagingPrintInspector/docs/CHANGELOG.md",
+        "bullet_points": [
+          "Independent persistent last-used folders for template JSON and source image pickers."
+        ]
+      }
+    ],
+    "tree": "53240dd6f4b684bf8172d526c1805f5113ad000c"
+  },
+  {
+    "index": 15,
+    "tag": "inspector-v0.1.5",
+    "date_utc": "2026-09-18 01:34:24Z",
+    "template_version": "v0.2.0",
+    "inspector_version": "v0.1.5",
+    "commit": "5898573e74c67b160dc36bdf7dbfc1e9c7b1339f",
+    "change_count": 5,
+    "added": 0,
+    "modified": 5,
+    "deleted": 0,
+    "source_zips": [
+      "PackagingPrintInspector-Source-v0.1.5.zip"
+    ],
+    "tree_files": 126,
+    "changes": {
+      "A": [],
+      "M": [
+        "PackagingPrintInspector/build-release.bat",
+        "PackagingPrintInspector/docs/CHANGELOG.md",
+        "PackagingPrintInspector/installer/PackagingPrintInspector.iss",
+        "PackagingPrintInspector/src/PackagingPrintInspector/MainWindow.xaml.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/PackagingPrintInspector.csproj"
+      ],
+      "D": [],
+      "R": []
+    },
+    "new_commit_sha": "af4407bff5c15768d5d56ff16076e1cd79063f6e",
+    "new_tag_sha": "5190e2899834b57f7d5653deda656afa278b561c",
+    "subject": "inspector-v0.1.5：修复异常提示字符串引起的 C# 编译失败",
+    "details": [
+      "Fixed C# compile failure caused by an accidentally multi-line interpolated string in the inspection failure dialog.",
+      "Preserved v0.1.4 independent remembered directories for template JSON and source images."
+    ],
+    "evidence_sections": [
+      {
+        "file": "PackagingPrintInspector/docs/CHANGELOG.md",
+        "bullet_points": [
+          "Fixed C# compile failure caused by an accidentally multi-line interpolated string in the inspection failure dialog.",
+          "Preserved v0.1.4 independent remembered directories for template JSON and source images."
+        ]
+      }
+    ],
+    "tree": "602c86a04fcf4359f82ec3bbb5a30a65e2e0812c"
+  },
+  {
+    "index": 16,
+    "tag": "inspector-v0.1.6",
+    "date_utc": "2026-09-18 01:37:40Z",
+    "template_version": "v0.2.0",
+    "inspector_version": "v0.1.6",
+    "commit": "e96a5bae47ec2b28c09afc27bbf51ee7c40659bf",
+    "change_count": 7,
+    "added": 1,
+    "modified": 6,
+    "deleted": 0,
+    "source_zips": [
+      "PackagingPrintInspector-Source-v0.1.6.zip"
+    ],
+    "tree_files": 127,
+    "changes": {
+      "A": [
+        "PackagingPrintInspector/docs/BUILD_FIXES_v0.1.6.md"
+      ],
+      "M": [
+        "PackagingPrintInspector/build-release.bat",
+        "PackagingPrintInspector/installer/PackagingPrintInspector.iss",
+        "PackagingPrintInspector/src/PackagingPrintInspector/App.xaml.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/HistoryWindow.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/MainWindow.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/PackagingPrintInspector.csproj"
+      ],
+      "D": [],
+      "R": []
+    },
+    "new_commit_sha": "ff0491c2e9455c7a33f8fa5c55e758ad478359e2",
+    "new_tag_sha": "deb076e3453aefec5ab0ff0f6c825a2365b9ed3a",
+    "subject": "inspector-v0.1.6：修复历史窗口和应用启动相关问题",
+    "details": [
+      "更新应用启动与历史结果窗口源码及构建修复说明",
+      "保留此前独立记忆模板与图像目录功能"
+    ],
+    "evidence_sections": [],
+    "tree": "29eb3dbf8ee17b70a7fdc3b1a09c38e8e71b55a2"
+  },
+  {
+    "index": 17,
+    "tag": "template-v0.3.0",
+    "date_utc": "2026-09-18 02:11:41Z",
+    "template_version": "v0.3.0",
+    "inspector_version": "v0.1.6",
+    "commit": "02e6a5136940affc5ecb23e41fb6a71617e893cd",
+    "change_count": 24,
+    "added": 6,
+    "modified": 17,
+    "deleted": 1,
+    "source_zips": [
+      "PdfTemplateManager-Source-v0.3.0.zip"
+    ],
+    "tree_files": 132,
+    "changes": {
+      "A": [
+        "PdfTemplateManager/docs/FEATURES_v0.2.1.md",
+        "PdfTemplateManager/docs/FEATURES_v0.3.0.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION_v0.3.0.md",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/TemplateRegionDefinition.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Views/LogicalFieldDialog.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Views/LogicalFieldDialog.xaml.cs"
+      ],
+      "M": [
+        "PdfTemplateManager/build-release.bat",
+        "PdfTemplateManager/docs/CHANGELOG.md",
+        "PdfTemplateManager/docs/README.md",
+        "PdfTemplateManager/installer/PdfTemplateManager.iss",
+        "PdfTemplateManager/src/PdfTemplateManager/Assets/AppIcon.ico",
+        "PdfTemplateManager/src/PdfTemplateManager/Assets/AppIcon.png",
+        "PdfTemplateManager/src/PdfTemplateManager/Controls/PdfViewerControl.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Controls/PdfViewerControl.xaml.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/MainWindow.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/MainWindow.xaml.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/OcrLine.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/OcrResult.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/PdfWorkspaceTab.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/TemplateData.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/PdfTemplateManager.csproj",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/TemplateSaveService.cs",
+        "PdfTemplateManager/开始使用.txt"
+      ],
+      "D": [
+        "PdfTemplateManager/docs/FEATURES_v0.2.0.md"
+      ],
+      "R": []
+    },
+    "new_commit_sha": "c78b646e1a1b5ce6470f3582afa9a6b359e0e868",
+    "new_tag_sha": "9f815bbf33489d65c513a94c956f2c5665ee4faa",
+    "subject": "template-v0.3.0：新增多 ROI、参考文本区域及逻辑字段合并",
+    "details": [
+      "Added multi-ROI template authoring: normal drag creates Region 1 (visual template), Ctrl+drag appends reference-text regions.",
+      "Added OCR over all selected regions and structured JSON v2.0 (`regions`, `allLines`, `logicalFields`) while keeping legacy `region`, `image`, `lines`.",
+      "Added logical-field merge workflow for wrapped labels such as `箱数/` + `重量` → `箱数/重量`, with editable corrected field text."
+    ],
+    "evidence_sections": [
+      {
+        "file": "PdfTemplateManager/docs/CHANGELOG.md",
+        "bullet_points": [
+          "Added multi-ROI template authoring: normal drag creates Region 1 (visual template), Ctrl+drag appends reference-text regions.",
+          "Added OCR over all selected regions and structured JSON v2.0 (`regions`, `allLines`, `logicalFields`) while keeping legacy `region`, `image`, `lines`.",
+          "Added logical-field merge workflow for wrapped labels such as `箱数/` + `重量` → `箱数/重量`, with editable corrected field text.",
+          "Added multi-region PNG export and per-region screenshots in saved template packages.",
+          "Region 1 remains `roi.png` for downstream visual localization; additional regions are stored under `regions/`."
+        ]
+      }
+    ],
+    "tree": "64c0c8f90159b75d3b461be133866fb82be51825"
+  },
+  {
+    "index": 18,
+    "tag": "inspector-v0.2.0",
+    "date_utc": "2026-09-18 02:31:54Z",
+    "template_version": "v0.3.0",
+    "inspector_version": "v0.2.0",
+    "commit": "26cb3fe1fbb1ea8ceea2471723589e37b982bbb6",
+    "change_count": 17,
+    "added": 1,
+    "modified": 16,
+    "deleted": 0,
+    "source_zips": [
+      "PackagingPrintInspector-Source-v0.2.0.zip"
+    ],
+    "tree_files": 133,
+    "changes": {
+      "A": [
+        "PackagingPrintInspector/docs/BUILD_FIXES_v0.2.0.md"
+      ],
+      "M": [
+        "PackagingPrintInspector/build-release.bat",
+        "PackagingPrintInspector/docs/CHANGELOG.md",
+        "PackagingPrintInspector/docs/UserGuide.md",
+        "PackagingPrintInspector/installer/PackagingPrintInspector.iss",
+        "PackagingPrintInspector/src/PackagingPrintInspector/App.xaml.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/MainWindow.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/MainWindow.xaml.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/InspectionRecord.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/LineComparison.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/OcrLine.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/TemplateData.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/PackagingPrintInspector.csproj",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/HistoryService.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/LineComparisonService.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/PdfReportService.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/TemplateLoader.cs"
+      ],
+      "D": [],
+      "R": []
+    },
+    "new_commit_sha": "0c22939acb72ff3ca53ee74217791bc8be4a7f94",
+    "new_tag_sha": "5e98ed9ee30f6d559bf74a56c7854041ba9c176d",
+    "subject": "inspector-v0.2.0：支持多区域模板 JSON v2 与标注检测报告",
+    "details": [
+      "Added PDF Template Manager JSON v2.0 multi-region compatibility.",
+      "`visual_template` remains the localization template; `reference_text` key/value lines are converted to expected values.",
+      "Added logical-field comparison support for manually merged multi-line fields."
+    ],
+    "evidence_sections": [
+      {
+        "file": "PackagingPrintInspector/docs/CHANGELOG.md",
+        "bullet_points": [
+          "Added PDF Template Manager JSON v2.0 multi-region compatibility.",
+          "`visual_template` remains the localization template; `reference_text` key/value lines are converted to expected values.",
+          "Added logical-field comparison support for manually merged multi-line fields.",
+          "Treats trailing decorative separators as OCR-equivalent for fixed labels (e.g. `箱数` vs `箱数/`).",
+          "Generates annotated source/aligned history images with blue localization boundaries and red NG boxes."
+        ]
+      }
+    ],
+    "tree": "44e2080d88c21c3b1e498217a658c51d487b18da"
+  },
+  {
+    "index": 19,
+    "tag": "template-v0.3.1",
+    "date_utc": "2026-09-18 03:05:12Z",
+    "template_version": "v0.3.1",
+    "inspector_version": "v0.2.0",
+    "commit": "69ea46bddf937ec4042c733402fb0c2e589ca5c3",
+    "change_count": 7,
+    "added": 0,
+    "modified": 7,
+    "deleted": 0,
+    "source_zips": [
+      "PdfTemplateManager-Source-v0.3.1.zip"
+    ],
+    "tree_files": 133,
+    "changes": {
+      "A": [],
+      "M": [
+        "PdfTemplateManager/build-release.bat",
+        "PdfTemplateManager/docs/CHANGELOG.md",
+        "PdfTemplateManager/installer/PdfTemplateManager.iss",
+        "PdfTemplateManager/src/PdfTemplateManager/MainWindow.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/PdfTemplateManager.csproj",
+        "PdfTemplateManager/src/PdfTemplateManager/Styles/Buttons.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/app.manifest"
+      ],
+      "D": [],
+      "R": []
+    },
+    "new_commit_sha": "700243194043549178f52b1f6ab56214132acb7e",
+    "new_tag_sha": "9806853272bd66d4f7e019e7b541c84e8a3461cd",
+    "subject": "template-v0.3.1：修复高 DPI 下首次渲染与小字模糊",
+    "details": [
+      "Fixed intermittent first-render/small-text blur by enabling PerMonitorV2 DPI awareness, layout rounding, device-pixel snapping, Display text formatting, ClearType rendering, and fixed text hinting.",
+      "Standardized UI font to Microsoft YaHei UI for deterministic Chinese glyph rendering."
+    ],
+    "evidence_sections": [
+      {
+        "file": "PdfTemplateManager/docs/CHANGELOG.md",
+        "bullet_points": [
+          "Fixed intermittent first-render/small-text blur by enabling PerMonitorV2 DPI awareness, layout rounding, device-pixel snapping, Display text formatting, ClearType rendering, and fixed text hinting.",
+          "Standardized UI font to Microsoft YaHei UI for deterministic Chinese glyph rendering."
+        ]
+      }
+    ],
+    "tree": "c4264c9a8f7c0baba966a13901b05ffb8a48418e"
+  },
+  {
+    "index": 20,
+    "tag": "inspector-v0.2.1",
+    "date_utc": "2026-09-18 03:05:13Z",
+    "template_version": "v0.3.1",
+    "inspector_version": "v0.2.1",
+    "commit": "b44d1dc759feafe05ca6bb567933ae9bc893dda2",
+    "change_count": 7,
+    "added": 0,
+    "modified": 7,
+    "deleted": 0,
+    "source_zips": [
+      "PackagingPrintInspector-Source-v0.2.1.zip"
+    ],
+    "tree_files": 133,
+    "changes": {
+      "A": [],
+      "M": [
+        "PackagingPrintInspector/build-release.bat",
+        "PackagingPrintInspector/docs/CHANGELOG.md",
+        "PackagingPrintInspector/installer/PackagingPrintInspector.iss",
+        "PackagingPrintInspector/src/PackagingPrintInspector/MainWindow.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/PackagingPrintInspector.csproj",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Styles/Buttons.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/app.manifest"
+      ],
+      "D": [],
+      "R": []
+    },
+    "new_commit_sha": "8e48b1085778fe44e18df3d3ea77a3888aa6abf9",
+    "new_tag_sha": "644d4efa97f4541b60ef169314ffc80095c26ff2",
+    "subject": "inspector-v0.2.1：修复高 DPI 文字模糊及工具栏布局",
+    "details": [
+      "Fixed intermittent first-render/small-text blur by enabling PerMonitorV2 DPI awareness, layout rounding, device-pixel snapping, Display text formatting, ClearType rendering, and fixed text hinting.",
+      "Standardized UI font to Microsoft YaHei UI for deterministic Chinese glyph rendering.",
+      "Replaced the inspection-view toolbar DockPanel with a two-column Grid and fixed the Fit button width to avoid fractional/overlapping layout."
+    ],
+    "evidence_sections": [
+      {
+        "file": "PackagingPrintInspector/docs/CHANGELOG.md",
+        "bullet_points": [
+          "Fixed intermittent first-render/small-text blur by enabling PerMonitorV2 DPI awareness, layout rounding, device-pixel snapping, Display text formatting, ClearType rendering, and fixed text hinting.",
+          "Standardized UI font to Microsoft YaHei UI for deterministic Chinese glyph rendering.",
+          "Replaced the inspection-view toolbar DockPanel with a two-column Grid and fixed the Fit button width to avoid fractional/overlapping layout."
+        ]
+      }
+    ],
+    "tree": "45008a373c8f43197bfdfa0c40701da36de2b4a2"
+  },
+  {
+    "index": 21,
+    "tag": "inspector-v0.3.0",
+    "date_utc": "2026-09-18 03:15:55Z",
+    "template_version": "v0.3.1",
+    "inspector_version": "v0.3.0",
+    "commit": "e0baa2c1ab5f1654f2abeb2ddfad0540e03c6ba9",
+    "change_count": 11,
+    "added": 3,
+    "modified": 8,
+    "deleted": 0,
+    "source_zips": [
+      "PackagingPrintInspector-Source-v0.3.0.zip"
+    ],
+    "tree_files": 136,
+    "changes": {
+      "A": [
+        "PackagingPrintInspector/docs/FEATURES_v0.3.0.md",
+        "PackagingPrintInspector/docs/STATIC_VALIDATION_v0.3.0.md",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/InspectionWorkspaceTab.cs"
+      ],
+      "M": [
+        "PackagingPrintInspector/build-release.bat",
+        "PackagingPrintInspector/docs/CHANGELOG.md",
+        "PackagingPrintInspector/docs/UserGuide.md",
+        "PackagingPrintInspector/docs/使用指南.md",
+        "PackagingPrintInspector/installer/PackagingPrintInspector.iss",
+        "PackagingPrintInspector/src/PackagingPrintInspector/MainWindow.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/MainWindow.xaml.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/PackagingPrintInspector.csproj"
+      ],
+      "D": [],
+      "R": []
+    },
+    "new_commit_sha": "6759ca8ab1f210c87f7483fd132d43a12f73c20b",
+    "new_tag_sha": "e7346339a0261a7be6f9ce5f2c633389bc31e159",
+    "subject": "inspector-v0.3.0：新增多图检测标签页及拖放任务",
+    "details": [
+      "Added independent multi-inspection tabs for working with multiple source images in one application window.",
+      "Each tab keeps its own template, source image, localization, OCR comparison result, history record, and report state.",
+      "Image picker now supports multi-select; each source image opens as an independent inspection task."
+    ],
+    "evidence_sections": [
+      {
+        "file": "PackagingPrintInspector/docs/CHANGELOG.md",
+        "bullet_points": [
+          "Added independent multi-inspection tabs for working with multiple source images in one application window.",
+          "Each tab keeps its own template, source image, localization, OCR comparison result, history record, and report state.",
+          "Image picker now supports multi-select; each source image opens as an independent inspection task.",
+          "Reworked Windows Explorer drag/drop using PreviewDrop and a drop-enabled root surface; supports multiple images, template packages, and image folders.",
+          "Dragging a template plus multiple images applies that template to the new independent inspection tabs."
+        ]
+      }
+    ],
+    "tree": "528c9c8103134b4e035a41d9531af2c8ae87c2fc"
+  },
+  {
+    "index": 22,
+    "tag": "template-v0.3.2",
+    "date_utc": "2026-09-18 03:15:56Z",
+    "template_version": "v0.3.2",
+    "inspector_version": "v0.3.0",
+    "commit": "abe42302035d12081bfc845bcf9dc756dfaf01aa",
+    "change_count": 6,
+    "added": 1,
+    "modified": 5,
+    "deleted": 0,
+    "source_zips": [
+      "PdfTemplateManager-Source-v0.3.2.zip"
+    ],
+    "tree_files": 137,
+    "changes": {
+      "A": [
+        "PdfTemplateManager/docs/STATIC_VALIDATION_v0.3.2.md"
+      ],
+      "M": [
+        "PdfTemplateManager/build-release.bat",
+        "PdfTemplateManager/docs/CHANGELOG.md",
+        "PdfTemplateManager/installer/PdfTemplateManager.iss",
+        "PdfTemplateManager/src/PdfTemplateManager/MainWindow.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/PdfTemplateManager.csproj"
+      ],
+      "D": [],
+      "R": []
+    },
+    "new_commit_sha": "9bc1bd05d72001acbd0a7119be3d2b2b64dfc0ff",
+    "new_tag_sha": "9b0ce8e2b06ea3f468e41d9bdf5b7a632c89cf86",
+    "subject": "template-v0.3.2：标签悬停展示完整 PDF 文件名",
+    "details": [
+      "Long PDF tab names continue to use ellipsis, but hovering the tab now shows the complete PDF file name for 30 seconds.",
+      "Tooltip is attached to both the tab container and file-name text for reliable discovery."
+    ],
+    "evidence_sections": [
+      {
+        "file": "PdfTemplateManager/docs/CHANGELOG.md",
+        "bullet_points": [
+          "Long PDF tab names continue to use ellipsis, but hovering the tab now shows the complete PDF file name for 30 seconds.",
+          "Tooltip is attached to both the tab container and file-name text for reliable discovery."
+        ]
+      }
+    ],
+    "tree": "0cc6dd5795362c8af45732f61b757051b2f30087"
+  },
+  {
+    "index": 23,
+    "tag": "v0.4.0",
+    "date_utc": "2026-09-18 03:46:22Z",
+    "template_version": "v0.4.0",
+    "inspector_version": "v0.4.0",
+    "commit": "3dd51453f2e2e41f320e4d2353ab4c9e2ea27166",
+    "change_count": 43,
+    "added": 14,
+    "modified": 26,
+    "deleted": 3,
+    "source_zips": [
+      "CosmeticsPackagingInspectionSystem-Source-v0.4.0.zip",
+      "PdfTemplateManager-Source-v0.4.0.zip",
+      "PackagingPrintInspector-Source-v0.4.0.zip"
+    ],
+    "tree_files": 148,
+    "changes": {
+      "A": [
+        "PackagingPrintInspector/.gitignore",
+        "PackagingPrintInspector/docs/RELEASE_SYSTEM_v0.4.0.md",
+        "PackagingPrintInspector/docs/STATIC_VALIDATION_v0.4.0.md",
+        "PackagingPrintInspector/installer/dependencies/.gitkeep",
+        "PackagingPrintInspector/scripts/build-release.ps1",
+        "PackagingPrintInspector/setup-build-tools.bat",
+        "PdfTemplateManager/docs/RELEASE_SYSTEM_v0.4.0.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION_v0.4.0.md",
+        "PdfTemplateManager/installer/dependencies/.gitkeep",
+        "PdfTemplateManager/scripts/build-release.ps1",
+        "PdfTemplateManager/setup-build-tools.bat",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/UserPreferencesService.cs",
+        "SystemFiles/README_目录结构.txt",
+        "SystemFiles/模型/README.txt"
+      ],
+      "M": [
+        "PackagingPrintInspector/Models/README.txt",
+        "PackagingPrintInspector/build-release.bat",
+        "PackagingPrintInspector/docs/CHANGELOG.md",
+        "PackagingPrintInspector/docs/README.md",
+        "PackagingPrintInspector/docs/UserGuide.md",
+        "PackagingPrintInspector/docs/使用指南.md",
+        "PackagingPrintInspector/installer/PackagingPrintInspector.iss",
+        "PackagingPrintInspector/src/PackagingPrintInspector/MainWindow.xaml.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/PackagingPrintInspector.csproj",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/UserPreferencesService.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Utils/AppPaths.cs",
+        "PackagingPrintInspector/开始使用.txt",
+        "PdfTemplateManager/.gitignore",
+        "PdfTemplateManager/Models/README.txt",
+        "PdfTemplateManager/build-release.bat",
+        "PdfTemplateManager/docs/BUILD_AND_RELEASE.md",
+        "PdfTemplateManager/docs/CHANGELOG.md",
+        "PdfTemplateManager/docs/README.md",
+        "PdfTemplateManager/docs/RESOURCE_INVENTORY.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION.md",
+        "PdfTemplateManager/docs/TEST_CHECKLIST.md",
+        "PdfTemplateManager/installer/PdfTemplateManager.iss",
+        "PdfTemplateManager/src/PdfTemplateManager/MainWindow.xaml.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/PdfTemplateManager.csproj",
+        "PdfTemplateManager/src/PdfTemplateManager/Utils/AppPaths.cs",
+        "PdfTemplateManager/开始使用.txt"
+      ],
+      "D": [
+        "PdfTemplateManager/download-official-models.bat",
+        "PdfTemplateManager/scripts/prepare-models.ps1",
+        "PdfTemplateManager/scripts/verify-environment.ps1"
+      ],
+      "R": []
+    },
+    "new_commit_sha": "a5323e054be80ebf35251bb366df900d126865f1",
+    "new_tag_sha": "56f8a8dbdd261ceedce520d7e03c44fadfa307f1",
+    "subject": "v0.4.0：移除开发机绝对路径并完善 OCR 模型部署",
+    "details": [
+      "Removed all fixed developer-machine model paths.",
+      "The “模型目录” action now selects a real folder and remembers it across restarts.",
+      "Added structural discovery of the shared PP-OCRv6 Det + Rec model folder in the clean project workspace.",
+      "Removed all developer-machine absolute-path dependencies from runtime and release code.",
+      "Added remembered custom PP-OCRv6 model folder under LocalAppData preferences."
+    ],
+    "evidence_sections": [
+      {
+        "file": "PackagingPrintInspector/docs/CHANGELOG.md",
+        "bullet_points": [
+          "Removed all fixed developer-machine model paths.",
+          "The “模型目录” action now selects a real folder and remembers it across restarts.",
+          "Added structural discovery of the shared PP-OCRv6 Det + Rec model folder in the clean project workspace.",
+          "Added self-contained publish, portable ZIP, and Inno Setup installer outputs.",
+          "Installer/portable releases include OCR models, so target PCs need no separate model directory or .NET runtime."
+        ]
+      },
+      {
+        "file": "PdfTemplateManager/docs/CHANGELOG.md",
+        "bullet_points": [
+          "Removed all developer-machine absolute-path dependencies from runtime and release code.",
+          "Added remembered custom PP-OCRv6 model folder under LocalAppData preferences.",
+          "Added structural discovery of the clean shared Det + Rec model folder.",
+          "Reworked release packaging: self-contained publish folder, portable ZIP, and Inno Setup installer.",
+          "Published/installed builds now carry their own model payload and do not depend on the source workspace."
+        ]
+      }
+    ],
+    "tree": "67ad000e0bcf66659e743a8153332c9b0095080d"
+  },
+  {
+    "index": 24,
+    "tag": "v0.4.1",
+    "date_utc": "2026-09-18 05:35:57Z",
+    "template_version": "v0.4.1",
+    "inspector_version": "v0.4.1",
+    "commit": "a4ea913bcfd44fef823b536672120520e19700fb",
+    "change_count": 130,
+    "added": 0,
+    "modified": 130,
+    "deleted": 0,
+    "source_zips": [
+      "CosmeticsPackagingInspectionSystem-Source-v0.4.1.zip",
+      "PdfTemplateManager-Source-v0.4.1.zip",
+      "PackagingPrintInspector-Source-v0.4.1.zip"
+    ],
+    "tree_files": 148,
+    "changes": {
+      "A": [],
+      "M": [
+        "PackagingPrintInspector/Models/README.txt",
+        "PackagingPrintInspector/PackagingPrintInspector.sln",
+        "PackagingPrintInspector/build-release.bat",
+        "PackagingPrintInspector/docs/BUILD_FIXES_v0.1.1.md",
+        "PackagingPrintInspector/docs/BUILD_FIXES_v0.1.2.md",
+        "PackagingPrintInspector/docs/BUILD_FIXES_v0.1.3.md",
+        "PackagingPrintInspector/docs/BUILD_FIXES_v0.1.6.md",
+        "PackagingPrintInspector/docs/BUILD_FIXES_v0.2.0.md",
+        "PackagingPrintInspector/docs/CHANGELOG.md",
+        "PackagingPrintInspector/docs/FEATURES_v0.3.0.md",
+        "PackagingPrintInspector/docs/README.md",
+        "PackagingPrintInspector/docs/RELEASE_SYSTEM_v0.4.0.md",
+        "PackagingPrintInspector/docs/STATIC_VALIDATION_v0.1.3.md",
+        "PackagingPrintInspector/docs/STATIC_VALIDATION_v0.3.0.md",
+        "PackagingPrintInspector/docs/STATIC_VALIDATION_v0.4.0.md",
+        "PackagingPrintInspector/docs/UserGuide.md",
+        "PackagingPrintInspector/docs/使用指南.md",
+        "PackagingPrintInspector/docs/开发与验收说明.md",
+        "PackagingPrintInspector/installer/PackagingPrintInspector.iss",
+        "PackagingPrintInspector/scripts/build-release.ps1",
+        "PackagingPrintInspector/setup-build-tools.bat",
+        "PackagingPrintInspector/src/PackagingPrintInspector/App.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/App.xaml.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Controls/ImageViewerControl.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Controls/ImageViewerControl.xaml.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/GlobalUsings.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/HistoryWindow.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/HistoryWindow.xaml.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/MainWindow.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/MainWindow.xaml.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/HistoryEntry.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/InspectionRecord.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/InspectionWorkspaceTab.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/LineComparison.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/LocalizationResult.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/ModelBundle.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/NormalizedPoint.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/OcrLine.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/OcrResult.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/RenderedImage.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/TemplateData.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/PackagingPrintInspector.csproj",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/AppLogger.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/HistoryService.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/LineComparisonService.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/LocalizationService.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/OcrModelResolver.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/OcrRuntimeConfig.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/PaddleOcrService.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/PdfReportService.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/TemplateLoader.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/TextDetectionPostProcessor.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/TextRecognitionDecoder.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/UserPreferencesService.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Styles/Buttons.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Styles/Cards.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Styles/Inputs.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Styles/Lists.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Styles/Typography.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Themes/LightTheme.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Utils/AppPaths.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Utils/ImageSourceHelper.cs",
+        "PackagingPrintInspector/开始使用.txt",
+        "PdfTemplateManager/Models/README.txt",
+        "PdfTemplateManager/PdfTemplateManager.sln",
+        "PdfTemplateManager/build-release.bat",
+        "PdfTemplateManager/docs/BUILD_AND_RELEASE.md",
+        "PdfTemplateManager/docs/BUILD_FIXES_v0.1.3.md",
+        "PdfTemplateManager/docs/BUILD_FIXES_v0.1.4.md",
+        "PdfTemplateManager/docs/BUILD_FIXES_v0.1.5.md",
+        "PdfTemplateManager/docs/BUILD_FIXES_v0.1.6.md",
+        "PdfTemplateManager/docs/CHANGELOG.md",
+        "PdfTemplateManager/docs/FEATURES_v0.2.1.md",
+        "PdfTemplateManager/docs/FEATURES_v0.3.0.md",
+        "PdfTemplateManager/docs/README.md",
+        "PdfTemplateManager/docs/RELEASE_SYSTEM_v0.4.0.md",
+        "PdfTemplateManager/docs/RESOURCE_INVENTORY.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION_v0.1.6.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION_v0.1.7.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION_v0.2.0.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION_v0.3.0.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION_v0.3.2.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION_v0.4.0.md",
+        "PdfTemplateManager/docs/TEST_CHECKLIST.md",
+        "PdfTemplateManager/installer/PdfTemplateManager.iss",
+        "PdfTemplateManager/scripts/build-release.ps1",
+        "PdfTemplateManager/setup-build-tools.bat",
+        "PdfTemplateManager/src/PdfTemplateManager/App.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/App.xaml.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Controls/PdfViewerControl.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Controls/PdfViewerControl.xaml.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/GlobalUsings.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/MainWindow.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/MainWindow.xaml.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/ModelBundle.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/NormalizedPoint.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/OcrLine.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/OcrResult.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/PdfDocumentInfo.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/PdfWorkspaceTab.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/RenderedImage.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/SelectionRegion.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/TemplateData.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/TemplateRegionDefinition.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/PdfTemplateManager.csproj",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/AppLogger.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/OcrModelResolver.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/OcrRuntimeConfig.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/PaddleOcrService.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/PdfRenderService.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/TemplateSaveService.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/TextDetectionPostProcessor.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/TextRecognitionDecoder.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/UserPreferencesService.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Styles/Buttons.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Styles/Cards.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Styles/Inputs.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Styles/Lists.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Styles/Typography.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Themes/LightTheme.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Utils/AppPaths.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Utils/ByteArrayToBitmapConverter.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Utils/CoordinateTransform.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Utils/ImageSourceHelper.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Views/LogicalFieldDialog.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Views/LogicalFieldDialog.xaml.cs",
+        "PdfTemplateManager/开始使用.txt",
+        "SystemFiles/README_目录结构.txt",
+        "SystemFiles/模型/README.txt"
+      ],
+      "D": [],
+      "R": []
+    },
+    "new_commit_sha": "4d8484377818e8c924b65ed2f83eadddd8c749ad",
+    "new_tag_sha": "c4a5c7a1e2fa30786c4c7c18292fd31868fc4dd8",
+    "subject": "v0.4.1：调整首轮整包发布与双软件构建配置",
+    "details": [
+      "更新统一源码发布的构建/打包布局，附带两个独立工程交付 ZIP",
+      "以本版源码与上一版实际 Diff 为准，不推断未记录的功能修复"
+    ],
+    "evidence_sections": [],
+    "tree": "c9ed15f99a0609b723a555fe40dd98d13a7a6bfd"
+  },
+  {
+    "index": 25,
+    "tag": "v0.4.2",
+    "date_utc": "2026-09-18 05:51:44Z",
+    "template_version": "v0.4.2",
+    "inspector_version": "v0.4.2",
+    "commit": "213b0e264ab77f6ba30fb41afbfb7a9f7cdceffe",
+    "change_count": 28,
+    "added": 2,
+    "modified": 26,
+    "deleted": 0,
+    "source_zips": [
+      "CosmeticsPackagingInspectionSystem-Source-v0.4.2.zip",
+      "PdfTemplateManager-Source-v0.4.2.zip",
+      "PackagingPrintInspector-Source-v0.4.2.zip"
+    ],
+    "tree_files": 150,
+    "changes": {
+      "A": [
+        "PackagingPrintInspector/docs/BUILD_FIXES_v0.4.2.md",
+        "PdfTemplateManager/docs/BUILD_FIXES_v0.4.2.md"
+      ],
+      "M": [
+        "PackagingPrintInspector/docs/CHANGELOG.md",
+        "PackagingPrintInspector/docs/README.md",
+        "PackagingPrintInspector/docs/RELEASE_SYSTEM_v0.4.0.md",
+        "PackagingPrintInspector/docs/STATIC_VALIDATION_v0.4.0.md",
+        "PackagingPrintInspector/docs/UserGuide.md",
+        "PackagingPrintInspector/docs/使用指南.md",
+        "PackagingPrintInspector/installer/PackagingPrintInspector.iss",
+        "PackagingPrintInspector/scripts/build-release.ps1",
+        "PackagingPrintInspector/src/PackagingPrintInspector/PackagingPrintInspector.csproj",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Utils/AppPaths.cs",
+        "PackagingPrintInspector/开始使用.txt",
+        "PdfTemplateManager/Models/README.txt",
+        "PdfTemplateManager/docs/BUILD_AND_RELEASE.md",
+        "PdfTemplateManager/docs/CHANGELOG.md",
+        "PdfTemplateManager/docs/README.md",
+        "PdfTemplateManager/docs/RELEASE_SYSTEM_v0.4.0.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION_v0.4.0.md",
+        "PdfTemplateManager/docs/TEST_CHECKLIST.md",
+        "PdfTemplateManager/installer/PdfTemplateManager.iss",
+        "PdfTemplateManager/scripts/build-release.ps1",
+        "PdfTemplateManager/src/PdfTemplateManager/PdfTemplateManager.csproj",
+        "PdfTemplateManager/src/PdfTemplateManager/Utils/AppPaths.cs",
+        "PdfTemplateManager/开始使用.txt",
+        "SystemFiles/README_目录结构.txt",
+        "SystemFiles/模型/README.txt"
+      ],
+      "D": [],
+      "R": []
+    },
+    "new_commit_sha": "2964ef11e5e108d63bef82657e2a155414c8373a",
+    "new_tag_sha": "f8ae5755f7cddacf2d1520b8a39faa03a6825abf",
+    "subject": "v0.4.2：修复 Det/Rec 模型根目录识别与发布过滤",
+    "details": [
+      "收紧共享模型路径判定，仅接受直接包含 Det/Rec 的目录",
+      "避免把父级历史源码目录作为模型文件复制到发布目录"
+    ],
+    "evidence_sections": [
+      {
+        "file": "PackagingPrintInspector/docs/CHANGELOG.md",
+        "bullet_points": [
+          "修复共享模型目录识别过宽的问题，只接受真实的 Det/Rec 模型目录。",
+          "发布时仅复制 Det + Rec 两个模型目录，避免误把历史源码树打入 publish。",
+          "清理旧 bin/obj 后再构建，降低生成文件污染风险。",
+          "Removed all fixed developer-machine model paths.",
+          "The “模型目录” action now selects a real folder and remembers it across restarts."
+        ]
+      },
+      {
+        "file": "PdfTemplateManager/docs/CHANGELOG.md",
+        "bullet_points": [
+          "修复共享模型目录识别过宽的问题，只接受真实的 Det/Rec 模型目录。",
+          "发布时仅复制 Det + Rec 两个模型目录，避免误把历史源码树打入 publish。",
+          "清理旧 bin/obj 后再构建，降低生成文件污染风险。",
+          "Removed all developer-machine absolute-path dependencies from runtime and release code.",
+          "Added remembered custom PP-OCRv6 model folder under LocalAppData preferences."
+        ]
+      }
+    ],
+    "tree": "1019a11463bdef5e428e2473709b43d469ad8f10"
+  },
+  {
+    "index": 26,
+    "tag": "v0.4.3",
+    "date_utc": "2026-09-18 06:09:46Z",
+    "template_version": "v0.4.3",
+    "inspector_version": "v0.4.3",
+    "commit": "efabc199948d796fb3b48a140b84b20c9ce1a00e",
+    "change_count": 40,
+    "added": 8,
+    "modified": 26,
+    "deleted": 6,
+    "source_zips": [
+      "CosmeticsPackagingInspectionSystem-Source-v0.4.3.zip",
+      "PdfTemplateManager-Source-v0.4.3.zip",
+      "PackagingPrintInspector-Source-v0.4.3.zip"
+    ],
+    "tree_files": 152,
+    "changes": {
+      "A": [
+        "PackagingPrintInspector/docs/BUILD_FIXES_v0.4.3.md",
+        "PackagingPrintInspector/docs/Σ╜┐τö¿µîçσìù.md",
+        "PackagingPrintInspector/docs/σ╝ÇσÅæΣ╕ÄΘ¬îµö╢Φ»┤µÿÄ.md",
+        "PackagingPrintInspector/σ╝ÇσºïΣ╜┐τö¿.txt",
+        "PdfTemplateManager/docs/BUILD_FIXES_v0.4.3.md",
+        "PdfTemplateManager/samples/221-2604034-62076-HYNTOORΘ╗æσàöσ║òσªåµÅÉΣ║«µ╢▓σñûτ«▒Φ┤┤µáçτ¿┐2026.7.9.pdf",
+        "PdfTemplateManager/σ╝ÇσºïΣ╜┐τö¿.txt",
+        "SystemFiles/README-目录结构.txt"
+      ],
+      "M": [
+        "PackagingPrintInspector/build-release.bat",
+        "PackagingPrintInspector/docs/BUILD_FIXES_v0.4.2.md",
+        "PackagingPrintInspector/docs/CHANGELOG.md",
+        "PackagingPrintInspector/docs/README.md",
+        "PackagingPrintInspector/docs/RELEASE_SYSTEM_v0.4.0.md",
+        "PackagingPrintInspector/docs/STATIC_VALIDATION_v0.4.0.md",
+        "PackagingPrintInspector/docs/UserGuide.md",
+        "PackagingPrintInspector/installer/PackagingPrintInspector.iss",
+        "PackagingPrintInspector/scripts/build-release.ps1",
+        "PackagingPrintInspector/setup-build-tools.bat",
+        "PackagingPrintInspector/src/PackagingPrintInspector/PackagingPrintInspector.csproj",
+        "PdfTemplateManager/Models/README.txt",
+        "PdfTemplateManager/build-release.bat",
+        "PdfTemplateManager/docs/BUILD_AND_RELEASE.md",
+        "PdfTemplateManager/docs/BUILD_FIXES_v0.4.2.md",
+        "PdfTemplateManager/docs/CHANGELOG.md",
+        "PdfTemplateManager/docs/README.md",
+        "PdfTemplateManager/docs/RELEASE_SYSTEM_v0.4.0.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION_v0.4.0.md",
+        "PdfTemplateManager/docs/TEST_CHECKLIST.md",
+        "PdfTemplateManager/installer/PdfTemplateManager.iss",
+        "PdfTemplateManager/scripts/build-release.ps1",
+        "PdfTemplateManager/setup-build-tools.bat",
+        "PdfTemplateManager/src/PdfTemplateManager/PdfTemplateManager.csproj",
+        "SystemFiles/模型/README.txt"
+      ],
+      "D": [
+        "PackagingPrintInspector/docs/使用指南.md",
+        "PackagingPrintInspector/docs/开发与验收说明.md",
+        "PackagingPrintInspector/开始使用.txt",
+        "PdfTemplateManager/samples/221-2604034-62076-HYNTOOR黑兔底妆提亮液外箱贴标稿2026.7.9.pdf",
+        "PdfTemplateManager/开始使用.txt",
+        "SystemFiles/README_目录结构.txt"
+      ],
+      "R": []
+    },
+    "new_commit_sha": "7c795833541f0f5cee507cfb90426b299939b940",
+    "new_tag_sha": "4f50a865f9ee0f288a757472a60e5f31cbe12ccc",
+    "subject": "v0.4.3：修复 WPF XAML 生成与模型构建残留污染",
+    "details": [
+      "补全 WPF XAML 显式编译项，解决 InitializeComponent 与命名控件生成失败",
+      "构建前清理 bin/obj，并分别发布 Det/Rec 模型目录"
+    ],
+    "evidence_sections": [
+      {
+        "file": "PackagingPrintInspector/docs/CHANGELOG.md",
+        "bullet_points": [
+          "修复共享模型目录识别过宽的问题，只接受真实的 Det/Rec 模型目录。",
+          "发布时仅复制 Det + Rec 两个模型目录，避免误把历史源码树打入 publish。",
+          "清理旧 bin/obj 后再构建，降低生成文件污染风险。",
+          "Removed all fixed developer-machine model paths.",
+          "The “模型目录” action now selects a real folder and remembers it across restarts."
+        ]
+      },
+      {
+        "file": "PdfTemplateManager/docs/CHANGELOG.md",
+        "bullet_points": [
+          "修复共享模型目录识别过宽的问题，只接受真实的 Det/Rec 模型目录。",
+          "发布时仅复制 Det + Rec 两个模型目录，避免误把历史源码树打入 publish。",
+          "清理旧 bin/obj 后再构建，降低生成文件污染风险。",
+          "Removed all developer-machine absolute-path dependencies from runtime and release code.",
+          "Added remembered custom PP-OCRv6 model folder under LocalAppData preferences."
+        ]
+      }
+    ],
+    "tree": "2a35c005055badc4d5b344ed836a0b2fa4dbe01b"
+  },
+  {
+    "index": 27,
+    "tag": "v0.4.4",
+    "date_utc": "2026-09-18 06:20:02Z",
+    "template_version": "v0.4.4",
+    "inspector_version": "v0.4.4",
+    "commit": "b4cacc96f7caa70d14778ee34e18f535929b48e4",
+    "change_count": 30,
+    "added": 2,
+    "modified": 27,
+    "deleted": 1,
+    "source_zips": [
+      "CosmeticsPackagingInspectionSystem-Source-v0.4.4.zip",
+      "PdfTemplateManager-Source-v0.4.4.zip",
+      "PackagingPrintInspector-Source-v0.4.4.zip"
+    ],
+    "tree_files": 153,
+    "changes": {
+      "A": [
+        "PackagingPrintInspector/docs/BUILD_FIXES_v0.4.4.md",
+        "PdfTemplateManager/docs/BUILD_FIXES_v0.4.4.md"
+      ],
+      "M": [
+        "PackagingPrintInspector/docs/BUILD_FIXES_v0.4.2.md",
+        "PackagingPrintInspector/docs/BUILD_FIXES_v0.4.3.md",
+        "PackagingPrintInspector/docs/CHANGELOG.md",
+        "PackagingPrintInspector/docs/README.md",
+        "PackagingPrintInspector/docs/RELEASE_SYSTEM_v0.4.0.md",
+        "PackagingPrintInspector/docs/STATIC_VALIDATION_v0.4.0.md",
+        "PackagingPrintInspector/docs/UserGuide.md",
+        "PackagingPrintInspector/docs/Σ╜┐τö¿µîçσìù.md",
+        "PackagingPrintInspector/installer/PackagingPrintInspector.iss",
+        "PackagingPrintInspector/scripts/build-release.ps1",
+        "PackagingPrintInspector/src/PackagingPrintInspector/PackagingPrintInspector.csproj",
+        "PackagingPrintInspector/σ╝ÇσºïΣ╜┐τö¿.txt",
+        "PdfTemplateManager/Models/README.txt",
+        "PdfTemplateManager/docs/BUILD_AND_RELEASE.md",
+        "PdfTemplateManager/docs/BUILD_FIXES_v0.4.2.md",
+        "PdfTemplateManager/docs/BUILD_FIXES_v0.4.3.md",
+        "PdfTemplateManager/docs/CHANGELOG.md",
+        "PdfTemplateManager/docs/README.md",
+        "PdfTemplateManager/docs/RELEASE_SYSTEM_v0.4.0.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION_v0.4.0.md",
+        "PdfTemplateManager/docs/TEST_CHECKLIST.md",
+        "PdfTemplateManager/installer/PdfTemplateManager.iss",
+        "PdfTemplateManager/scripts/build-release.ps1",
+        "PdfTemplateManager/src/PdfTemplateManager/PdfTemplateManager.csproj",
+        "PdfTemplateManager/σ╝ÇσºïΣ╜┐τö¿.txt",
+        "SystemFiles/模型/README.txt"
+      ],
+      "D": [
+        "SystemFiles/README-目录结构.txt"
+      ],
+      "R": []
+    },
+    "new_commit_sha": "a605a28b5b117ee17fe4e0fdc5ab25541f7e09d6",
+    "new_tag_sha": "06f00a1df5625f70b2a4c6130f63b6c96a6423ee",
+    "subject": "v0.4.4：修复 BAT 启动脚本编码与命令解释问题",
+    "details": [
+      "将两个 BAT 启动器统一改为无 BOM ASCII/CRLF",
+      "增加 PowerShell 和编译脚本存在性检查，降低 cmd.exe 解析失败风险"
+    ],
+    "evidence_sections": [
+      {
+        "file": "PackagingPrintInspector/docs/CHANGELOG.md",
+        "bullet_points": [
+          "修复共享模型目录识别过宽的问题，只接受真实的 Det/Rec 模型目录。",
+          "发布时仅复制 Det + Rec 两个模型目录，避免误把历史源码树打入 publish。",
+          "清理旧 bin/obj 后再构建，降低生成文件污染风险。",
+          "Removed all fixed developer-machine model paths.",
+          "The “模型目录” action now selects a real folder and remembers it across restarts."
+        ]
+      },
+      {
+        "file": "PdfTemplateManager/docs/CHANGELOG.md",
+        "bullet_points": [
+          "修复共享模型目录识别过宽的问题，只接受真实的 Det/Rec 模型目录。",
+          "发布时仅复制 Det + Rec 两个模型目录，避免误把历史源码树打入 publish。",
+          "清理旧 bin/obj 后再构建，降低生成文件污染风险。",
+          "Removed all developer-machine absolute-path dependencies from runtime and release code.",
+          "Added remembered custom PP-OCRv6 model folder under LocalAppData preferences."
+        ]
+      }
+    ],
+    "tree": "6b179277b737e592ed2c9dc100c0f943aff58c89"
+  },
+  {
+    "index": 28,
+    "tag": "v0.4.5",
+    "date_utc": "2026-09-19 10:47:39Z",
+    "template_version": "v0.4.5",
+    "inspector_version": "v0.4.5",
+    "commit": "0cb5a110fc27dfa64f8a94ea68c9a0c8033a24c3",
+    "change_count": 33,
+    "added": 5,
+    "modified": 28,
+    "deleted": 0,
+    "source_zips": [
+      "CosmeticsPackagingInspectionSystem-Source-v0.4.5.zip",
+      "PdfTemplateManager-Source-v0.4.5.zip",
+      "PackagingPrintInspector-Source-v0.4.5.zip"
+    ],
+    "tree_files": 158,
+    "changes": {
+      "A": [
+        "PackagingPrintInspector/docs/FEATURES_v0.4.5.md",
+        "PdfTemplateManager/docs/FEATURES_v0.4.5.md",
+        "PdfTemplateManager/src/PdfTemplateManager/Views/TextCorrectionDialog.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Views/TextCorrectionDialog.xaml.cs",
+        "SystemFiles/v0.4.5说明.txt"
+      ],
+      "M": [
+        "PackagingPrintInspector/docs/CHANGELOG.md",
+        "PackagingPrintInspector/docs/README.md",
+        "PackagingPrintInspector/docs/UserGuide.md",
+        "PackagingPrintInspector/installer/PackagingPrintInspector.iss",
+        "PackagingPrintInspector/scripts/build-release.ps1",
+        "PackagingPrintInspector/src/PackagingPrintInspector/MainWindow.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/MainWindow.xaml.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/OcrLine.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/PackagingPrintInspector.csproj",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/LineComparisonService.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/PaddleOcrService.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/TemplateLoader.cs",
+        "PackagingPrintInspector/σ╝ÇσºïΣ╜┐τö¿.txt",
+        "PdfTemplateManager/Models/README.txt",
+        "PdfTemplateManager/docs/BUILD_AND_RELEASE.md",
+        "PdfTemplateManager/docs/CHANGELOG.md",
+        "PdfTemplateManager/docs/README.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION.md",
+        "PdfTemplateManager/docs/TEST_CHECKLIST.md",
+        "PdfTemplateManager/installer/PdfTemplateManager.iss",
+        "PdfTemplateManager/scripts/build-release.ps1",
+        "PdfTemplateManager/src/PdfTemplateManager/MainWindow.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/MainWindow.xaml.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/OcrLine.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/TemplateData.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/PdfTemplateManager.csproj",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/PaddleOcrService.cs",
+        "PdfTemplateManager/σ╝ÇσºïΣ╜┐τö¿.txt"
+      ],
+      "D": [],
+      "R": []
+    },
+    "new_commit_sha": "c85d4ff2d6141a5dfc95f916214863e6b7f860e4",
+    "new_tag_sha": "cbb9938fc86f3a89b4a9ee7e94a9bb860dc1ef84",
+    "subject": "v0.4.5：加入 OCR 标准文本校对与模板坐标复核",
+    "details": [
+      "模板管理器新增 OCR 人工确认标准文本 standardText",
+      "检测器增加模板坐标引导 OCR 与裁剪安全边距"
+    ],
+    "evidence_sections": [
+      {
+        "file": "PackagingPrintInspector/docs/CHANGELOG.md",
+        "bullet_points": [
+          "左侧“检测任务”工作流区域改为独立纵向滚动，小屏幕和缩小窗口时不再裁掉下方按钮。",
+          "检测时新增“模板坐标引导 OCR”：定位校正后，按模板已知文字坐标再次裁图识别，降低自由检测框裁切造成的假 NG。",
+          "模板文字比较优先读取 v2.1 `standardText`，旧模板无该字段时继续使用原始 `text`。",
+          "OCR 裁剪增加安全边距，同时保留整图 OCR 作为参考值与意外文字检测的后备通道。"
+        ]
+      },
+      {
+        "file": "PdfTemplateManager/docs/CHANGELOG.md",
+        "bullet_points": [
+          "新增 OCR 标准文字校对：保留原始 OCR 文本，同时保存人工确认的 `standardText`，检测软件优先使用经校对标准。",
+          "OCR 截图裁剪增加安全边距，降低字符边缘被截断导致的 `兔/免`、`0/O`、漏首字等不稳定识别。",
+          "模板 JSON schema 更新为 2.1；旧 v2.0 模板仍兼容，未提供 `standardText` 时自动回退到原 OCR 文本。"
+        ]
+      }
+    ],
+    "tree": "b95a0ef86e9f11ad7c83a699d656456ce9fc0b4f"
+  },
+  {
+    "index": 29,
+    "tag": "v0.4.6",
+    "date_utc": "2026-09-19 10:52:31Z",
+    "template_version": "v0.4.6",
+    "inspector_version": "v0.4.6",
+    "commit": "1dfd488639a6d758da82f7d160b30b05b54d7b60",
+    "change_count": 127,
+    "added": 9,
+    "modified": 110,
+    "deleted": 8,
+    "source_zips": [
+      "CosmeticsPackagingInspectionSystem-Source-v0.4.6.zip",
+      "PdfTemplateManager-Source-v0.4.6.zip",
+      "PackagingPrintInspector-Source-v0.4.6.zip"
+    ],
+    "tree_files": 159,
+    "changes": {
+      "A": [
+        "PackagingPrintInspector/docs/BUILD_FIXES_v0.4.6.md",
+        "PackagingPrintInspector/docs/FEATURES_v0.4.6.md",
+        "PackagingPrintInspector/docs/使用指南.md",
+        "PackagingPrintInspector/docs/开发与验收说明.md",
+        "PackagingPrintInspector/开始使用.txt",
+        "PdfTemplateManager/docs/BUILD_FIXES_v0.4.6.md",
+        "PdfTemplateManager/docs/FEATURES_v0.4.6.md",
+        "PdfTemplateManager/samples/221-2604034-62076-HYNTOOR黑兔底妆提亮液外箱贴标稿2026.7.9.pdf",
+        "PdfTemplateManager/开始使用.txt"
+      ],
+      "M": [
+        "PackagingPrintInspector/Models/README.txt",
+        "PackagingPrintInspector/PackagingPrintInspector.sln",
+        "PackagingPrintInspector/docs/BUILD_FIXES_v0.1.1.md",
+        "PackagingPrintInspector/docs/BUILD_FIXES_v0.1.2.md",
+        "PackagingPrintInspector/docs/BUILD_FIXES_v0.1.3.md",
+        "PackagingPrintInspector/docs/BUILD_FIXES_v0.1.6.md",
+        "PackagingPrintInspector/docs/BUILD_FIXES_v0.2.0.md",
+        "PackagingPrintInspector/docs/CHANGELOG.md",
+        "PackagingPrintInspector/docs/FEATURES_v0.3.0.md",
+        "PackagingPrintInspector/docs/README.md",
+        "PackagingPrintInspector/docs/RELEASE_SYSTEM_v0.4.0.md",
+        "PackagingPrintInspector/docs/STATIC_VALIDATION_v0.1.3.md",
+        "PackagingPrintInspector/docs/STATIC_VALIDATION_v0.3.0.md",
+        "PackagingPrintInspector/docs/STATIC_VALIDATION_v0.4.0.md",
+        "PackagingPrintInspector/docs/UserGuide.md",
+        "PackagingPrintInspector/installer/PackagingPrintInspector.iss",
+        "PackagingPrintInspector/scripts/build-release.ps1",
+        "PackagingPrintInspector/src/PackagingPrintInspector/App.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/App.xaml.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Controls/ImageViewerControl.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Controls/ImageViewerControl.xaml.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/GlobalUsings.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/HistoryWindow.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/HistoryWindow.xaml.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/HistoryEntry.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/InspectionRecord.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/InspectionWorkspaceTab.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/LineComparison.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/LocalizationResult.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/ModelBundle.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/NormalizedPoint.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/OcrResult.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/RenderedImage.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/TemplateData.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/PackagingPrintInspector.csproj",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/AppLogger.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/HistoryService.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/LocalizationService.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/OcrModelResolver.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/OcrRuntimeConfig.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/PdfReportService.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/TextDetectionPostProcessor.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/TextRecognitionDecoder.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/UserPreferencesService.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Styles/Buttons.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Styles/Cards.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Styles/Inputs.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Styles/Lists.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Styles/Typography.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Themes/LightTheme.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Utils/AppPaths.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Utils/ImageSourceHelper.cs",
+        "PdfTemplateManager/Models/README.txt",
+        "PdfTemplateManager/PdfTemplateManager.sln",
+        "PdfTemplateManager/docs/BUILD_AND_RELEASE.md",
+        "PdfTemplateManager/docs/BUILD_FIXES_v0.1.3.md",
+        "PdfTemplateManager/docs/BUILD_FIXES_v0.1.4.md",
+        "PdfTemplateManager/docs/BUILD_FIXES_v0.1.5.md",
+        "PdfTemplateManager/docs/BUILD_FIXES_v0.1.6.md",
+        "PdfTemplateManager/docs/CHANGELOG.md",
+        "PdfTemplateManager/docs/FEATURES_v0.2.1.md",
+        "PdfTemplateManager/docs/FEATURES_v0.3.0.md",
+        "PdfTemplateManager/docs/README.md",
+        "PdfTemplateManager/docs/RELEASE_SYSTEM_v0.4.0.md",
+        "PdfTemplateManager/docs/RESOURCE_INVENTORY.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION_v0.1.6.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION_v0.1.7.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION_v0.2.0.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION_v0.3.0.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION_v0.3.2.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION_v0.4.0.md",
+        "PdfTemplateManager/docs/TEST_CHECKLIST.md",
+        "PdfTemplateManager/installer/PdfTemplateManager.iss",
+        "PdfTemplateManager/scripts/build-release.ps1",
+        "PdfTemplateManager/src/PdfTemplateManager/App.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/App.xaml.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Controls/PdfViewerControl.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Controls/PdfViewerControl.xaml.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/GlobalUsings.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/ModelBundle.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/NormalizedPoint.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/OcrResult.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/PdfDocumentInfo.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/PdfWorkspaceTab.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/RenderedImage.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/SelectionRegion.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/TemplateRegionDefinition.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/PdfTemplateManager.csproj",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/AppLogger.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/OcrModelResolver.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/OcrRuntimeConfig.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/PdfRenderService.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/TemplateSaveService.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/TextDetectionPostProcessor.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/TextRecognitionDecoder.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/UserPreferencesService.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Styles/Buttons.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Styles/Cards.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Styles/Inputs.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Styles/Lists.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Styles/Typography.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Themes/LightTheme.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Utils/AppPaths.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Utils/ByteArrayToBitmapConverter.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Utils/CoordinateTransform.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Utils/ImageSourceHelper.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Views/LogicalFieldDialog.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Views/LogicalFieldDialog.xaml.cs",
+        "SystemFiles/模型/README.txt"
+      ],
+      "D": [
+        "PackagingPrintInspector/docs/FEATURES_v0.4.5.md",
+        "PackagingPrintInspector/docs/Σ╜┐τö¿µîçσìù.md",
+        "PackagingPrintInspector/docs/σ╝ÇσÅæΣ╕ÄΘ¬îµö╢Φ»┤µÿÄ.md",
+        "PackagingPrintInspector/σ╝ÇσºïΣ╜┐τö¿.txt",
+        "PdfTemplateManager/docs/FEATURES_v0.4.5.md",
+        "PdfTemplateManager/samples/221-2604034-62076-HYNTOORΘ╗æσàöσ║òσªåµÅÉΣ║«µ╢▓σñûτ«▒Φ┤┤µáçτ¿┐2026.7.9.pdf",
+        "PdfTemplateManager/σ╝ÇσºïΣ╜┐τö¿.txt",
+        "SystemFiles/v0.4.5说明.txt"
+      ],
+      "R": []
+    },
+    "new_commit_sha": "01fe76febf35ff298c70e2085a512e35582d6da6",
+    "new_tag_sha": "8c2100e124e964167b529026268d5737ce0b06a3",
+    "subject": "v0.4.6：修复中文路径环境中的模型发现与发布",
+    "details": [
+      "Windows PowerShell 5.1 下不再依赖中文模型路径字面量",
+      "改按模型目录结构查找 Det/Rec，继续使用 ASCII/CRLF 构建启动脚本"
+    ],
+    "evidence_sections": [
+      {
+        "file": "PackagingPrintInspector/docs/CHANGELOG.md",
+        "bullet_points": [
+          "左侧“检测任务”工作流区域改为独立纵向滚动，小屏幕和缩小窗口时不再裁掉下方按钮。",
+          "检测时新增“模板坐标引导 OCR”：定位校正后，按模板已知文字坐标再次裁图识别，降低自由检测框裁切造成的假 NG。",
+          "模板文字比较优先读取 v2.1 `standardText`，旧模板无该字段时继续使用原始 `text`。",
+          "OCR 裁剪增加安全边距，同时保留整图 OCR 作为参考值与意外文字检测的后备通道。"
+        ]
+      },
+      {
+        "file": "PdfTemplateManager/docs/CHANGELOG.md",
+        "bullet_points": [
+          "新增 OCR 标准文字校对：保留原始 OCR 文本，同时保存人工确认的 `standardText`，检测软件优先使用经校对标准。",
+          "OCR 截图裁剪增加安全边距，降低字符边缘被截断导致的 `兔/免`、`0/O`、漏首字等不稳定识别。",
+          "模板 JSON schema 更新为 2.1；旧 v2.0 模板仍兼容，未提供 `standardText` 时自动回退到原 OCR 文本。"
+        ]
+      }
+    ],
+    "tree": "a977d6e1d62d4919ed9f89a557c372c8709de3ce"
+  },
+  {
+    "index": 30,
+    "tag": "v0.4.7",
+    "date_utc": "2026-09-19 11:44:57Z",
+    "template_version": "v0.4.7",
+    "inspector_version": "v0.4.7",
+    "commit": "ecf2a3e77b95278f5c382aecb45922f30d84530d",
+    "change_count": 27,
+    "added": 3,
+    "modified": 24,
+    "deleted": 0,
+    "source_zips": [
+      "CosmeticsPackagingInspectionSystem-Source-v0.4.7.zip",
+      "PdfTemplateManager-Source-v0.4.7.zip",
+      "PackagingPrintInspector-Source-v0.4.7.zip"
+    ],
+    "tree_files": 162,
+    "changes": {
+      "A": [
+        "PackagingPrintInspector/docs/BUILD_FIXES_v0.4.7.md",
+        "PdfTemplateManager/docs/BUILD_FIXES_v0.4.7.md",
+        "SystemFiles/README.txt"
+      ],
+      "M": [
+        "PackagingPrintInspector/docs/BUILD_FIXES_v0.4.6.md",
+        "PackagingPrintInspector/docs/CHANGELOG.md",
+        "PackagingPrintInspector/docs/FEATURES_v0.4.6.md",
+        "PackagingPrintInspector/docs/README.md",
+        "PackagingPrintInspector/docs/UserGuide.md",
+        "PackagingPrintInspector/installer/PackagingPrintInspector.iss",
+        "PackagingPrintInspector/scripts/build-release.ps1",
+        "PackagingPrintInspector/src/PackagingPrintInspector/PackagingPrintInspector.csproj",
+        "PackagingPrintInspector/开始使用.txt",
+        "PdfTemplateManager/Models/README.txt",
+        "PdfTemplateManager/docs/BUILD_AND_RELEASE.md",
+        "PdfTemplateManager/docs/BUILD_FIXES_v0.4.6.md",
+        "PdfTemplateManager/docs/CHANGELOG.md",
+        "PdfTemplateManager/docs/FEATURES_v0.4.6.md",
+        "PdfTemplateManager/docs/README.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION.md",
+        "PdfTemplateManager/docs/TEST_CHECKLIST.md",
+        "PdfTemplateManager/installer/PdfTemplateManager.iss",
+        "PdfTemplateManager/scripts/build-release.ps1",
+        "PdfTemplateManager/src/PdfTemplateManager/App.xaml.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/MainWindow.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/PdfTemplateManager.csproj",
+        "PdfTemplateManager/开始使用.txt",
+        "SystemFiles/模型/README.txt"
+      ],
+      "D": [],
+      "R": []
+    },
+    "new_commit_sha": "09d577455e73dd6b1435dc792206f7456b436436",
+    "new_tag_sha": "4b1334ec2a7513022078b2e72972d630c5cfaed9",
+    "subject": "v0.4.7：修复 OCR 只读绑定异常与递归错误弹窗",
+    "details": [
+      "修复只读 EffectiveText 绑定模式引发的 WPF 错误",
+      "限制 Dispatcher 未处理异常导致的重复递归弹窗"
+    ],
+    "evidence_sections": [
+      {
+        "file": "PackagingPrintInspector/docs/CHANGELOG.md",
+        "bullet_points": [
+          "Alignment release; retains v0.4.6 inspection behavior and safety fixes."
+        ]
+      },
+      {
+        "file": "PdfTemplateManager/docs/CHANGELOG.md",
+        "bullet_points": [
+          "Fixed read-only EffectiveText WPF binding crash.",
+          "Prevented recursive global error dialogs."
+        ]
+      }
+    ],
+    "tree": "2d5eca9989033164fd86b099d1bbde9bac3e5bf0"
+  },
+  {
+    "index": 31,
+    "tag": "v0.4.8",
+    "date_utc": "2026-09-19 11:55:29Z",
+    "template_version": "v0.4.8",
+    "inspector_version": "v0.4.8",
+    "commit": "2f971c193ed4a5be6b33273bb0bce26205316648",
+    "change_count": 120,
+    "added": 1,
+    "modified": 119,
+    "deleted": 0,
+    "source_zips": [
+      "CosmeticsPackagingInspectionSystem-Source-v0.4.8.zip",
+      "PdfTemplateManager-Source-v0.4.8.zip",
+      "PackagingPrintInspector-Source-v0.4.8.zip"
+    ],
+    "tree_files": 163,
+    "changes": {
+      "A": [
+        "PdfTemplateManager/docs/BUILD_FIXES_v0.4.8.md"
+      ],
+      "M": [
+        "PackagingPrintInspector/Models/README.txt",
+        "PackagingPrintInspector/PackagingPrintInspector.sln",
+        "PackagingPrintInspector/docs/BUILD_FIXES_v0.1.1.md",
+        "PackagingPrintInspector/docs/BUILD_FIXES_v0.1.2.md",
+        "PackagingPrintInspector/docs/BUILD_FIXES_v0.1.3.md",
+        "PackagingPrintInspector/docs/BUILD_FIXES_v0.1.6.md",
+        "PackagingPrintInspector/docs/BUILD_FIXES_v0.2.0.md",
+        "PackagingPrintInspector/docs/BUILD_FIXES_v0.4.6.md",
+        "PackagingPrintInspector/docs/BUILD_FIXES_v0.4.7.md",
+        "PackagingPrintInspector/docs/CHANGELOG.md",
+        "PackagingPrintInspector/docs/FEATURES_v0.3.0.md",
+        "PackagingPrintInspector/docs/FEATURES_v0.4.6.md",
+        "PackagingPrintInspector/docs/README.md",
+        "PackagingPrintInspector/docs/RELEASE_SYSTEM_v0.4.0.md",
+        "PackagingPrintInspector/docs/STATIC_VALIDATION_v0.1.3.md",
+        "PackagingPrintInspector/docs/STATIC_VALIDATION_v0.3.0.md",
+        "PackagingPrintInspector/docs/STATIC_VALIDATION_v0.4.0.md",
+        "PackagingPrintInspector/docs/UserGuide.md",
+        "PackagingPrintInspector/docs/使用指南.md",
+        "PackagingPrintInspector/docs/开发与验收说明.md",
+        "PackagingPrintInspector/installer/PackagingPrintInspector.iss",
+        "PackagingPrintInspector/scripts/build-release.ps1",
+        "PackagingPrintInspector/src/PackagingPrintInspector/App.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/App.xaml.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Controls/ImageViewerControl.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Controls/ImageViewerControl.xaml.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/GlobalUsings.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/HistoryWindow.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/HistoryWindow.xaml.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/HistoryEntry.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/InspectionRecord.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/InspectionWorkspaceTab.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/LineComparison.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/LocalizationResult.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/ModelBundle.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/NormalizedPoint.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/OcrResult.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/RenderedImage.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/TemplateData.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/PackagingPrintInspector.csproj",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/AppLogger.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/HistoryService.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/LocalizationService.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/OcrModelResolver.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/OcrRuntimeConfig.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/PdfReportService.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/TextDetectionPostProcessor.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/TextRecognitionDecoder.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/UserPreferencesService.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Styles/Buttons.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Styles/Cards.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Styles/Inputs.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Styles/Lists.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Styles/Typography.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Themes/LightTheme.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Utils/ImageSourceHelper.cs",
+        "PackagingPrintInspector/开始使用.txt",
+        "PdfTemplateManager/Models/README.txt",
+        "PdfTemplateManager/PdfTemplateManager.sln",
+        "PdfTemplateManager/docs/BUILD_AND_RELEASE.md",
+        "PdfTemplateManager/docs/BUILD_FIXES_v0.1.3.md",
+        "PdfTemplateManager/docs/BUILD_FIXES_v0.1.4.md",
+        "PdfTemplateManager/docs/BUILD_FIXES_v0.1.5.md",
+        "PdfTemplateManager/docs/BUILD_FIXES_v0.1.6.md",
+        "PdfTemplateManager/docs/BUILD_FIXES_v0.4.6.md",
+        "PdfTemplateManager/docs/BUILD_FIXES_v0.4.7.md",
+        "PdfTemplateManager/docs/CHANGELOG.md",
+        "PdfTemplateManager/docs/FEATURES_v0.2.1.md",
+        "PdfTemplateManager/docs/FEATURES_v0.3.0.md",
+        "PdfTemplateManager/docs/FEATURES_v0.4.6.md",
+        "PdfTemplateManager/docs/README.md",
+        "PdfTemplateManager/docs/RELEASE_SYSTEM_v0.4.0.md",
+        "PdfTemplateManager/docs/RESOURCE_INVENTORY.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION_v0.1.6.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION_v0.1.7.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION_v0.2.0.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION_v0.3.0.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION_v0.3.2.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION_v0.4.0.md",
+        "PdfTemplateManager/docs/TEST_CHECKLIST.md",
+        "PdfTemplateManager/installer/PdfTemplateManager.iss",
+        "PdfTemplateManager/scripts/build-release.ps1",
+        "PdfTemplateManager/src/PdfTemplateManager/App.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/App.xaml.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Controls/PdfViewerControl.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Controls/PdfViewerControl.xaml.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/GlobalUsings.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/ModelBundle.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/NormalizedPoint.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/OcrResult.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/PdfDocumentInfo.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/PdfWorkspaceTab.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/RenderedImage.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/SelectionRegion.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/TemplateRegionDefinition.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/PdfTemplateManager.csproj",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/AppLogger.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/OcrModelResolver.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/OcrRuntimeConfig.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/PdfRenderService.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/TemplateSaveService.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/TextDetectionPostProcessor.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/TextRecognitionDecoder.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Services/UserPreferencesService.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Styles/Buttons.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Styles/Cards.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Styles/Inputs.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Styles/Lists.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Styles/Typography.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Themes/LightTheme.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Utils/ByteArrayToBitmapConverter.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Utils/CoordinateTransform.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Utils/ImageSourceHelper.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Views/LogicalFieldDialog.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/Views/LogicalFieldDialog.xaml.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Views/TextCorrectionDialog.xaml",
+        "PdfTemplateManager/开始使用.txt",
+        "SystemFiles/README.txt"
+      ],
+      "D": [],
+      "R": []
+    },
+    "new_commit_sha": "8ba313b8fe1edf4d6966f933786e51a56dbf15fb",
+    "new_tag_sha": "e56dd37fc34a2ffb180a120f7ccb1290d4e18697",
+    "subject": "v0.4.8：修复高 DPI 下文字校对窗口按钮被裁切",
+    "details": [
+      "文字校对、逻辑字段对话框适应高 DPI 和小窗口",
+      "对话框支持调整尺寸与滚动，底部保存/取消按钮保持可见"
+    ],
+    "evidence_sections": [
+      {
+        "file": "PackagingPrintInspector/docs/CHANGELOG.md",
+        "bullet_points": [
+          "Alignment release; retains v0.4.6 inspection behavior and safety fixes."
+        ]
+      },
+      {
+        "file": "PdfTemplateManager/docs/CHANGELOG.md",
+        "bullet_points": [
+          "Fixed the standard-text correction dialog being clipped at the bottom on small windows/high DPI.",
+          "Correction and logical-field dialogs are now resizable, scrollable, and keep action buttons visible."
+        ]
+      }
+    ],
+    "tree": "a3ad4d08a1274bdb0bad5d2216aa36224973ceec"
+  },
+  {
+    "index": 32,
+    "tag": "v0.4.9",
+    "date_utc": "2026-09-19 12:09:31Z",
+    "template_version": "v0.4.9",
+    "inspector_version": "v0.4.9",
+    "commit": "65dddb49af8f4a456acdd40b1599add25b020be0",
+    "change_count": 28,
+    "added": 2,
+    "modified": 26,
+    "deleted": 0,
+    "source_zips": [
+      "CosmeticsPackagingInspectionSystem-Source-v0.4.9.zip",
+      "PdfTemplateManager-Source-v0.4.9.zip",
+      "PackagingPrintInspector-Source-v0.4.9.zip"
+    ],
+    "tree_files": 165,
+    "changes": {
+      "A": [
+        "PackagingPrintInspector/docs/FEATURES_v0.4.9.md",
+        "PdfTemplateManager/docs/FEATURES_v0.4.9.md"
+      ],
+      "M": [
+        "PackagingPrintInspector/docs/CHANGELOG.md",
+        "PackagingPrintInspector/docs/README.md",
+        "PackagingPrintInspector/docs/UserGuide.md",
+        "PackagingPrintInspector/installer/PackagingPrintInspector.iss",
+        "PackagingPrintInspector/scripts/build-release.ps1",
+        "PackagingPrintInspector/src/PackagingPrintInspector/MainWindow.xaml",
+        "PackagingPrintInspector/src/PackagingPrintInspector/MainWindow.xaml.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Models/InspectionWorkspaceTab.cs",
+        "PackagingPrintInspector/src/PackagingPrintInspector/PackagingPrintInspector.csproj",
+        "PackagingPrintInspector/开始使用.txt",
+        "PdfTemplateManager/Models/README.txt",
+        "PdfTemplateManager/docs/BUILD_AND_RELEASE.md",
+        "PdfTemplateManager/docs/CHANGELOG.md",
+        "PdfTemplateManager/docs/README.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION.md",
+        "PdfTemplateManager/docs/TEST_CHECKLIST.md",
+        "PdfTemplateManager/installer/PdfTemplateManager.iss",
+        "PdfTemplateManager/scripts/build-release.ps1",
+        "PdfTemplateManager/src/PdfTemplateManager/App.xaml.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/MainWindow.xaml",
+        "PdfTemplateManager/src/PdfTemplateManager/MainWindow.xaml.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/Models/PdfWorkspaceTab.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/PdfTemplateManager.csproj",
+        "PdfTemplateManager/开始使用.txt",
+        "SystemFiles/README.txt",
+        "SystemFiles/模型/README.txt"
+      ],
+      "D": [],
+      "R": []
+    },
+    "new_commit_sha": "674f04d074723ef91518f501e00e00c1b3025969",
+    "new_tag_sha": "37fcbdc7fa67ce7a9d5f429846239e4c6da6f45c",
+    "subject": "v0.4.9：检测与 OCR 改为独立标签页后台任务队列",
+    "details": [
+      "检测器将检查任务放入后台串行队列，避免并发全图推理挤占内存",
+      "模板管理器将 OCR 放入独立标签页后台队列，其他标签页可继续操作"
+    ],
+    "evidence_sections": [
+      {
+        "file": "PackagingPrintInspector/docs/CHANGELOG.md",
+        "bullet_points": [
+          "Inspection runs as a per-tab background task; users can switch to another task tab while detection continues.",
+          "Multiple requested detections are queued through one inspection gate, avoiding concurrent full-resolution OpenCV/ONNX memory spikes while keeping the UI productive.",
+          "Busy tabs show a processing badge and cannot be closed or have their template/image changed mid-run.",
+          "Completed background tabs update their OK/NG badge even when they are not the active tab."
+        ]
+      },
+      {
+        "file": "PdfTemplateManager/docs/CHANGELOG.md",
+        "bullet_points": [
+          "OCR is now a per-tab background task: the running PDF tab is locked, but the top tab strip stays usable.",
+          "Other PDF tabs remain interactive while OCR is running; additional OCR jobs can be queued safely.",
+          "Tab headers show processing/error badges, and busy tabs cannot be closed accidentally.",
+          "Shared ONNX inference is serialized with an OCR gate to avoid excessive memory use and session replacement races."
+        ]
+      }
+    ],
+    "tree": "f494b69639e6bb4f2c853106d52e66292e7449d1"
+  },
+  {
+    "index": 33,
+    "tag": "v0.5.0",
+    "date_utc": "2026-09-19 12:46:15Z",
+    "template_version": "v0.5.0",
+    "inspector_version": "v0.5.0",
+    "commit": "8c267f0ea11b448261fa06397c7da28a68e88e1e",
+    "change_count": 27,
+    "added": 5,
+    "modified": 22,
+    "deleted": 0,
+    "source_zips": [
+      "CosmeticsPackagingInspectionSystem-Source-v0.5.0.zip",
+      "PdfTemplateManager-Source-v0.5.0.zip",
+      "PackagingPrintInspector-Source-v0.5.0.zip"
+    ],
+    "tree_files": 170,
+    "changes": {
+      "A": [
+        "PackagingPrintInspector/PACKAGE_INFO.txt",
+        "PackagingPrintInspector/docs/FEATURES_v0.5.0.md",
+        "PackagingPrintInspector/docs/OCR_HYBRID_FIX_v0.5.0.md",
+        "PdfTemplateManager/PACKAGE_INFO.txt",
+        "PdfTemplateManager/docs/FEATURES_v0.5.0.md"
+      ],
+      "M": [
+        "PackagingPrintInspector/docs/CHANGELOG.md",
+        "PackagingPrintInspector/docs/README.md",
+        "PackagingPrintInspector/docs/UserGuide.md",
+        "PackagingPrintInspector/installer/PackagingPrintInspector.iss",
+        "PackagingPrintInspector/scripts/build-release.ps1",
+        "PackagingPrintInspector/src/PackagingPrintInspector/PackagingPrintInspector.csproj",
+        "PackagingPrintInspector/src/PackagingPrintInspector/Services/LineComparisonService.cs",
+        "PackagingPrintInspector/开始使用.txt",
+        "PdfTemplateManager/Models/README.txt",
+        "PdfTemplateManager/docs/BUILD_AND_RELEASE.md",
+        "PdfTemplateManager/docs/CHANGELOG.md",
+        "PdfTemplateManager/docs/README.md",
+        "PdfTemplateManager/docs/STATIC_VALIDATION.md",
+        "PdfTemplateManager/docs/TEST_CHECKLIST.md",
+        "PdfTemplateManager/installer/PdfTemplateManager.iss",
+        "PdfTemplateManager/scripts/build-release.ps1",
+        "PdfTemplateManager/src/PdfTemplateManager/App.xaml.cs",
+        "PdfTemplateManager/src/PdfTemplateManager/PdfTemplateManager.csproj",
+        "PdfTemplateManager/src/PdfTemplateManager/Views/TextCorrectionDialog.xaml",
+        "PdfTemplateManager/开始使用.txt",
+        "SystemFiles/README.txt",
+        "SystemFiles/模型/README.txt"
+      ],
+      "D": [],
+      "R": []
+    },
+    "new_commit_sha": "2c202265bef652b7ad0ff95e7992c54932c41716",
+    "new_tag_sha": "a86a668fb9f9a7274d50532d7046ad9f9fd1567e",
+    "subject": "v0.5.0：修复模板引导 OCR 覆盖自由识别导致的假 NG",
+    "details": [
+      "自由 Det+Rec 重新成为主判定；模板引导 OCR 仅作为低质量/缺失文本兜底",
+      "保留多任务标签页和后台检测队列，避免表格场景批量假 NG"
+    ],
+    "evidence_sections": [
+      {
+        "file": "PackagingPrintInspector/docs/CHANGELOG.md",
+        "bullet_points": [
+          "修复 v0.4.9 模板引导 OCR 总是覆盖自由 OCR、导致表格场景批量假 NG 的回归。",
+          "改为自由 Det+Rec 主判定，模板引导 OCR 仅在缺失、低质量或明显裁字时保守兜底。",
+          "保留后台检测队列和标签页可切换能力。"
+        ]
+      },
+      {
+        "file": "PdfTemplateManager/docs/CHANGELOG.md",
+        "bullet_points": [
+          "修复“保存校对”主按钮文字与背景对比度不足，按钮文字固定为白色。",
+          "保留 v0.4.9 后台 OCR / 标签页可切换能力。"
+        ]
+      }
+    ],
+    "tree": "4dcb352598ce71bbc26e40c6f9a70d664606063b"
+  }
+]
