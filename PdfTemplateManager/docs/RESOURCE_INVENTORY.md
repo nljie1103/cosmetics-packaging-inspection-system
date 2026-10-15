@@ -1,3 +1,5 @@
+> 历史开发阶段记录：本页反映旧版交付时的资源状况。最新 main 的模型和样本已归档于仓库根目录；参见 `../../docs/RESOURCE_ASSETS.md`。
+
 # RESOURCE_INVENTORY
 
 ## 本次开发环境实际可见资源

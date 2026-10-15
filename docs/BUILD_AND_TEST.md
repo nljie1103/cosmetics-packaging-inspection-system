@@ -5,7 +5,7 @@
 ## 开发环境
 
 - Windows 10 / 11、.NET 10 SDK、x64；安装程序构建可选 Inno Setup。
-- 用于 OCR 的 ONNX 模型从单独的资源 Release 获取，不能以 Git 仓库源码替代模型文件。
+- 用于 OCR 的 ONNX 模型位于仓库根目录 `模型/`，大文件使用 Git LFS；克隆后执行 `git lfs pull`。原资源 Release ZIP 仅作为备份。
 - NuGet 依赖以检出版本中各自 `.csproj` 为准；旧版本不可直接套用最新版的构建条件。
 
 ## 构建最新版

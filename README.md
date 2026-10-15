@@ -44,7 +44,7 @@
 | 独立开发 | `template-v0.x.x` | PDF 模板管理器原始源码 |
 | 独立开发 | `inspector-v0.x.x` | 印刷检测器原始源码 |
 | 统一版本 | `v0.4.0` ～ `v0.5.0` | 整套系统源码及两个独立工程 ZIP |
-| 共享资源 | `resources-2026-10-12` | 两套 OCR 模型及测试样本独立压缩包 |
+| 共享资源备份 | `resources-2026-10-12` | 原始模型、样本 ZIP 备份；可直接在仓库根目录访问展开后的 `模型/` 和 `testcases/` |
 
 **注意：** Release 内多数文件为**源码 ZIP，不是已编译的 EXE/MSI 安装程序**。需在 Windows 中构建，或按照原工程的安装器脚本自行打包。
 
@@ -84,7 +84,13 @@ cosmetics-packaging-inspection-system/
 │   ├── src/                   # 图像、比对、报告与历史记录
 │   ├── docs/                  # 版本与使用说明
 │   └── installer/             # Windows 安装器配置
-├── SystemFiles/              # 统一系统交付附带的说明与资源占位文档
+├── 模型/                     # 两套共享 OCR 模型；ONNX 使用 Git LFS
+│   ├── det-medium/
+│   └── rec-medium/
+├── testcases/                # 原始测试图像与 PDF，BMP 使用 Git LFS
+│   ├── real/
+│   └── template/
+├── SystemFiles/              # 原历史系统文件与模型占位说明
 ├── docs/                     # 历史版本映射、构建与授权审计
 ├── README.md                 # 本项目主页
 └── CHANGELOG.md              # 逐版本真实变更与证据索引
@@ -104,7 +110,7 @@ cosmetics-packaging-inspection-system/
 
 ## 🔒 模型、样本与版权
 
-模型与测试样本含大型 ONNX 文件、印稿 PDF 和原始 BMP，**不进入 Git 提交历史**，在私有仓库以独立 Release 资源归档。请遵守模型和客户设计稿的授权范围，勿将仓库或附件设为公开下载。
+模型与测试样本按原始目录存于仓库根目录 `模型/` 和 `testcases/`；其中 ONNX 与大尺寸 BMP 通过 **Git LFS** 存储。克隆后需运行 `git lfs pull` 才能取得大文件原件。`resources-2026-10-12` Release 保留原始 ZIP 作为备份。请遵守模型和客户设计稿的授权范围，勿将仓库或附件设为公开下载。
 
 原工程没有能够核实的顶层开放许可证，**不可擅自宣称 MIT、GPL 等开放授权**。详细限制见 [DATA_LICENSE.md](docs/DATA_LICENSE.md)。
 

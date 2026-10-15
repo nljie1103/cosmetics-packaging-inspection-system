@@ -1,17 +1,4 @@
-PP-OCRv6 model placeholder
-==========================
-
-This source package shares the same PP-OCRv6 Det + Rec model bundle as
-PDF Template Manager. Large model files are not duplicated in source control.
-
-build-release.bat discovers the clean workspace's nearby shared model folder.
-You can override discovery with:
-
-  build-release.bat -ModelRoot "D:\your\model-root"
-
-or environment variable:
-
-  COSMETICS_OCR_MODELS=D:\your\model-root
-
-Published and installed builds include their own copy under Models, so the target
-computer does not need a separate model folder.
+印刷质量检测器本地 Models 目录占位说明。
+与 PDF 模板管理器共用仓库根目录 模型/det-medium 和 模型/rec-medium。
+请先运行 git lfs pull，然后按原项目 build-release 脚本构建。
+也可以通过 COSMETICS_OCR_MODELS 环境变量或 -ModelRoot 指定模型路径。
