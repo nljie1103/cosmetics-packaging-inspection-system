@@ -1,3 +1,8 @@
+# Preserve original byte-for-byte model and testcase resources on Windows and other platforms.
+# Disable automatic LF/CRLF conversion for all files in these two directories.
+模型/** -text
+testcases/** -text
+
 模型/det-medium/*.onnx filter=lfs diff=lfs merge=lfs -text
 模型/rec-medium/*.onnx filter=lfs diff=lfs merge=lfs -text
 testcases/real/*.bmp filter=lfs diff=lfs merge=lfs -text
